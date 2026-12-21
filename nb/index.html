@@ -829,9 +829,11 @@ function renderChips(){
 }
 
 /* Card photo comes from the video itself.
-   - The <img> loads the real thumbnail from i.ytimg.com (hqdefault, lazy,
-     object-fit:cover in the 16:9 photo area; hqdefault's black bars are
-     cropped off by the cover fit).
+   - The <img> loads the real thumbnail from i.ytimg.com: hq2.jpg, the
+     mid-video frame (480x360, letters are cropped off by object-fit:cover
+     in the 16:9 photo area) — the same calm frame the muse.ai page shows.
+     (hqdefault.jpg is YouTube's auto-picked title card: loud pink with a
+     logo. It is only a fallback if hq2 is missing.)
    - Behind it (.tile .im:before, var --th) sits the same video frame
      embedded in this page (THUMBS above, base64 JPEGs). On an iPad the
      external i.ytimg.com image can stay blank or slow; this layer is
@@ -842,10 +844,12 @@ function renderChips(){
      a button, iPad Safari painted the blank image over the badges.
    - Both photo layers share the calm filter saturate(.78) contrast(.94)
      brightness(.98) (see <style>). */
-function ytThumbUrl(id){ return 'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'; }
+function ytThumbUrl(id){ return 'https://i.ytimg.com/vi/'+id+'/hq2.jpg'; }
+function ytThumbAlt(id){ return 'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'; }
 function thumbImg(e){
   return '<img src="'+ytThumbUrl(e.ytEn)+'" alt="" width="480" height="360" loading="lazy"'
-    +' decoding="async" onerror="this.onerror=null;this.style.display=\'none\'">';
+    +' decoding="async" data-fb="'+ytThumbAlt(e.ytEn)+'"'
+    +' onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.removeAttribute(\'data-fb\');}else{this.onerror=null;this.style.display=\'none\';}">';
 }
 function fbArt(e){
   var s=seasonByKey[e.season]||{color:'#7D8590'};
