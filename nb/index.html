@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F1E7">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="넘버블록스">
+<title>넘버블록스</title>
+<style>
+/* 넘버블록스 짧은 주소(런처).
+   - 실제 영상 카드 페이지는 muse.ai에 있고, muse.ai의 CSP(frame-ancestors)가
+     외부 iframe 임베드를 막고 있어 여기서는 바로 리다이렉트만 한다.
+   - 사파리 일반 탭: 아이콘·"영상 카드 열기" 버튼 화면을 그대로 둔다.
+     (iOS는 '홈 화면에 추가'를 누른 순간 현재 페이지 출처에서 apple-touch-icon을
+      가져오므로, 이 화면이 유지돼야 넘버블록스 아이콘이 홈 화면에 들어간다.)
+   - 홈 화면 아이콘으로 열었을 때(standalone): 화면을 거치지 않고 바로 muse.ai로 보낸다. */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+:root{
+  color-scheme:light dark;
+  --bg:#F6F1E7;
+  --ink:#3B342B;
+  --muted:#6F675B;
+  --card:#FFFDF8;
+  --line:#E4DCCD;
+  --accent:#E41C1F;      /* 아이콘의 빨간색 */
+  --accent-ink:#FFFFFF;
+  --accent-shade:#B5161A;
+  --hint-bg:#F3ECE0;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#1B1915;
+    --ink:#F1EBDE;
+    --muted:#B5AC9C;
+    --card:#24211C;
+    --line:#39342C;
+    --accent:#FF5A5F;
+    --accent-ink:#1B1915;
+    --accent-shade:#FF7A7E;
+    --hint-bg:#2B2620;
+  }
+}
+html,body{margin:0;padding:0}
+body{
+  min-height:100vh;
+  min-height:100dvh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:
+    calc(24px + env(safe-area-inset-top))
+    calc(20px + env(safe-area-inset-right))
+    calc(24px + env(safe-area-inset-bottom))
+    calc(20px + env(safe-area-inset-left));
+  font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+  -webkit-tap-highlight-color:transparent;
+}
+.launcher{
+  width:100%;
+  max-width:380px;
+  padding:36px 26px 30px;
+  border-radius:28px;
+  border:1px solid var(--line);
+  background:var(--card);
+  box-shadow:0 10px 30px rgba(59,52,43,.08);
+  text-align:center;
+}
+.app-icon{
+  display:block;
+  width:136px;
+  height:136px;
+  margin:0 auto 18px;
+  border-radius:30px;
+  box-shadow:0 8px 18px rgba(59,52,43,.18);
+  user-select:none;
+  -webkit-user-drag:none;
+}
+h1{
+  margin:0;
+  font-size:30px;
+  line-height:1.2;
+  font-weight:800;
+  letter-spacing:-.02em;
+}
+.sub{
+  margin:6px 0 0;
+  font-size:15px;
+  color:var(--muted);
+}
+.open{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  width:100%;
+  min-height:58px;
+  margin:26px 0 0;
+  padding:14px 20px;
+  border-radius:18px;
+  background:var(--accent);
+  color:var(--accent-ink);
+  font-size:19px;
+  font-weight:800;
+  text-decoration:none;
+  box-shadow:0 6px 16px rgba(228,28,31,.28);
+  transition:transform .08s ease, background-color .15s ease;
+}
+.open:active{transform:scale(.98);background:var(--accent-shade)}
+.open:focus-visible{outline:3px solid #657E97;outline-offset:3px}
+.hint{
+  margin:20px 0 0;
+  padding:12px 14px;
+  border-radius:14px;
+  background:var(--hint-bg);
+  font-size:13.5px;
+  line-height:1.65;
+  color:var(--muted);
+}
+.hint b{color:var(--ink);font-weight:700}
+</style>
+<noscript><meta http-equiv="refresh" content="0;url=https://muse.ai/s/neombeobeulrogseu-82f6229a-xie6xvj7hgxq70/VCbeK42-pwUyhwlhB2ldJhkgzn4XIeD69q1zwx5sLsE"></noscript>
+</head>
+<body>
+<main class="launcher">
+  <img class="app-icon" src="apple-touch-icon.png" alt="넘버블록스 아이콘" width="136" height="136">
+  <h1>넘버블록스</h1>
+  <p class="sub">영상 카드</p>
+  <a class="open" href="https://muse.ai/s/neombeobeulrogseu-82f6229a-xie6xvj7hgxq70/VCbeK42-pwUyhwlhB2ldJhkgzn4XIeD69q1zwx5sLsE">영상 카드 열기</a>
+  <p class="hint">홈 화면에 추가하면 이 아이콘으로 한 번에 열려요.<br>사파리 <b>공유</b> 버튼 → <b>홈 화면에 추가</b></p>
+</main>
+<script>
+(function () {
+  var MUSE_URL = 'https://muse.ai/s/neombeobeulrogseu-82f6229a-xie6xvj7hgxq70/VCbeK42-pwUyhwlhB2ldJhkgzn4XIeD69q1zwx5sLsE';
+  // 홈 화면 아이콘으로 열었을 때(standalone)만 화면 없이 바로 넘어간다.
+  // 사파리 일반 탭에서는 이 화면이 남아 있어야 '홈 화면에 추가' 때 넘버블록스 아이콘이 잡힌다.
+  var standalone = window.navigator.standalone === true;
+  if (!standalone && window.matchMedia) {
+    standalone = window.matchMedia('(display-mode: standalone)').matches ||
+                 window.matchMedia('(display-mode: fullscreen)').matches;
+  }
+  if (standalone) {
+    window.location.replace(MUSE_URL);
+  }
+})();
+</script>
+</body>
+</html>
