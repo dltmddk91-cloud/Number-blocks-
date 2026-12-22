@@ -90,7 +90,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 /* ---------- 머리 ---------- */
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:8px}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
-.logo{width:44px;height:39px;flex:0 0 auto;filter:drop-shadow(0 1px 1px rgba(60,48,28,.10))}
+.logo{flex:0 0 auto;display:block;object-fit:cover}
+.brand .logo{width:46px;height:46px;border-radius:12px}
+@media (max-width:760px){.brand .logo{width:40px;height:40px;border-radius:11px}}
 .brand-txt{min-width:0}
 h1{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(21px,5.4vw,28px);line-height:1.1;margin:0;letter-spacing:-.01em}
 .greet{margin:2px 0 0;font-size:13.5px;color:var(--muted);font-weight:600}
@@ -309,15 +311,12 @@ h1{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(21p
 .p-back .chev{font-size:24px;line-height:1;margin-top:-3px}
 .p-back:active{transform:translateY(1px)}
 .p-brand{display:flex;align-items:center;gap:8px;min-width:0;margin-left:auto}
-.p-brand .logo{width:28px;height:25px;flex:0 0 auto}
+.p-brand .logo{width:28px;height:28px;border-radius:8px;flex:0 0 auto}
 .p-brand b{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:18px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .p-pos{font-size:13px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .play-body{flex:1;display:flex;flex-direction:column;align-items:center;width:100%;max-width:1400px;margin:0 auto;padding:2px 16px calc(26px + env(safe-area-inset-bottom))}
 .p-box{position:relative;width:min(100%,calc((100dvh - 240px)*16/9));min-width:min(100%,300px);aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#1E1B17;flex:none;box-shadow:0 10px 30px rgba(50,40,25,.16)}
 .p-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
-.p-box .shield{position:absolute;z-index:3;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.p-box .sh-top{top:0;left:0;right:0;height:clamp(40px,17%,64px)}
-.p-box .sh-logo{right:0;bottom:0;width:118px;height:42px}
 .p-box .pfail{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:var(--sheet)}
 .p-box .pfail .in{padding:14px 18px;max-width:90%}
 .p-box .pfail b{display:block;font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:19px;color:var(--ink)}
@@ -348,16 +347,10 @@ h1{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(21p
 <div id="app" class="wrap">
   <header class="top">
     <div class="brand">
-      <svg class="logo" viewBox="0 0 52 46" aria-hidden="true">
-        <rect x="2" y="2" width="48" height="42" rx="11" fill="#6F86AB"/>
-        <path d="M26 7 L30.4 18 L42.2 18.7 L33 26.3 L36 37.8 L26 31.4 L16 37.8 L19 26.3 L9.8 18.7 L21.6 18 Z" fill="#F3D98A"/>
-        <circle cx="22.2" cy="23.5" r="1.9" fill="#8A5B3E"/>
-        <circle cx="29.8" cy="23.5" r="1.9" fill="#8A5B3E"/>
-        <path d="M22.8 27.2 Q26 30.2 29.2 27.2" stroke="#B5563F" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-      </svg>
+      <img class="logo" src="apple-touch-icon.png" alt="" width="46" height="46">
       <div class="brand-txt">
-        <h1>슈퍼심플송 영상 카드</h1>
-        <p id="greet" class="greet">오늘은 뭐 볼까?</p>
+        <h1>슈퍼심플송</h1>
+        <p id="greet" class="greet">영상 카드</p>
       </div>
     </div>
     <div class="controls">
@@ -674,13 +667,7 @@ h1{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(21p
   <header class="play-top">
     <button id="plClose" class="p-back" type="button" aria-label="목록으로 돌아가기"><span class="chev" aria-hidden="true">‹</span>목록</button>
     <div class="p-brand">
-      <svg class="logo" viewBox="0 0 52 46" aria-hidden="true">
-        <rect x="2" y="2" width="48" height="42" rx="11" fill="#6F86AB"/>
-        <path d="M26 7 L30.4 18 L42.2 18.7 L33 26.3 L36 37.8 L26 31.4 L16 37.8 L19 26.3 L9.8 18.7 L21.6 18 Z" fill="#F3D98A"/>
-        <circle cx="22.2" cy="23.5" r="1.9" fill="#8A5B3E"/>
-        <circle cx="29.8" cy="23.5" r="1.9" fill="#8A5B3E"/>
-        <path d="M22.8 27.2 Q26 30.2 29.2 27.2" stroke="#B5563F" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-      </svg>
+      <img class="logo" src="apple-touch-icon.png" alt="" width="28" height="28">
       <b>슈퍼심플송</b>
       <span id="nowPos" class="p-pos" aria-live="polite"></span>
     </div>
@@ -966,8 +953,8 @@ function renderTabs(){
 function renderChrome(){
   syncDay();
   var g = $('greet');
-  if (S.name) g.innerHTML = '<b>' + esc(S.name) + '</b>야, 오늘은 뭐 볼까?';
-  else g.textContent = '오늘은 뭐 볼까?';
+  if (S.name) g.innerHTML = '<b>' + esc(S.name) + '</b>의 영상 카드';
+  else g.textContent = '영상 카드';
   var n = S.today.length, lim = S.limit, chip = $('todayChip');
   chip.textContent = lim > 0 ? ('오늘 ' + n + '/' + lim + '편') : ('오늘 ' + n + '편');
   var reached = lim > 0 && n >= lim;
@@ -1382,10 +1369,13 @@ function clearHistory(){
 
 /* ---------- 전체 화면 재생 페이지 (목록 위로 한 페이지 넘어가듯 덮는다) ---------- */
 var PL = { yt:'', vid:'', list:[], idx:-1, scrollY:0, pushed:false };
-/* 임베드 호스트 순서: www.youtube.com 이 1순위, www.youtube-nocookie.com 이 2순위.
-   (nocookie 는 쿠키를 쓰지 않아 아이패드 Safari 에 로그인된 YouTube Premium 계정을
-    인식하지 못하고 광고를 띄운다. 그래서 1순위를 바꾸지 않고, 1순위가 실패할 때만 2순위로 넘어간다.) */
-var STAGES = [{ host:'www.youtube.com' }, { host:'www.youtube-nocookie.com' }];
+/* numble-card.pages.dev 와 같은 방식으로 재생한다(광고 문제 해결):
+   https://www.youtube.com/iframe_api 를 불러 YT.Player 를 직접 만들고,
+   host 는 'https://www.youtube-nocookie.com' (개인정보 보호 임베드).
+   playerVars 는 numble-card 와 동일 — autoplay 1, playsinline 1, rel 0, modestbranding 1,
+   iv_load_policy 3, fs 0, cc_load_policy 3, cc_lang_pref 'en', enablejsapi 1, origin: location.origin.
+   sandbox iframe 을 직접 넣지 않고, API 로딩이 실패했을 때만 nocookie embed iframe 을 최소 폴백으로 쓴다. */
+var YT_HOST = 'https://www.youtube-nocookie.com';
 var mountSeq = 0, ytPlayer = null, usingApi = false, ytReadyCbs = [];
 var histOk = !!(window.history && typeof window.history.pushState === 'function');
 
@@ -1401,14 +1391,21 @@ function whenYT(cb){
     if (i >= 0) { ytReadyCbs.splice(i, 1); cb(false); }
   }, 5000);
 }
-function embedUrl(vid, host){
-  var origin = '';
-  try {
-    if (location.origin && /^https?:\/\//.test(location.origin))
-      origin = '&origin=' + encodeURIComponent(location.origin);
-  } catch(e){}
-  return 'https://' + host + '/embed/' + encodeURIComponent(vid) +
-    '?autoplay=1&playsinline=1&rel=0&iv_load_policy=3&modestbranding=1&disablekb=1&enablejsapi=1' + origin;
+function ytOrigin(){
+  try { if (location.origin && location.origin !== 'null') return location.origin; } catch(e){}
+  return '';
+}
+function ytPlayerVars(){
+  return {
+    autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, fs: 0,
+    cc_load_policy: 3, cc_lang_pref: 'en', enablejsapi: 1, origin: ytOrigin()
+  };
+}
+function fallbackEmbedUrl(vid){
+  var origin = ytOrigin();
+  return YT_HOST + '/embed/' + encodeURIComponent(vid) +
+    '?autoplay=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&cc_load_policy=3&cc_lang_pref=en&fs=0&enablejsapi=1' +
+    (origin ? '&origin=' + encodeURIComponent(origin) : '');
 }
 function visibleYtList(){
   var refs = cardRefs(), out = [];
@@ -1460,62 +1457,62 @@ function showPlayerAt(idx){
   recordWatch(yt);
 }
 function destroyPlayer(){
-  if (ytPlayer && ytPlayer.destroy) { try { ytPlayer.destroy(); } catch(e){} }
+  if (ytPlayer) {
+    try { if (ytPlayer.stopVideo) ytPlayer.stopVideo(); } catch(e){}
+    try { if (ytPlayer.destroy) ytPlayer.destroy(); } catch(e){}
+  }
   ytPlayer = null; usingApi = false;
 }
-/* 재생 화면 안에서만 트는 iframe. 샌드박스(팝업·최상위 이동 불가)라 유튜브 앱이나 새 탭으로
-   튀어 나가지 않는다. 제목·로고 자리를 덮는 투명막은 그 탭을 멈춤/재생으로 바꿔 준다.
-   1순위 호스트가 오류를 내면(로그인 요구·재생 불가 포함) 페이지 안에서 2순위 호스트로 다시 튼다. */
-function mountVideo(vid, stage){
-  stage = stage || 0;
+/* 유튜브가 재생을 거부했을 때(임베드 불가 등): 페이지 안 재시도 패널 */
+function showPlayerFail(vid){
+  destroyPlayer();
+  var box = $('pbox');
+  box.innerHTML = '<div class="pfail"><div class="in"><b>영상을 여기서 틀지 못했어요</b>' +
+    '<p>인터넷이 되는지 보고 다시 눌러 주세요.</p>' +
+    '<button type="button" id="pfailRetry">↺ 다시 시도</button></div></div>';
+  $('pfailRetry').addEventListener('click', function(){ mountVideo(vid); });
+}
+/* 최소 폴백: YT.Player API 로딩이 실패했을 때만 nocookie embed iframe (sandbox 없음) */
+function fallbackFrame(vid, seq){
+  if (seq !== mountSeq) return;
+  destroyPlayer();
+  var box = $('pbox');
+  var curEp = PL.yt ? EP_BY_YT[PL.yt] : null;
+  var title = (curEp ? curEp.t : '영상') + ' 재생';
+  box.innerHTML = '<iframe id="plFrame" src="' + fallbackEmbedUrl(vid) + '" title="' + esc(title) + '" ' +
+    'allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" ' +
+    'allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+}
+/* 재생 화면 안에서만 트는 플레이어.
+   같은 플레이어 인스턴스가 살아 있으면 loadVideoById 로 영상만 바꿔 재사용한다. */
+function mountVideo(vid){
   var seq = ++mountSeq;
   var box = $('pbox');
+  if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+    try { ytPlayer.loadVideoById(vid); ytPlayer.__vid = vid; return; } catch(e){}
+  }
   destroyPlayer();
-  if (stage >= STAGES.length) {
-    var cur = EP_BY_YT[PL.yt];
-    box.innerHTML = '<div class="pfail"><div class="in"><b>영상을 여기서 틀지 못했어요</b>' +
-      '<p>인터넷이 되는지 보고 다시 눌러 주세요.</p>' +
-      '<button type="button" id="pfailRetry">↺ 다시 시도</button></div></div>';
-    $('pfailRetry').addEventListener('click', function(){ mountVideo(vid, 0); });
-    return;
-  }
-  var host = STAGES[stage].host;
-  var curEp = EP_BY_YT[PL.yt];
-  var title = (curEp ? curEp.t : '영상') + ' 재생';
-  box.innerHTML = '<iframe id="plFrame" src="' + embedUrl(vid, host) + '" title="' + esc(title) + '" ' +
-    'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ' +
-    'sandbox="allow-scripts allow-same-origin allow-presentation" allowfullscreen ' +
-    'referrerpolicy="strict-origin-when-cross-origin"></iframe>' +
-    '<div class="shield sh-top" aria-hidden="true"></div>' +
-    '<div class="shield sh-logo" aria-hidden="true"></div>';
-  var frame = box.querySelector('iframe');
-  var shields = box.querySelectorAll('.shield');
-  for (var i=0;i<shields.length;i++) {
-    shields[i].addEventListener('click', function(){
-      if (usingApi && ytPlayer && ytPlayer.getPlayerState) {
-        try {
-          if (ytPlayer.getPlayerState() === 1) ytPlayer.pauseVideo();
-          else ytPlayer.playVideo();
-        } catch(e){}
-      }
-    });
-  }
-  /* iframe 이 재생을 맡고, API 는 뒤에 붙어 오류 감지만 맡는다. API 가 붙지 못해도 재생에는 영향이 없다. */
+  box.innerHTML = '<div id="yt"></div>';
   whenYT(function(ok){
-    if (!ok || seq !== mountSeq) return;
+    if (seq !== mountSeq) return;
+    if (!ok) { fallbackFrame(vid, seq); return; }
     try {
-      ytPlayer = new window.YT.Player(frame, {
+      var pl = new window.YT.Player('yt', {
+        host: YT_HOST,
+        videoId: vid,
+        playerVars: ytPlayerVars(),
         events: {
-          onReady: function(){ if (seq !== mountSeq) return; usingApi = true; },
+          onReady: function(){ if (ytPlayer === pl) usingApi = true; },
+          onStateChange: function(){},
           onError: function(){
-            if (seq !== mountSeq) return;
-            setTimeout(function(){
-              if (seq === mountSeq) mountVideo(vid, stage + 1);
-            }, 500);
+            if (ytPlayer !== pl) return;
+            setTimeout(function(){ if (ytPlayer === pl) showPlayerFail(pl.__vid); }, 300);
           }
         }
       });
-    } catch(e){ ytPlayer = null; usingApi = false; }
+      pl.__vid = vid;
+      ytPlayer = pl;
+    } catch(e){ ytPlayer = null; usingApi = false; fallbackFrame(vid, seq); }
   });
 }
 function stepPlayer(d){
@@ -1533,14 +1530,12 @@ function stepPlayer(d){
 }
 function replayPlayer(){
   if (!PL.yt || !PL.vid) return;
-  destroyPlayer();
+  if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+    try { ytPlayer.loadVideoById(PL.vid); return; } catch(e){}
+  }
   var f = $('plFrame');
-  if (f) f.src = 'about:blank';
-  var seq = ++mountSeq;
-  setTimeout(function(){
-    if (seq !== mountSeq || $('player').hidden || !PL.vid) return;
-    mountVideo(PL.vid, 0);
-  }, 30);
+  if (f) { f.src = fallbackEmbedUrl(PL.vid); return; }
+  mountVideo(PL.vid);
 }
 /* 재생 화면 닫기.
    fromPop=true 는 브라우저 뒤로가기(스와이프 포함)로 이미 기록이 넘어간 경우라 history.back() 을 또 부르지 않는다.

@@ -620,13 +620,16 @@ button{font-family:inherit}
   .selbar .sb-go{background:var(--sel-line);color:#2A1D17}
   .dim{background:rgba(0,0,0,.62)}
 }
+/* ---------- v3: 앱 아이콘(apple-touch-icon.png)을 헤더에 둥근 정사각형으로 ---------- */
+img.av{display:block;object-fit:cover;background:none;border:0;box-shadow:none}
+.p-brand img.av{width:28px;height:28px;border-radius:8px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
     <div class="who">
-      <div class="av" aria-hidden="true"><svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true"><rect width="100" height="100" fill="#e8322d"/><circle cx="50" cy="43" r="31" fill="#a8121c"/><circle cx="50" cy="43" r="27" fill="#fff"/><circle cx="57" cy="45" r="16" fill="#14181e"/><circle cx="62.5" cy="39" r="3.6" fill="#fff"/><path d="M32 72 L68 72 A18 13 0 0 1 32 72 Z" fill="#7a0d14"/><path d="M37 72 L63 72 A13 6.5 0 0 1 37 72 Z" fill="#fff"/><ellipse cx="50" cy="81.5" rx="7.5" ry="3.4" fill="#c13b47"/></svg></div>
+      <img class="av" src="apple-touch-icon.png" alt="" width="46" height="46">
       <div><b>넘버블록스</b><span>영상 카드</span></div>
     </div>
     <div class="hr">
@@ -668,7 +671,7 @@ button{font-family:inherit}
     <header class="play-top">
       <button id="closePlayer" class="p-back" type="button" aria-label="목록으로 돌아가기"><span class="chev" aria-hidden="true">‹</span>목록</button>
       <div class="p-brand">
-        <div class="av" aria-hidden="true"><svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true"><rect width="100" height="100" fill="#e8322d"/><circle cx="50" cy="43" r="31" fill="#a8121c"/><circle cx="50" cy="43" r="27" fill="#fff"/><circle cx="57" cy="45" r="16" fill="#14181e"/><circle cx="62.5" cy="39" r="3.6" fill="#fff"/><path d="M32 72 L68 72 A18 13 0 0 1 32 72 Z" fill="#7a0d14"/><path d="M37 72 L63 72 A13 6.5 0 0 1 37 72 Z" fill="#fff"/><ellipse cx="50" cy="81.5" rx="7.5" ry="3.4" fill="#c13b47"/></svg></div>
+        <img class="av" src="apple-touch-icon.png" alt="" width="28" height="28">
         <b>넘버블록스</b>
         <span id="nowPos" class="p-pos" aria-live="polite"></span>
       </div>
@@ -1578,8 +1581,44 @@ function closePlayer(){
 }
 $('closePlayer').addEventListener('click',closePlayer);
 function destroyPlayer(){
-  if(ytPlayer&&ytPlayer.destroy){ try{ytPlayer.destroy();}catch(e){} }
+  if(ytPlayer){
+    try{ if(ytPlayer.stopVideo) ytPlayer.stopVideo(); }catch(err){}
+    try{ if(ytPlayer.destroy) ytPlayer.destroy(); }catch(err){}
+  }
   ytPlayer=null; usingApi=false;
+}
+function ytOrigin(){
+  try{ if(location.origin&&location.origin!=='null') return location.origin; }catch(err){}
+  return '';
+}
+function ytPlayerVars(){
+  return { autoplay:1, playsinline:1, rel:0, modestbranding:1, iv_load_policy:3, fs:0,
+           cc_load_policy:3, cc_lang_pref:'en', enablejsapi:1, origin:ytOrigin() };
+}
+function fallbackEmbedUrl(vid){
+  var origin=ytOrigin();
+  return 'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(vid)+
+    '?autoplay=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&cc_load_policy=3&cc_lang_pref=en&fs=0&enablejsapi=1'+
+    (origin?'&origin='+encodeURIComponent(origin):'');
+}
+/* 유튜브가 재생을 거부했을 때(임베드 불가 등): 페이지 안 재시도 패널 */
+function showPlayFail(vid){
+  destroyPlayer();
+  var box=$('pbox');
+  box.innerHTML='<div class="pfail" style="background-image:url('+
+    (THUMBS[(curEp()||{}).ytEn||vid]||'')+')"><div class="in"><b>영상을 여기서 틀지 못했어요</b>'+
+    '<p>인터넷이 되는지 보고 다시 눌러 주세요.</p>'+
+    '<button type="button" id="pfailRetry">↺ 다시 시도</button></div></div>';
+  $('pfailRetry').addEventListener('click',function(){ mountVideo(vid); });
+}
+/* 최소 폴백: YT.Player API 로딩이 실패했을 때만 nocookie embed iframe (sandbox 없음) */
+function fallbackFrame(vid,seq){
+  if(seq!==mountSeq) return;
+  destroyPlayer();
+  var box=$('pbox');
+  box.innerHTML='<iframe id="plFrame" src="'+fallbackEmbedUrl(vid)+'" title="Numberblocks" '+
+    'allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" '+
+    'allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
 }
 
 function loadCurrent(){
@@ -1617,94 +1656,45 @@ function renderPlayerInfo(e){
   $('nextBtn').style.opacity=qIndex<queue.length-1?'1':'.35';
 }
 
-function mountVideo(vid,stage,triedAlt){
-  stage=stage||0;
+/* numble-card.pages.dev 와 같은 방식: YT.Player 를 youtube-nocookie.com 호스트로 직접 만들고,
+   같은 플레이어 인스턴스가 살아 있으면 loadVideoById 로 영상만 바꿔 재사용한다. */
+function mountVideo(vid){
   var seq=++mountSeq;
   var box=$('pbox');
-  /* Playback stays inside this page. The embed iframe is sandboxed
-     without allow-popups / allow-top-navigation, so nothing inside
-     the player (title, logo, share, ads, end screen) can open the
-     YouTube app or a browser tab; transparent shields over the
-     title strip and the logo corner also swallow those taps (a tap
-     there just pauses/resumes). If a stage errors - including the
-     "watch on YouTube" refusal - the next stage is tried in-page:
-     standard host, then nocookie host, then the other language's
-     video, then an in-page retry panel. Every stage is sandboxed;
-     there is deliberately no unsandboxed fallback and no link out,
-     so playback can never leave this page for YouTube. */
-  var stages=[
-    {host:'www.youtube.com'},
-    {host:'www.youtube-nocookie.com'}
-  ];
-  destroyPlayer();
-  if(stage>=stages.length){
-    var e=curEp();
-    var alt=e?videoIdFor(e,curLang==='ko'?'en':'ko'):null;
-    if(!triedAlt&&alt&&alt!==vid){
-      toast('다른 언어판으로 틀어요');
-      mountVideo(alt,0,true);
-      return;
-    }
-    box.innerHTML='<div class="pfail" style="background-image:url('+
-      (THUMBS[e?e.ytEn:vid]||'')+')"><div class="in"><b>영상을 여기서 틀지 못했어요</b>'+
-      '<p>인터넷이 되는지 보고 다시 눌러 주세요.</p>'+
-      '<button type="button" id="pfailRetry">↺ 다시 시도</button></div></div>';
-    $('pfailRetry').addEventListener('click',function(){ mountVideo(vid,0,triedAlt); });
-    return;
+  if(ytPlayer&&typeof ytPlayer.loadVideoById==='function'){
+    try{ ytPlayer.loadVideoById(vid); ytPlayer.__vid=vid; return; }catch(err){}
   }
-  var st=stages[stage];
-  var origin='';
-  try{
-    if(location.origin&&/^https?:\/\//.test(location.origin))
-      origin='&origin='+encodeURIComponent(location.origin);
-  }catch(err){}
-  box.innerHTML='<iframe src="https://'+st.host+'/embed/'+vid+
-    '?autoplay=1&playsinline=1&rel=0&iv_load_policy=3&modestbranding=1'+
-    '&disablekb=1&enablejsapi=1'+origin+'" title="Numberblocks" '+
-    'allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" '+
-    'sandbox="allow-scripts allow-same-origin allow-presentation" '+
-    'allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>'+
-    '<div class="shield sh-top" aria-hidden="true"></div>'+
-    '<div class="shield sh-logo" aria-hidden="true"></div>';
-  var frame=box.querySelector('iframe');
-  Array.prototype.forEach.call(box.querySelectorAll('.shield'),function(sh){
-    sh.addEventListener('click',function(){
-      if(usingApi&&ytPlayer&&ytPlayer.getPlayerState){
-        try{
-          var ps=ytPlayer.getPlayerState();
-          if(ps===1) ytPlayer.pauseVideo(); else ytPlayer.playVideo();
-        }catch(err){}
-      }
-    });
-  });
-  /* The iframe above does the playing; the API only attaches later
-     for end detection, speed and captions. If attaching fails,
-     playback is unaffected. */
+  destroyPlayer();
+  box.innerHTML='<div id="yt"></div>';
   whenYT(function(ok){
-    if(!ok||seq!==mountSeq||!document.contains(frame)) return;
+    if(seq!==mountSeq) return;
+    if(!ok){ fallbackFrame(vid,seq); return; }
     try{
-      ytPlayer=new YT.Player(frame,{
+      var pl=new YT.Player('yt',{
+        host:'https://www.youtube-nocookie.com',
+        videoId:vid,
+        playerVars:ytPlayerVars(),
         events:{
           onReady:function(ev){
-            if(seq!==mountSeq) return;
+            if(ytPlayer!==pl) return;
             usingApi=true;
             try{ ev.target.setPlaybackRate(speeds[speedIdx]); }catch(err){}
             try{
               if(ccOn){ ev.target.loadModule('captions');
                 ev.target.setOption('captions','track',{languageCode:curLang==='ko'?'ko':'en'}); }
-              else ev.target.unloadModule('captions');
+              else { ev.target.unloadModule('captions'); ev.target.unloadModule('cc'); }
             }catch(err){}
           },
-          onStateChange:function(ev){ if(seq===mountSeq&&ev.data===0) onEnded(); },
-          onError:function(){
-            if(seq!==mountSeq) return;
-            setTimeout(function(){
-              if(seq===mountSeq) mountVideo(vid,stage+1,triedAlt);
-            },500);
+          onStateChange:function(ev){ if(ytPlayer===pl&&ev.data===0) onEnded(); },
+          onError:function(ev){
+            if(ytPlayer!==pl) return;
+            setTimeout(function(){ if(ytPlayer===pl) showPlayFail(pl.__vid); },300);
           }
         }
       });
-    }catch(err){ ytPlayer=null; usingApi=false; }
+      pl.__vid=vid;
+      ytPlayer=pl;
+    }catch(err){ ytPlayer=null; usingApi=false; fallbackFrame(vid,seq); }
   });
 }
 
