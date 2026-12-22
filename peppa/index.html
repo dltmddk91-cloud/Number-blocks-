@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F1E7">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="페파피그">
+<title>페파피그 영상 카드</title>
+<style>
+/* 이 화면의 결: 차분한 아이보리 바탕 위에 놓인 둥근 흰 카드
+   - 바탕: 따뜻한 아이보리 #F6F1E7 (다크 모드는 #1B1915), 무늬 없이 고르게.
+   - 카드: 연한 테두리(#E4DCCD)와 부드러운 그림자를 두른 흰 카드(반지름 22px).
+     썸네일은 카드 안쪽에 여백을 두고 둥근 모서리로 담고, 색은 살짝 눌러(saturate .82) 눈이 편하게.
+   - 포인트 색: 묶음 색은 흙빛·세이지·더스티 블루처럼 채도를 낮춘 담백한 색으로만 쓰고,
+     큰 면에 진한 원색을 채우지 않는다. 선택된 탭·강조 글자만 부드러운 테라코타(#8E5746).
+   - 배치: 위에 로고·인사·오늘 센 편수, 묶음 탭 줄, 아래는 썸네일이 먼저 보이는 카드 그리드
+     (폰 2열 → 아이패드 3~5열). 제목·설명은 카드 아래에 붙는다. */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+:root{
+  color-scheme:light dark;
+  --bg:#F6F1E7;
+  --ink:#3B342B;
+  --muted:#6F675B;
+  --line:#E4DCCD;
+  --card:#FFFDF8;
+  --sheet:#FAF6EE;
+  --key:#FFFDF8;
+  --input:#FFFDF8;
+  --sel-bg:#5C554A;
+  --sel-ink:#FFFDF8;
+  --accent:#8E5746;
+  --sel-line:#8E5746;
+  --sel-tint:#F3E7E0;
+  --toast-bg:#4A4338;
+  --toast-ink:#F8F3E8;
+  --limit-bg:#F4EDDB;
+  --limit-line:#D3C29B;
+  --limit-ink:#584A2D;
+  --focus:#657E97;
+  --unheard-bg:#EEF1E8;
+  --unheard-line:#C8D2BE;
+  --unheard-ink:#414B3B;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#1B1915;
+    --ink:#F1EBDE;
+    --muted:#B5AC9C;
+    --line:#39342C;
+    --card:#24211C;
+    --sheet:#211E19;
+    --key:#2A261F;
+    --input:#1F1C18;
+    --sel-bg:#C9BFAE;
+    --sel-ink:#2A251E;
+    --accent:#D3A18E;
+    --sel-line:#D3A18E;
+    --sel-tint:#3A2A23;
+    --toast-bg:#E8DFCE;
+    --toast-ink:#2A251E;
+    --limit-bg:#332C1D;
+    --limit-line:#7A6A44;
+    --limit-ink:#EAD9A8;
+    --focus:#9DB6CC;
+    --unheard-bg:#2A3327;
+    --unheard-line:#4A5A43;
+    --unheard-ink:#D9E4D2;
+  }
+}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;
+  color:var(--ink);
+  background-color:var(--bg);
+  -webkit-tap-highlight-color:transparent;
+  font-size:16px;
+  line-height:1.4;
+  min-height:100vh;
+}
+[hidden]{display:none !important}
+a,button,input,select{touch-action:manipulation}
+button{font-family:inherit;color:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1400px;margin:0 auto;padding:18px 16px calc(44px + env(safe-area-inset-bottom))}
+
+/* ---------- 머리 ---------- */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:8px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:44px;height:39px;flex:0 0 auto;filter:drop-shadow(0 1px 1px rgba(60,48,28,.10))}
+.brand-txt{min-width:0}
+h1{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(21px,5.4vw,28px);line-height:1.1;margin:0;letter-spacing:-.01em}
+.greet{margin:2px 0 0;font-size:13.5px;color:var(--muted);font-weight:600}
+.greet b{color:var(--ink);font-weight:700}
+.controls{display:flex;align-items:center;gap:8px;flex:1 1 100%;min-width:0}
+@media (min-width:760px){
+  .controls{flex:1 1 auto;justify-content:flex-end}
+  .search{max-width:420px}
+}
+.search{position:relative;display:flex;align-items:center;flex:1 1 auto;min-width:0}
+.search input{
+  width:100%;height:46px;border-radius:15px;border:1.5px solid var(--line);
+  background:var(--input);color:var(--ink);font:inherit;font-size:16px;padding:0 48px 0 38px;
+  -webkit-appearance:none;appearance:none;
+}
+.search input::placeholder{color:var(--muted)}
+.search input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.s-ico{position:absolute;left:12px;width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:2.2;stroke-linecap:round;pointer-events:none}
+.q-clear{position:absolute;right:1px;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;padding:0}
+.today{flex:0 0 auto;height:46px;display:inline-flex;align-items:center;padding:0 12px;border-radius:15px;background:var(--card);border:1.5px solid var(--line);font-weight:700;font-size:13.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.today.done{background:var(--limit-bg);border-color:var(--limit-line);color:var(--limit-ink)}
+.setbtn{flex:0 0 auto;height:46px;min-width:46px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 12px;border-radius:15px;border:1.5px solid var(--line);background:var(--card);font-size:16px;font-weight:700;cursor:pointer}
+.setbtn .setbtn-t{font-size:13.5px}
+@media (max-width:365px){.setbtn .setbtn-t{display:none}}
+.setbtn:active{transform:translateY(1px)}
+
+/* ---------- 시즌 탭 ---------- */
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;min-width:0}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.tab small{font-size:11.5px;font-weight:700;opacity:.75}
+.tab[aria-pressed="true"]{background:var(--sel-tint);background:color-mix(in srgb, var(--sc, var(--accent)) 20%, var(--card));color:var(--ink);border-color:color-mix(in srgb, var(--sc, var(--accent)) 45%, var(--line));font-weight:700}
+.tab:active{transform:translateY(1px)}
+.list-meta{font-size:13px;color:var(--muted);font-weight:600;margin:0 2px 8px;min-height:18px}
+
+/* ---------- 오늘은 여기까지 ---------- */
+.limit{display:flex;align-items:center;gap:12px;background:var(--limit-bg);border:1.5px dashed var(--limit-line);color:var(--limit-ink);border-radius:20px;padding:12px 14px;margin:0 0 12px}
+.limit-emoji{font-size:30px;line-height:1}
+.limit b{font-family:'Jua',sans-serif;font-weight:400;font-size:21px;display:block;line-height:1.15}
+.limit span{font-size:13.5px;font-weight:600}
+.limit.pulse{animation:pulse .5s ease}
+@keyframes pulse{0%,100%{transform:scale(1)}40%{transform:scale(1.03)}}
+
+/* ---------- 카드 그리드 ---------- */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+@media (max-width:339px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+@media (min-width:1000px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}}
+@media (min-width:1500px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.card{
+  position:relative;display:flex;flex-direction:column;min-width:0;
+  background:var(--card);border:1.5px solid var(--line);border-radius:22px;overflow:hidden;
+  box-shadow:0 1px 2px rgba(70,58,40,.04), 0 8px 20px rgba(70,58,40,.05);
+  transition:transform .1s ease, box-shadow .1s ease;
+}
+@media (prefers-color-scheme: dark){
+  .card{box-shadow:0 1px 2px rgba(0,0,0,.22), 0 8px 22px rgba(0,0,0,.26)}
+}
+.card:active{transform:translateY(2px)}
+.tw{position:relative;padding:10px 10px 0}
+.thumb{
+  position:relative;display:block;aspect-ratio:16/9;border-radius:14px;overflow:hidden;
+  background-color:#E3DCCE;cursor:pointer;
+  filter:saturate(.82) contrast(.97);
+}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+@media (prefers-color-scheme: dark){.thumb{background-color:#2E2A24}}
+.badge{position:absolute;display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:600;line-height:1.25;letter-spacing:.01em;background:rgba(253,250,243,.82);color:#4A4237;box-shadow:0 1px 2px rgba(40,30,15,.10);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);pointer-events:none}
+.badge.len{right:8px;bottom:8px}
+.badge.cat{left:8px;top:8px}
+@media (prefers-color-scheme: dark){.badge{background:rgba(31,28,24,.78);color:#EDE6D8}}
+.body{display:flex;flex-direction:column;padding:12px 14px 14px;flex:1;min-width:0}
+.cardlink{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;color:inherit;text-decoration:none}
+.ttl{display:block;font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(16px,4.1vw,19px);line-height:1.24;color:var(--ink);overflow-wrap:anywhere}
+.sub{display:block;font-size:12px;font-weight:600;color:var(--muted);line-height:1.25;overflow-wrap:anywhere}
+.desc{display:block;margin:1px 0 0;font-size:12.5px;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:10px}
+.act{flex:1 1 auto;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 8px;border-radius:12px;background:var(--sel-bg);color:var(--sel-ink);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
+.act.outline{background:transparent;color:var(--ink);border:1.5px solid var(--line);border-color:color-mix(in srgb, var(--sc, #C9BFAE) 48%, var(--line))}
+.act:active{transform:translateY(1px);filter:brightness(.96)}
+
+/* ---------- 빈 화면 ---------- */
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:36px 20px 28px;background:var(--card);border:1.5px dashed var(--line);border-radius:22px;margin:6px 0 0}
+.empty-emoji{font-size:42px;line-height:1}
+.empty b{font-family:'Jua',sans-serif;font-weight:400;font-size:21px}
+.empty p{margin:0;color:var(--muted);font-size:14px;font-weight:600}
+.empty .btn{margin-top:8px}
+
+/* ---------- 단추 ---------- */
+.btn{min-height:46px;padding:0 16px;border-radius:14px;border:1.5px solid transparent;background:var(--sel-bg);color:var(--sel-ink);font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
+.btn.sm{min-height:44px;font-size:13.5px;padding:0 12px}
+.btn.ghost{background:var(--card);color:var(--ink);border-color:var(--line)}
+.btn.danger{background:#9C5347;color:#FFFFFF}
+@media (prefers-color-scheme: dark){.btn.danger{background:#E0ACA1;color:#2A1714}}
+.btn.primary{background:var(--sel-line);color:#FFFDF8}
+@media (prefers-color-scheme: dark){.btn.primary{background:var(--sel-line);color:#2A1D17}}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:active{transform:translateY(1px)}
+.foot{margin:26px 0 4px;text-align:center;font-size:12px;color:var(--muted);font-weight:500}
+
+/* ---------- 알림 ---------- */
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,10px);max-width:calc(100vw - 32px);background:var(--toast-bg);color:var(--toast-ink);padding:12px 18px;border-radius:999px;font-size:14.5px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:95;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- 겹침 창 ---------- */
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(40,32,22,.36);display:flex;align-items:flex-end;justify-content:center;padding:0}
+@media (min-width:700px){.overlay{align-items:center;padding:20px}}
+.set-sheet{width:100%;max-width:600px;max-height:92vh;overflow-y:auto;background:var(--sheet);border-radius:24px 24px 0 0;padding:14px 16px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -8px 32px rgba(50,40,25,.18);-webkit-overflow-scrolling:touch}
+@media (min-width:700px){.set-sheet{border-radius:24px;padding-bottom:24px;max-height:88vh}}
+.xbtn{width:44px;height:44px;flex:0 0 auto;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:18px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.xbtn:active{transform:translateY(1px)}
+
+/* 어른 문 */
+#gate{align-items:center;padding:16px}
+.gate-sheet{position:relative;width:100%;max-width:380px;max-height:92vh;overflow-y:auto;background:var(--sheet);border-radius:24px;padding:20px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:0 12px 36px rgba(50,40,25,.20);text-align:center}
+.gate-sheet .xbtn{position:absolute;top:10px;right:10px}
+.gate-sheet h2{font-family:'Jua',sans-serif;font-weight:400;font-size:23px;margin:0 0 4px}
+.gate-sub{margin:0;font-size:13.5px;color:var(--muted);font-weight:600}
+.gate-q{font-family:'Jua',sans-serif;font-size:40px;line-height:1.2;margin:12px 0 6px;letter-spacing:.02em}
+.gate-slots{display:flex;justify-content:center;gap:10px;margin:4px 0 6px}
+.gate-slots i{width:52px;height:56px;border-radius:14px;border:1.5px solid var(--line);background:var(--input);font-style:normal;font-family:'Jua',sans-serif;font-size:30px;display:flex;align-items:center;justify-content:center}
+.gate-msg{min-height:20px;margin:0 0 6px;font-size:13.5px;font-weight:700;color:#9C5347}
+@media (prefers-color-scheme: dark){.gate-msg{color:#E6B3A9}}
+.gate-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gate-keys button{min-height:54px;border-radius:14px;border:1.5px solid var(--line);background:var(--key);font-family:'Jua',sans-serif;font-size:23px;cursor:pointer;padding:0}
+.gate-keys button:disabled{opacity:.4}
+.gate-keys button:active{transform:translateY(1px)}
+.shake{animation:shake .28s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+
+/* 어른 설정 */
+.set-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.set-head h2{font-family:'Jua',sans-serif;font-weight:400;font-size:24px;line-height:1.15;margin:0}
+#pickTitle{font-size:21px}
+.set-sub{margin:2px 0 0;font-size:13px;font-weight:600;color:var(--muted)}
+.sec{padding:14px 0 16px;border-top:1.5px dashed var(--line)}
+.sec.nb{border-top:0;padding-top:2px}
+.sec h3{font-family:'Jua',sans-serif;font-weight:400;font-size:18.5px;margin:0 0 8px;line-height:1.25}
+.h3sub{font-family:'Pretendard',sans-serif;font-weight:600;font-size:12.5px;color:var(--muted)}
+.input{width:100%;height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--input);color:var(--ink);font:inherit;font-size:16px;padding:0 12px;-webkit-appearance:none;appearance:none}
+.input::placeholder{color:var(--muted)}
+.hint{margin:8px 0 0;font-size:12.5px;line-height:1.45;color:var(--muted);font-weight:600}
+.rep-card{border-radius:20px;border:1.5px solid var(--line);background:var(--card);overflow:hidden}
+.rep-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--sel-tint);color:var(--ink)}
+.rep-head .em{font-size:24px;line-height:1}
+.rep-head b{display:block;font-family:'Jua',sans-serif;font-weight:400;font-size:19px;line-height:1.2}
+.rep-head span{display:block;font-size:12px;font-weight:600;opacity:.92}
+.rep-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 12px 0}
+.rep-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;min-height:84px;padding:10px 6px;border-radius:14px;background:var(--bg);border:1.5px solid var(--line)}
+.rep-tile b{font-family:'Jua',sans-serif;font-weight:400;font-size:24px;line-height:1.15;color:var(--sel-line);font-variant-numeric:tabular-nums}
+.rep-tile span{font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.25}
+.rep-pad{padding:10px 12px 12px}
+.unheard{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0;padding:11px 12px 11px 14px;border-radius:14px;border:1.5px solid var(--unheard-line);background:var(--unheard-bg);color:var(--unheard-ink);text-decoration:none;min-height:60px;cursor:pointer;font:inherit;text-align:left}
+.card.lucky-pick{order:-1;outline:4px solid var(--focus);outline-offset:3px;animation:luckyPulse 1.1s ease 2}
+@keyframes luckyPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+.unheard small{display:block;font-size:12.5px;font-weight:700;line-height:1.3}
+.unheard b{display:block;font-family:'Jua',sans-serif;font-weight:400;font-size:19px;line-height:1.25;color:var(--sel-line)}
+.unheard .chev{font-size:24px;line-height:1;flex:0 0 auto}
+.unheard:active{transform:translateY(1px)}
+.unheard.none{cursor:default;border-style:dashed}
+.unheard.none b{color:var(--unheard-ink);font-size:16px}
+.opt-list{display:flex;flex-direction:column;gap:10px}
+.opt{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px 14px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;min-height:64px}
+.opt b{font-size:16.5px;font-weight:700;line-height:1.25}
+.opt small{font-size:13px;font-weight:600;line-height:1.35;color:var(--muted)}
+.opt[aria-pressed="true"]{border-color:var(--sel-line);background:var(--sel-tint);box-shadow:inset 0 0 0 1px var(--sel-line)}
+.opt:active{transform:translateY(1px)}
+.cnt{color:var(--sel-line);font-family:'Jua',sans-serif;font-size:20px}
+.ggrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.grp{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;min-height:60px;text-align:left;padding:10px 11px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.grp b{font-size:15.5px;font-weight:700;line-height:1.2;white-space:nowrap}
+.grp small{display:block;max-width:100%;font-size:12px;font-weight:600;line-height:1.3;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grp[aria-pressed="true"]{border-color:var(--sel-line);background:var(--sel-tint);box-shadow:inset 0 0 0 1px var(--sel-line)}
+.grp.part{border-color:var(--sel-line);border-style:dashed}
+.grp:active{transform:translateY(1px)}
+.limrow{display:flex;align-items:center;gap:10px}
+.lim-input{width:132px;height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--input);color:var(--ink);font:inherit;font-size:16px;font-weight:700;padding:0 12px;-webkit-appearance:none;appearance:none}
+.lim-input::placeholder{color:var(--muted);font-weight:600}
+.lim-unit{font-size:16px;font-weight:700}
+.set-acts{display:flex;gap:10px;margin-top:20px}
+.set-acts .btn{flex:1;min-height:52px;font-size:16px;border-radius:16px}
+.clear-wrap{margin-top:14px;text-align:center}
+.linkbtn{min-height:44px;padding:0 10px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:13.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.linkbtn:disabled{opacity:.45;cursor:default}
+.linkbtn:active{transform:translateY(1px)}
+.confirm{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px;padding:10px;border-radius:14px;background:var(--limit-bg);color:var(--limit-ink);font-size:13.5px;font-weight:700}
+.foot-note{margin:18px 0 0;padding-top:12px;border-top:1.5px dashed var(--line);font-size:12px;line-height:1.5;color:var(--muted);font-weight:500}
+.pick-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 8px;flex-wrap:wrap}
+.pick-count{font-size:14px;font-weight:700}
+.select{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background-color:var(--input);color:var(--ink);font:inherit;font-size:16px;font-weight:600;padding:0 30px 0 10px;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.pick-acts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.pick-list{border:1.5px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.prow{width:100%;display:flex;align-items:center;gap:10px;padding:8px 10px;border:0;border-bottom:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;text-align:left;min-height:60px;cursor:pointer}
+.prow:last-child{border-bottom:0}
+.prow:active{background:var(--bg)}
+.pthumb{flex:0 0 auto;width:72px;height:40.5px;border-radius:10px;background-color:#E3DCCE;display:block;object-fit:cover;filter:saturate(.82) contrast(.97)}
+.pinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pinfo b{font-size:13.5px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pinfo small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcheck{flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line);background:var(--key);color:transparent;font-size:17px;font-weight:800;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.prow[aria-pressed="true"] .pcheck{background:var(--sel-line);border-color:var(--sel-line);color:#FFFFFF}
+@media (prefers-color-scheme: dark){.prow[aria-pressed="true"] .pcheck{color:#2A1D17}}
+.prow-empty{padding:22px 14px;text-align:center;color:var(--muted);font-size:13.5px;font-weight:600;line-height:1.5}
+
+
+/* ---------- 전체 화면 재생 페이지 (목록 위로 한 페이지 넘어가듯 덮는다) ---------- */
+.play{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.play-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--bg)}
+.p-back{min-height:46px;display:inline-flex;align-items:center;gap:2px;padding:0 16px 0 10px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer;flex:0 0 auto}
+.p-back .chev{font-size:24px;line-height:1;margin-top:-3px}
+.p-back:active{transform:translateY(1px)}
+.p-brand{display:flex;align-items:center;gap:8px;min-width:0;margin-left:auto}
+.p-brand .logo{width:28px;height:25px;flex:0 0 auto}
+.p-brand b{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:18px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-pos{font-size:13px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.play-body{flex:1;display:flex;flex-direction:column;align-items:center;width:100%;max-width:1400px;margin:0 auto;padding:2px 16px calc(26px + env(safe-area-inset-bottom))}
+.p-box{position:relative;width:min(100%,calc((100dvh - 240px)*16/9));min-width:min(100%,300px);aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#1E1B17;flex:none;box-shadow:0 10px 30px rgba(50,40,25,.16)}
+.p-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.p-box .shield{position:absolute;z-index:3;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.p-box .sh-top{top:0;left:0;right:0;height:clamp(40px,17%,64px)}
+.p-box .sh-logo{right:0;bottom:0;width:118px;height:42px}
+.p-box .pfail{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:var(--sheet)}
+.p-box .pfail .in{padding:14px 18px;max-width:90%}
+.p-box .pfail b{display:block;font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:19px;color:var(--ink)}
+.p-box .pfail p{margin:4px 0 10px;color:var(--muted);font-size:13.5px;font-weight:600}
+.p-box .pfail button{min-height:44px;padding:0 16px;border-radius:14px;border:0;background:var(--sel-line);color:#FFFDF8;font:inherit;font-weight:700;cursor:pointer}
+.p-info{width:min(100%,calc((100dvh - 240px)*16/9));min-width:min(100%,300px);margin-top:14px;display:flex;flex-direction:column;gap:12px}
+.p-txt{min-width:0}
+.pl-title{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(21px,4.8vw,28px);line-height:1.2;margin:0;overflow-wrap:anywhere}
+.pl-meta{margin:4px 0 0;font-size:13px;font-weight:700;color:var(--muted)}
+.pl-topic{margin:8px 0 0;font-size:14px;font-weight:600;color:var(--muted);line-height:1.45}
+.pl-topic b{color:var(--accent);font-weight:700;margin-right:6px}
+.pl-acts{display:flex;gap:8px}
+.pl-acts .btn{flex:1;min-height:54px;border-radius:16px;font-size:15.5px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+@media (max-width:380px){.pl-acts .btn{font-size:13.5px}}
+@media (min-width:900px){
+  .p-info{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:18px}
+  .p-txt{flex:1}
+  .pl-acts{flex:0 0 auto}
+  .pl-acts .btn{flex:0 0 auto;padding:0 22px}
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important;animation:none !important}
+}
+</style>
+</head>
+<body>
+<div id="app" class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 52 46" aria-hidden="true">
+        <rect x="2" y="2" width="48" height="42" rx="11" fill="#E39BB6"/>
+        <path d="M13 16 Q12 7 19 11 Z" fill="#F8CCDC"/>
+        <path d="M39 16 Q40 7 33 11 Z" fill="#F8CCDC"/>
+        <ellipse cx="26" cy="27" rx="14" ry="11" fill="#F8CCDC"/>
+        <circle cx="20.5" cy="27" r="2.9" fill="#B9617F"/>
+        <circle cx="31.5" cy="27" r="2.9" fill="#B9617F"/>
+      </svg>
+      <div class="brand-txt">
+        <h1>페파피그 영상 카드</h1>
+        <p id="greet" class="greet">오늘은 뭐 볼까?</p>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="search">
+        <svg class="s-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>
+        <input id="q" type="search" autocomplete="off" placeholder="영상 찾기" aria-label="영상 찾기 (제목·설명)">
+        <button id="qClear" class="q-clear" type="button" aria-label="검색어 지우기" hidden>✕</button>
+      </div>
+      <div id="todayChip" class="today" aria-live="polite">오늘 0/5편</div>
+      <button id="setBtn" class="setbtn" type="button" aria-label="어른 설정 열기"><span aria-hidden="true">⚙</span><span class="setbtn-t">설정</span></button>
+    </div>
+  </header>
+
+  <nav id="tabs" class="tabs" aria-label="묶음 고르기"></nav>
+  <div id="listMeta" class="list-meta" aria-live="polite"></div>
+
+  <div id="limitBanner" class="limit" role="status" hidden>
+    <div class="limit-emoji" aria-hidden="true">🌙</div>
+    <div><b>오늘은 여기까지!</b><span id="limitText"></span></div>
+  </div>
+
+  <main id="grid" class="grid" aria-label="영상 카드">
+<article class="card" data-ep="UgA0wI1hjOk" data-g="A" style="--sc:#C58AA0;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=UgA0wI1hjOk" target="_blank" rel="noopener noreferrer" data-ep="UgA0wI1hjOk" aria-label="Muddy Puddles — 여기서 재생"><img src="https://i.ytimg.com/vi/UgA0wI1hjOk/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🏠 우리 집 하루</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=UgA0wI1hjOk" target="_blank" rel="noopener noreferrer" data-ep="UgA0wI1hjOk" aria-label="Muddy Puddles — 여기서 재생"><span class="ttl">Muddy Puddles</span><span class="desc">비가 그치자 페파와 조지가 진흙 웅덩이에서 신나게 뛰어요</span></a></div></article>
+<article class="card" data-ep="afNXMuKKw-U" data-g="A" style="--sc:#C58AA0;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=afNXMuKKw-U" target="_blank" rel="noopener noreferrer" data-ep="afNXMuKKw-U" aria-label="Best Friend — 여기서 재생"><img src="https://i.ytimg.com/vi/afNXMuKKw-U/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🏠 우리 집 하루</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=afNXMuKKw-U" target="_blank" rel="noopener noreferrer" data-ep="afNXMuKKw-U" aria-label="Best Friend — 여기서 재생"><span class="ttl">Best Friend</span><span class="desc">수지가 놀러 왔는데 페파는 조지를 안 끼워 줘요</span></a></div></article>
+<article class="card" data-ep="pDsI5bGA2EE" data-g="A" style="--sc:#C58AA0;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=pDsI5bGA2EE" target="_blank" rel="noopener noreferrer" data-ep="pDsI5bGA2EE" aria-label="Musical Instruments — 여기서 재생"><img src="https://i.ytimg.com/vi/pDsI5bGA2EE/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">4분</span><span class="badge cat" aria-hidden="true">🏠 우리 집 하루</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=pDsI5bGA2EE" target="_blank" rel="noopener noreferrer" data-ep="pDsI5bGA2EE" aria-label="Musical Instruments — 여기서 재생"><span class="ttl">Musical Instruments</span><span class="desc">청소하다 찾은 악기 상자로 온 가족이 연주해요</span></a></div></article>
+<article class="card" data-ep="VTlcmpgknpk" data-g="A" style="--sc:#C58AA0;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=VTlcmpgknpk" target="_blank" rel="noopener noreferrer" data-ep="VTlcmpgknpk" aria-label="Flying a Kite — 여기서 재생"><img src="https://i.ytimg.com/vi/VTlcmpgknpk/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🏠 우리 집 하루</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=VTlcmpgknpk" target="_blank" rel="noopener noreferrer" data-ep="VTlcmpgknpk" aria-label="Flying a Kite — 여기서 재생"><span class="ttl">Flying a Kite</span><span class="desc">연을 날리다 나무에 걸려 버려요</span></a></div></article>
+<article class="card" data-ep="_jcr_U7kSO4" data-g="A" style="--sc:#C58AA0;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=_jcr_U7kSO4" target="_blank" rel="noopener noreferrer" data-ep="_jcr_U7kSO4" aria-label="Camping — 여기서 재생"><img src="https://i.ytimg.com/vi/_jcr_U7kSO4/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🏠 우리 집 하루</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=_jcr_U7kSO4" target="_blank" rel="noopener noreferrer" data-ep="_jcr_U7kSO4" aria-label="Camping — 여기서 재생"><span class="ttl">Camping</span><span class="desc">돼지 가족이 캠핑을 떠나요</span></a></div></article>
+<article class="card" data-ep="eTDBBjMjM7A" data-g="A" style="--sc:#C58AA0;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=eTDBBjMjM7A" target="_blank" rel="noopener noreferrer" data-ep="eTDBBjMjM7A" aria-label="Very Hot Day — 여기서 재생"><img src="https://i.ytimg.com/vi/eTDBBjMjM7A/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🏠 우리 집 하루</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=eTDBBjMjM7A" target="_blank" rel="noopener noreferrer" data-ep="eTDBBjMjM7A" aria-label="Very Hot Day — 여기서 재생"><span class="ttl">Very Hot Day</span><span class="desc">너무 더운 날, 웅덩이가 다 말라서 시원해질 방법을 찾아요</span></a></div></article>
+<article class="card" data-ep="m2gcV3JIEcM" data-g="A" style="--sc:#C58AA0;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=m2gcV3JIEcM" target="_blank" rel="noopener noreferrer" data-ep="m2gcV3JIEcM" aria-label="Mister Skinnylegs — 여기서 재생"><img src="https://i.ytimg.com/vi/m2gcV3JIEcM/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🏠 우리 집 하루</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=m2gcV3JIEcM" target="_blank" rel="noopener noreferrer" data-ep="m2gcV3JIEcM" aria-label="Mister Skinnylegs — 여기서 재생"><span class="ttl">Mister Skinnylegs</span><span class="desc">조지가 친구 삼은 거미를 페파는 무서워해요</span></a></div></article>
+<article class="card" data-ep="k4Wf7IdQfhs" data-g="A" style="--sc:#C58AA0;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=k4Wf7IdQfhs" target="_blank" rel="noopener noreferrer" data-ep="k4Wf7IdQfhs" aria-label="Bubbles — 여기서 재생"><img src="https://i.ytimg.com/vi/k4Wf7IdQfhs/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🏠 우리 집 하루</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=k4Wf7IdQfhs" target="_blank" rel="noopener noreferrer" data-ep="k4Wf7IdQfhs" aria-label="Bubbles — 여기서 재생"><span class="ttl">Bubbles</span><span class="desc">비눗방울 물이 떨어지자 아빠가 새로 만드는 법을 알려줘요</span></a></div></article>
+<article class="card" data-ep="q-iOdPPUoNk" data-g="A" style="--sc:#C58AA0;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=q-iOdPPUoNk" target="_blank" rel="noopener noreferrer" data-ep="q-iOdPPUoNk" aria-label="Bedtime — 여기서 재생"><img src="https://i.ytimg.com/vi/q-iOdPPUoNk/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🏠 우리 집 하루</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=q-iOdPPUoNk" target="_blank" rel="noopener noreferrer" data-ep="q-iOdPPUoNk" aria-label="Bedtime — 여기서 재생"><span class="ttl">Bedtime</span><span class="desc">페파와 조지가 잠자는 시간을 최대한 미뤄 봐요</span></a></div></article>
+<article class="card" data-ep="VHItyc1jycM" data-g="A" style="--sc:#C58AA0;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=VHItyc1jycM" target="_blank" rel="noopener noreferrer" data-ep="VHItyc1jycM" aria-label="Stars — 여기서 재생"><img src="https://i.ytimg.com/vi/VHItyc1jycM/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🏠 우리 집 하루</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=VHItyc1jycM" target="_blank" rel="noopener noreferrer" data-ep="VHItyc1jycM" aria-label="Stars — 여기서 재생"><span class="ttl">Stars</span><span class="desc">자기 전 따뜻한 우유, 그리고 별 보기</span></a></div></article>
+<article class="card" data-ep="ObGUbF29mKw" data-g="A" style="--sc:#C58AA0;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=ObGUbF29mKw" target="_blank" rel="noopener noreferrer" data-ep="ObGUbF29mKw" aria-label="The Toy Cupboard — 여기서 재생"><img src="https://i.ytimg.com/vi/ObGUbF29mKw/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🏠 우리 집 하루</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=ObGUbF29mKw" target="_blank" rel="noopener noreferrer" data-ep="ObGUbF29mKw" aria-label="The Toy Cupboard — 여기서 재생"><span class="ttl">The Toy Cupboard</span><span class="desc">장난감이 넘쳐서 새 장난감장을 주문하고 직접 조립해요</span></a></div></article>
+<article class="card" data-ep="ckJpbJ-3_DA" data-g="A" style="--sc:#C58AA0;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=ckJpbJ-3_DA" target="_blank" rel="noopener noreferrer" data-ep="ckJpbJ-3_DA" aria-label="The Powercut — 여기서 재생"><img src="https://i.ytimg.com/vi/ckJpbJ-3_DA/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🏠 우리 집 하루</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=ckJpbJ-3_DA" target="_blank" rel="noopener noreferrer" data-ep="ckJpbJ-3_DA" aria-label="The Powercut — 여기서 재생"><span class="ttl">The Powercut</span><span class="desc">갑자기 집이 깜깜! 전기 없이 저녁을 보내요</span></a></div></article>
+<article class="card" data-ep="KIynYGdF6VQ" data-g="A" style="--sc:#C58AA0;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=KIynYGdF6VQ" target="_blank" rel="noopener noreferrer" data-ep="KIynYGdF6VQ" aria-label="Washing — 여기서 재생"><img src="https://i.ytimg.com/vi/KIynYGdF6VQ/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🏠 우리 집 하루</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=KIynYGdF6VQ" target="_blank" rel="noopener noreferrer" data-ep="KIynYGdF6VQ" aria-label="Washing — 여기서 재생"><span class="ttl">Washing</span><span class="desc">아빠 축구 셔츠가 진흙 범벅, 빨래하다 빨간 옷이 섞여요</span></a></div></article>
+<article class="card" data-ep="f4Hmc_u4BNs" data-g="A" style="--sc:#C58AA0;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=f4Hmc_u4BNs" target="_blank" rel="noopener noreferrer" data-ep="f4Hmc_u4BNs" aria-label="The Noisy Night — 여기서 재생"><img src="https://i.ytimg.com/vi/f4Hmc_u4BNs/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🏠 우리 집 하루</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=f4Hmc_u4BNs" target="_blank" rel="noopener noreferrer" data-ep="f4Hmc_u4BNs" aria-label="The Noisy Night — 여기서 재생"><span class="ttl">The Noisy Night</span><span class="desc">사촌 클로이네 집에서 하룻밤 자요</span></a></div></article>
+<article class="card" data-ep="YyTvkyc0Le8" data-g="A" style="--sc:#C58AA0;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=YyTvkyc0Le8" target="_blank" rel="noopener noreferrer" data-ep="YyTvkyc0Le8" aria-label="The Olden Days — 여기서 재생"><img src="https://i.ytimg.com/vi/YyTvkyc0Le8/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🏠 우리 집 하루</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=YyTvkyc0Le8" target="_blank" rel="noopener noreferrer" data-ep="YyTvkyc0Le8" aria-label="The Olden Days — 여기서 재생"><span class="ttl">The Olden Days</span><span class="desc">엄마가 페파와 수지의 아기 때 사진을 보여줘요</span></a></div></article>
+<article class="card" data-ep="0wBCztRRBF4" data-g="A" style="--sc:#C58AA0;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=0wBCztRRBF4" target="_blank" rel="noopener noreferrer" data-ep="0wBCztRRBF4" aria-label="The Perfect Day — 여기서 재생"><img src="https://i.ytimg.com/vi/0wBCztRRBF4/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🏠 우리 집 하루</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=0wBCztRRBF4" target="_blank" rel="noopener noreferrer" data-ep="0wBCztRRBF4" aria-label="The Perfect Day — 여기서 재생"><span class="ttl">The Perfect Day</span><span class="desc">가족이 쇼핑센터에 가요</span></a></div></article>
+<article class="card" data-ep="GYFiJoCc9rc" data-g="A" style="--sc:#C58AA0;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=GYFiJoCc9rc" target="_blank" rel="noopener noreferrer" data-ep="GYFiJoCc9rc" aria-label="Jelly — 여기서 재생"><img src="https://i.ytimg.com/vi/GYFiJoCc9rc/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🏠 우리 집 하루</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=GYFiJoCc9rc" target="_blank" rel="noopener noreferrer" data-ep="GYFiJoCc9rc" aria-label="Jelly — 여기서 재생"><span class="ttl">Jelly</span><span class="desc">평범한 날인 줄 알았는데, 가족이 엄마를 위해 젤리를 만들었어요</span></a></div></article>
+<article class="card" data-ep="zbyBsP5msjc" data-g="A" style="--sc:#C58AA0;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=zbyBsP5msjc" target="_blank" rel="noopener noreferrer" data-ep="zbyBsP5msjc" aria-label="Potty Training — 여기서 재생"><img src="https://i.ytimg.com/vi/zbyBsP5msjc/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🏠 우리 집 하루</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=zbyBsP5msjc" target="_blank" rel="noopener noreferrer" data-ep="zbyBsP5msjc" aria-label="Potty Training — 여기서 재생"><span class="ttl">Potty Training</span><span class="desc">놀다가 자꾸 화장실! 조지가 변기 쓰는 법을 배워요</span></a></div></article>
+<article class="card" data-ep="J7i7xAgM2JY" data-g="A" style="--sc:#C58AA0;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=J7i7xAgM2JY" target="_blank" rel="noopener noreferrer" data-ep="J7i7xAgM2JY" aria-label="Mummy Pig&#x27;s Birthday — 여기서 재생"><img src="https://i.ytimg.com/vi/J7i7xAgM2JY/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🏠 우리 집 하루</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=J7i7xAgM2JY" target="_blank" rel="noopener noreferrer" data-ep="J7i7xAgM2JY" aria-label="Mummy Pig&#x27;s Birthday — 여기서 재생"><span class="ttl">Mummy Pig&#x27;s Birthday</span><span class="desc">엄마 생일을 특별하게 만들려고 가족이 뭉쳐요</span></a></div></article>
+<article class="card" data-ep="cA1MrDGoxw8" data-g="A" style="--sc:#C58AA0;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=cA1MrDGoxw8" target="_blank" rel="noopener noreferrer" data-ep="cA1MrDGoxw8" aria-label="Daddy Pig&#x27;s Birthday — 여기서 재생"><img src="https://i.ytimg.com/vi/cA1MrDGoxw8/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🏠 우리 집 하루</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=cA1MrDGoxw8" target="_blank" rel="noopener noreferrer" data-ep="cA1MrDGoxw8" aria-label="Daddy Pig&#x27;s Birthday — 여기서 재생"><span class="ttl">Daddy Pig&#x27;s Birthday</span><span class="desc">아빠 생일인데 출근! 그 사이 깜짝 선물을 준비해요</span></a></div></article>
+<article class="card" data-ep="bmHAigGgJWA" data-g="A" style="--sc:#C58AA0;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=bmHAigGgJWA" target="_blank" rel="noopener noreferrer" data-ep="bmHAigGgJWA" aria-label="The Rainbow — 여기서 재생"><img src="https://i.ytimg.com/vi/bmHAigGgJWA/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🏠 우리 집 하루</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=bmHAigGgJWA" target="_blank" rel="noopener noreferrer" data-ep="bmHAigGgJWA" aria-label="The Rainbow — 여기서 재생"><span class="ttl">The Rainbow</span><span class="desc">페파가 무지개를 봐요</span></a></div></article>
+<article class="card" data-ep="1rVuHNKb5fU" data-g="A" style="--sc:#C58AA0;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=1rVuHNKb5fU" target="_blank" rel="noopener noreferrer" data-ep="1rVuHNKb5fU" aria-label="Daddy Pig the Football Star - Dirty Clothes — 여기서 재생"><img src="https://i.ytimg.com/vi/1rVuHNKb5fU/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🏠 우리 집 하루</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=1rVuHNKb5fU" target="_blank" rel="noopener noreferrer" data-ep="1rVuHNKb5fU" aria-label="Daddy Pig the Football Star - Dirty Clothes — 여기서 재생"><span class="ttl">Daddy Pig the Football Star - Dirty Clothes</span><span class="desc">축구하고 더러워진 옷을 빨래해요</span></a></div></article>
+<article class="card" data-ep="VLkY6Vj6OLQ" data-g="A" style="--sc:#C58AA0;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=VLkY6Vj6OLQ" target="_blank" rel="noopener noreferrer" data-ep="VLkY6Vj6OLQ" aria-label="Rain Rain Go Away - Can&#x27;t Go Out To Play — 여기서 재생"><img src="https://i.ytimg.com/vi/VLkY6Vj6OLQ/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🏠 우리 집 하루</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=VLkY6Vj6OLQ" target="_blank" rel="noopener noreferrer" data-ep="VLkY6Vj6OLQ" aria-label="Rain Rain Go Away - Can&#x27;t Go Out To Play — 여기서 재생"><span class="ttl">Rain Rain Go Away - Can&#x27;t Go Out To Play</span><span class="desc">비가 와서 밖에 못 나가는 날</span></a></div></article>
+<article class="card" data-ep="etC-JGFEwBc" data-g="A" style="--sc:#C58AA0;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=etC-JGFEwBc" target="_blank" rel="noopener noreferrer" data-ep="etC-JGFEwBc" aria-label="Bedtime Routine - Resting is Important — 여기서 재생"><img src="https://i.ytimg.com/vi/etC-JGFEwBc/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🏠 우리 집 하루</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=etC-JGFEwBc" target="_blank" rel="noopener noreferrer" data-ep="etC-JGFEwBc" aria-label="Bedtime Routine - Resting is Important — 여기서 재생"><span class="ttl">Bedtime Routine - Resting is Important</span><span class="desc">잠자리에 드는 저녁 루틴</span></a></div></article>
+<article class="card" data-ep="PPRXuIzzfLk" data-g="A" style="--sc:#C58AA0;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=PPRXuIzzfLk" target="_blank" rel="noopener noreferrer" data-ep="PPRXuIzzfLk" aria-label="What&#x27;s Inside Peppa&#x27;s Giant Parcel? — 여기서 재생"><img src="https://i.ytimg.com/vi/PPRXuIzzfLk/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">4분</span><span class="badge cat" aria-hidden="true">🏠 우리 집 하루</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=PPRXuIzzfLk" target="_blank" rel="noopener noreferrer" data-ep="PPRXuIzzfLk" aria-label="What&#x27;s Inside Peppa&#x27;s Giant Parcel? — 여기서 재생"><span class="ttl">What&#x27;s Inside Peppa&#x27;s Giant Parcel?</span><span class="desc">커다란 소포 안에 뭐가 들었을까</span></a></div></article>
+<article class="card" data-ep="4B6Z5q4GwHQ" data-g="A" style="--sc:#C58AA0;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=4B6Z5q4GwHQ" target="_blank" rel="noopener noreferrer" data-ep="4B6Z5q4GwHQ" aria-label="Peppa Pig Looks At Old Baby Pictures — 여기서 재생"><img src="https://i.ytimg.com/vi/4B6Z5q4GwHQ/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🏠 우리 집 하루</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=4B6Z5q4GwHQ" target="_blank" rel="noopener noreferrer" data-ep="4B6Z5q4GwHQ" aria-label="Peppa Pig Looks At Old Baby Pictures — 여기서 재생"><span class="ttl">Peppa Pig Looks At Old Baby Pictures</span><span class="desc">아기 때 사진을 꺼내 봐요</span></a></div></article>
+<article class="card" data-ep="aGCAsKsE5Fg" data-g="A" style="--sc:#C58AA0;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=aGCAsKsE5Fg" target="_blank" rel="noopener noreferrer" data-ep="aGCAsKsE5Fg" aria-label="Peppa Helps Out — 여기서 재생"><img src="https://i.ytimg.com/vi/aGCAsKsE5Fg/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">6분</span><span class="badge cat" aria-hidden="true">🏠 우리 집 하루</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=aGCAsKsE5Fg" target="_blank" rel="noopener noreferrer" data-ep="aGCAsKsE5Fg" aria-label="Peppa Helps Out — 여기서 재생"><span class="ttl">Peppa Helps Out</span><span class="desc">페파가 집안일을 도와요</span></a></div></article>
+<article class="card" data-ep="boPP9g3BypY" data-g="B" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=boPP9g3BypY" target="_blank" rel="noopener noreferrer" data-ep="boPP9g3BypY" aria-label="Chloé&#x27;s Puppet Show — 여기서 재생"><img src="https://i.ytimg.com/vi/boPP9g3BypY/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🧑‍🤝‍🧑 친구와 놀이방</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=boPP9g3BypY" target="_blank" rel="noopener noreferrer" data-ep="boPP9g3BypY" aria-label="Chloé&#x27;s Puppet Show — 여기서 재생"><span class="ttl">Chloé&#x27;s Puppet Show</span><span class="desc">사촌 클로이가 인형을 만들어 인형극을 해요</span></a></div></article>
+<article class="card" data-ep="kiPLMgh0L8A" data-g="B" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=kiPLMgh0L8A" target="_blank" rel="noopener noreferrer" data-ep="kiPLMgh0L8A" aria-label="Emily Elephant — 여기서 재생"><img src="https://i.ytimg.com/vi/kiPLMgh0L8A/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🧑‍🤝‍🧑 친구와 놀이방</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=kiPLMgh0L8A" target="_blank" rel="noopener noreferrer" data-ep="kiPLMgh0L8A" aria-label="Emily Elephant — 여기서 재생"><span class="ttl">Emily Elephant</span><span class="desc">놀이방에 새 친구 에밀리가 왔어요</span></a></div></article>
+<article class="card" data-ep="ZxhhOlVVFcM" data-g="B" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=ZxhhOlVVFcM" target="_blank" rel="noopener noreferrer" data-ep="ZxhhOlVVFcM" aria-label="George&#x27;s Friend — 여기서 재생"><img src="https://i.ytimg.com/vi/ZxhhOlVVFcM/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🧑‍🤝‍🧑 친구와 놀이방</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=ZxhhOlVVFcM" target="_blank" rel="noopener noreferrer" data-ep="ZxhhOlVVFcM" aria-label="George&#x27;s Friend — 여기서 재생"><span class="ttl">George&#x27;s Friend</span><span class="desc">조지와 리처드 래빗이 처음 만났는데 사이좋게 지내기가 어려워요</span></a></div></article>
+<article class="card" data-ep="jiM4nN-IxqQ" data-g="B" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=jiM4nN-IxqQ" target="_blank" rel="noopener noreferrer" data-ep="jiM4nN-IxqQ" aria-label="Sports Day — 여기서 재생"><img src="https://i.ytimg.com/vi/jiM4nN-IxqQ/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🧑‍🤝‍🧑 친구와 놀이방</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=jiM4nN-IxqQ" target="_blank" rel="noopener noreferrer" data-ep="jiM4nN-IxqQ" aria-label="Sports Day — 여기서 재생"><span class="ttl">Sports Day</span><span class="desc">놀이방 운동회 날, 이기는 것보다 중요한 게 있어요</span></a></div></article>
+<article class="card" data-ep="wqB0vL-E2ns" data-g="B" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=wqB0vL-E2ns" target="_blank" rel="noopener noreferrer" data-ep="wqB0vL-E2ns" aria-label="Pen Pal — 여기서 재생"><img src="https://i.ytimg.com/vi/wqB0vL-E2ns/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🧑‍🤝‍🧑 친구와 놀이방</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=wqB0vL-E2ns" target="_blank" rel="noopener noreferrer" data-ep="wqB0vL-E2ns" aria-label="Pen Pal — 여기서 재생"><span class="ttl">Pen Pal</span><span class="desc">프랑스에 사는 펜팔 친구 델핀이 생겼어요</span></a></div></article>
+<article class="card" data-ep="qbwzZuTTlDQ" data-g="B" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=qbwzZuTTlDQ" target="_blank" rel="noopener noreferrer" data-ep="qbwzZuTTlDQ" aria-label="School Camp — 여기서 재생"><img src="https://i.ytimg.com/vi/qbwzZuTTlDQ/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🧑‍🤝‍🧑 친구와 놀이방</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=qbwzZuTTlDQ" target="_blank" rel="noopener noreferrer" data-ep="qbwzZuTTlDQ" aria-label="School Camp — 여기서 재생"><span class="ttl">School Camp</span><span class="desc">놀이방 친구들과 캠핑을 가요</span></a></div></article>
+<article class="card" data-ep="J_QzHvjNdtA" data-g="B" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=J_QzHvjNdtA" target="_blank" rel="noopener noreferrer" data-ep="J_QzHvjNdtA" aria-label="Sleepover — 여기서 재생"><img src="https://i.ytimg.com/vi/J_QzHvjNdtA/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🧑‍🤝‍🧑 친구와 놀이방</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=J_QzHvjNdtA" target="_blank" rel="noopener noreferrer" data-ep="J_QzHvjNdtA" aria-label="Sleepover — 여기서 재생"><span class="ttl">Sleepover</span><span class="desc">조이 제브라네 집에서 친구들과 파자마 파티</span></a></div></article>
+<article class="card" data-ep="hjTBVTuR7ZA" data-g="B" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=hjTBVTuR7ZA" target="_blank" rel="noopener noreferrer" data-ep="hjTBVTuR7ZA" aria-label="Talent Day — 여기서 재생"><img src="https://i.ytimg.com/vi/hjTBVTuR7ZA/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🧑‍🤝‍🧑 친구와 놀이방</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=hjTBVTuR7ZA" target="_blank" rel="noopener noreferrer" data-ep="hjTBVTuR7ZA" aria-label="Talent Day — 여기서 재생"><span class="ttl">Talent Day</span><span class="desc">장기자랑 날, 페파의 특별한 재주는 뭘까요?</span></a></div></article>
+<article class="card" data-ep="TTkQ6Eigq0o" data-g="B" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=TTkQ6Eigq0o" target="_blank" rel="noopener noreferrer" data-ep="TTkQ6Eigq0o" aria-label="Baby Alexander — 여기서 재생"><img src="https://i.ytimg.com/vi/TTkQ6Eigq0o/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🧑‍🤝‍🧑 친구와 놀이방</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=TTkQ6Eigq0o" target="_blank" rel="noopener noreferrer" data-ep="TTkQ6Eigq0o" aria-label="Baby Alexander — 여기서 재생"><span class="ttl">Baby Alexander</span><span class="desc">아기 알렉산더에게 페파가 첫 단어를 가르쳐요</span></a></div></article>
+<article class="card" data-ep="5fXJbS78BaQ" data-g="B" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=5fXJbS78BaQ" target="_blank" rel="noopener noreferrer" data-ep="5fXJbS78BaQ" aria-label="Kylie Kangaroo — 여기서 재생"><img src="https://i.ytimg.com/vi/5fXJbS78BaQ/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🧑‍🤝‍🧑 친구와 놀이방</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=5fXJbS78BaQ" target="_blank" rel="noopener noreferrer" data-ep="5fXJbS78BaQ" aria-label="Kylie Kangaroo — 여기서 재생"><span class="ttl">Kylie Kangaroo</span><span class="desc">깜짝 방문한 가족 친구, 캥거루 카일리</span></a></div></article>
+<article class="card" data-ep="AmVAwAgpRxs" data-g="B" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=AmVAwAgpRxs" target="_blank" rel="noopener noreferrer" data-ep="AmVAwAgpRxs" aria-label="The Clubhouse — 여기서 재생"><img src="https://i.ytimg.com/vi/AmVAwAgpRxs/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🧑‍🤝‍🧑 친구와 놀이방</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=AmVAwAgpRxs" target="_blank" rel="noopener noreferrer" data-ep="AmVAwAgpRxs" aria-label="The Clubhouse — 여기서 재생"><span class="ttl">The Clubhouse</span><span class="desc">불 아저씨가 놀이터에 새 클럽하우스를 지어줘요</span></a></div></article>
+<article class="card" data-ep="VmSU3v9NuHk" data-g="B" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=VmSU3v9NuHk" target="_blank" rel="noopener noreferrer" data-ep="VmSU3v9NuHk" aria-label="Detective Club — 여기서 재생"><img src="https://i.ytimg.com/vi/VmSU3v9NuHk/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🧑‍🤝‍🧑 친구와 놀이방</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=VmSU3v9NuHk" target="_blank" rel="noopener noreferrer" data-ep="VmSU3v9NuHk" aria-label="Detective Club — 여기서 재생"><span class="ttl">Detective Club</span><span class="desc">아빠가 차 열쇠를 잃어버려서 친구들이 탐정 놀이로 찾아요</span></a></div></article>
+<article class="card" data-ep="v3PpC80Fn50" data-g="B" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=v3PpC80Fn50" target="_blank" rel="noopener noreferrer" data-ep="v3PpC80Fn50" aria-label="Peppa Pig Makes a New Friend, Emily Elephant — 여기서 재생"><img src="https://i.ytimg.com/vi/v3PpC80Fn50/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🧑‍🤝‍🧑 친구와 놀이방</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=v3PpC80Fn50" target="_blank" rel="noopener noreferrer" data-ep="v3PpC80Fn50" aria-label="Peppa Pig Makes a New Friend, Emily Elephant — 여기서 재생"><span class="ttl">Peppa Pig Makes a New Friend, Emily Elephant</span><span class="desc">놀이방에 새 친구 에밀리 코끼리가 왔어요</span></a></div></article>
+<article class="card" data-ep="4dFF2C4YDV0" data-g="B" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=4dFF2C4YDV0" target="_blank" rel="noopener noreferrer" data-ep="4dFF2C4YDV0" aria-label="Peppa Pig Becomes a Viking! — 여기서 재생"><img src="https://i.ytimg.com/vi/4dFF2C4YDV0/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">4분</span><span class="badge cat" aria-hidden="true">🧑‍🤝‍🧑 친구와 놀이방</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=4dFF2C4YDV0" target="_blank" rel="noopener noreferrer" data-ep="4dFF2C4YDV0" aria-label="Peppa Pig Becomes a Viking! — 여기서 재생"><span class="ttl">Peppa Pig Becomes a Viking!</span><span class="desc">페파가 바이킹으로 변신해요</span></a></div></article>
+<article class="card" data-ep="keTJj_zG5og" data-g="B" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=keTJj_zG5og" target="_blank" rel="noopener noreferrer" data-ep="keTJj_zG5og" aria-label="Peppa Pig Grows Up - In the Future — 여기서 재생"><img src="https://i.ytimg.com/vi/keTJj_zG5og/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">4분</span><span class="badge cat" aria-hidden="true">🧑‍🤝‍🧑 친구와 놀이방</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=keTJj_zG5og" target="_blank" rel="noopener noreferrer" data-ep="keTJj_zG5og" aria-label="Peppa Pig Grows Up - In the Future — 여기서 재생"><span class="ttl">Peppa Pig Grows Up - In the Future</span><span class="desc">어른이 된 페파를 상상해 봐요</span></a></div></article>
+<article class="card" data-ep="T9o6Sp9Uifo" data-g="B" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=T9o6Sp9Uifo" target="_blank" rel="noopener noreferrer" data-ep="T9o6Sp9Uifo" aria-label="When I Grow Up: Work and Play — 여기서 재생"><img src="https://i.ytimg.com/vi/T9o6Sp9Uifo/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🧑‍🤝‍🧑 친구와 놀이방</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=T9o6Sp9Uifo" target="_blank" rel="noopener noreferrer" data-ep="T9o6Sp9Uifo" aria-label="When I Grow Up: Work and Play — 여기서 재생"><span class="ttl">When I Grow Up: Work and Play</span><span class="desc">커서 뭐가 될까 · 일하고 놀기</span></a></div></article>
+<article class="card" data-ep="huM_tR8YJJM" data-g="B" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=huM_tR8YJJM" target="_blank" rel="noopener noreferrer" data-ep="huM_tR8YJJM" aria-label="When I Grow Up: Shake, Rattle and Bang — 여기서 재생"><img src="https://i.ytimg.com/vi/huM_tR8YJJM/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🧑‍🤝‍🧑 친구와 놀이방</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=huM_tR8YJJM" target="_blank" rel="noopener noreferrer" data-ep="huM_tR8YJJM" aria-label="When I Grow Up: Shake, Rattle and Bang — 여기서 재생"><span class="ttl">When I Grow Up: Shake, Rattle and Bang</span><span class="desc">커서 뭐가 될까 · 악기 연주</span></a></div></article>
+<article class="card" data-ep="-18uiDq1O0w" data-g="B" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=-18uiDq1O0w" target="_blank" rel="noopener noreferrer" data-ep="-18uiDq1O0w" aria-label="When I Grow Up: Peppa Pig and the Police — 여기서 재생"><img src="https://i.ytimg.com/vi/-18uiDq1O0w/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🧑‍🤝‍🧑 친구와 놀이방</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=-18uiDq1O0w" target="_blank" rel="noopener noreferrer" data-ep="-18uiDq1O0w" aria-label="When I Grow Up: Peppa Pig and the Police — 여기서 재생"><span class="ttl">When I Grow Up: Peppa Pig and the Police</span><span class="desc">커서 뭐가 될까 · 경찰</span></a></div></article>
+<article class="card" data-ep="HvHsiYRGtRU" data-g="B" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=HvHsiYRGtRU" target="_blank" rel="noopener noreferrer" data-ep="HvHsiYRGtRU" aria-label="When I Grow Up: The School Play — 여기서 재생"><img src="https://i.ytimg.com/vi/HvHsiYRGtRU/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🧑‍🤝‍🧑 친구와 놀이방</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=HvHsiYRGtRU" target="_blank" rel="noopener noreferrer" data-ep="HvHsiYRGtRU" aria-label="When I Grow Up: The School Play — 여기서 재생"><span class="ttl">When I Grow Up: The School Play</span><span class="desc">커서 뭐가 될까 · 학교 연극</span></a></div></article>
+<article class="card" data-ep="SaxdNbUEwr8" data-g="B" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=SaxdNbUEwr8" target="_blank" rel="noopener noreferrer" data-ep="SaxdNbUEwr8" aria-label="When I Grow Up: Trip to the Moon — 여기서 재생"><img src="https://i.ytimg.com/vi/SaxdNbUEwr8/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🧑‍🤝‍🧑 친구와 놀이방</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=SaxdNbUEwr8" target="_blank" rel="noopener noreferrer" data-ep="SaxdNbUEwr8" aria-label="When I Grow Up: Trip to the Moon — 여기서 재생"><span class="ttl">When I Grow Up: Trip to the Moon</span><span class="desc">커서 뭐가 될까 · 달 여행</span></a></div></article>
+<article class="card" data-ep="SYn6eqCfbN0" data-g="B" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=SYn6eqCfbN0" target="_blank" rel="noopener noreferrer" data-ep="SYn6eqCfbN0" aria-label="When I Grow Up: The Eye Test — 여기서 재생"><img src="https://i.ytimg.com/vi/SYn6eqCfbN0/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🧑‍🤝‍🧑 친구와 놀이방</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=SYn6eqCfbN0" target="_blank" rel="noopener noreferrer" data-ep="SYn6eqCfbN0" aria-label="When I Grow Up: The Eye Test — 여기서 재생"><span class="ttl">When I Grow Up: The Eye Test</span><span class="desc">커서 뭐가 될까 · 시력 검사</span></a></div></article>
+<article class="card" data-ep="KgoX_6BDxq8" data-g="B" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=KgoX_6BDxq8" target="_blank" rel="noopener noreferrer" data-ep="KgoX_6BDxq8" aria-label="Playtime Adventures with Susie Sheep — 여기서 재생"><img src="https://i.ytimg.com/vi/KgoX_6BDxq8/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🧑‍🤝‍🧑 친구와 놀이방</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=KgoX_6BDxq8" target="_blank" rel="noopener noreferrer" data-ep="KgoX_6BDxq8" aria-label="Playtime Adventures with Susie Sheep — 여기서 재생"><span class="ttl">Playtime Adventures with Susie Sheep</span><span class="desc">수지 양이랑 노는 날</span></a></div></article>
+<article class="card" data-ep="kX7O2oDIYdc" data-g="C" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=kX7O2oDIYdc" target="_blank" rel="noopener noreferrer" data-ep="kX7O2oDIYdc" aria-label="Frogs and Worms and Butterflies — 여기서 재생"><img src="https://i.ytimg.com/vi/kX7O2oDIYdc/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🌳 바깥 나들이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=kX7O2oDIYdc" target="_blank" rel="noopener noreferrer" data-ep="kX7O2oDIYdc" aria-label="Frogs and Worms and Butterflies — 여기서 재생"><span class="ttl">Frogs and Worms and Butterflies</span><span class="desc">할아버지 정원에서 개구리·지렁이·나비랑 놀아요</span></a></div></article>
+<article class="card" data-ep="jBsMQHAIWC0" data-g="C" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=jBsMQHAIWC0" target="_blank" rel="noopener noreferrer" data-ep="jBsMQHAIWC0" aria-label="Grandpa Pig&#x27;s Boat — 여기서 재생"><img src="https://i.ytimg.com/vi/jBsMQHAIWC0/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🌳 바깥 나들이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=jBsMQHAIWC0" target="_blank" rel="noopener noreferrer" data-ep="jBsMQHAIWC0" aria-label="Grandpa Pig&#x27;s Boat — 여기서 재생"><span class="ttl">Grandpa Pig&#x27;s Boat</span><span class="desc">할아버지 배를 타고 하루 나들이</span></a></div></article>
+<article class="card" data-ep="V_r_bw64S3o" data-g="C" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=V_r_bw64S3o" target="_blank" rel="noopener noreferrer" data-ep="V_r_bw64S3o" aria-label="Polly&#x27;s Holiday — 여기서 재생"><img src="https://i.ytimg.com/vi/V_r_bw64S3o/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🌳 바깥 나들이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=V_r_bw64S3o" target="_blank" rel="noopener noreferrer" data-ep="V_r_bw64S3o" aria-label="Polly&#x27;s Holiday — 여기서 재생"><span class="ttl">Polly&#x27;s Holiday</span><span class="desc">앵무새 폴리를 맡았는데 조지가 문을 열어 둬서 날아가 버려요</span></a></div></article>
+<article class="card" data-ep="ecs8s02uc-w" data-g="C" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=ecs8s02uc-w" target="_blank" rel="noopener noreferrer" data-ep="ecs8s02uc-w" aria-label="The Boat Pond — 여기서 재생"><img src="https://i.ytimg.com/vi/ecs8s02uc-w/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🌳 바깥 나들이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=ecs8s02uc-w" target="_blank" rel="noopener noreferrer" data-ep="ecs8s02uc-w" aria-label="The Boat Pond — 여기서 재생"><span class="ttl">The Boat Pond</span><span class="desc">연못에서 장난감 배를 띄우며 놀아요</span></a></div></article>
+<article class="card" data-ep="a6XWwZYpJkg" data-g="C" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=a6XWwZYpJkg" target="_blank" rel="noopener noreferrer" data-ep="a6XWwZYpJkg" aria-label="Swimming — 여기서 재생"><img src="https://i.ytimg.com/vi/a6XWwZYpJkg/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🌳 바깥 나들이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=a6XWwZYpJkg" target="_blank" rel="noopener noreferrer" data-ep="a6XWwZYpJkg" aria-label="Swimming — 여기서 재생"><span class="ttl">Swimming</span><span class="desc">가족이 수영장에 가요</span></a></div></article>
+<article class="card" data-ep="2-zzQ0dd1oY" data-g="C" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=2-zzQ0dd1oY" target="_blank" rel="noopener noreferrer" data-ep="2-zzQ0dd1oY" aria-label="The Balloon Ride — 여기서 재생"><img src="https://i.ytimg.com/vi/2-zzQ0dd1oY/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🌳 바깥 나들이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=2-zzQ0dd1oY" target="_blank" rel="noopener noreferrer" data-ep="2-zzQ0dd1oY" aria-label="The Balloon Ride — 여기서 재생"><span class="ttl">The Balloon Ride</span><span class="desc">학교 축제 추첨 1등 상품은 열기구 타기!</span></a></div></article>
+<article class="card" data-ep="vEgm3IWOvGs" data-g="C" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=vEgm3IWOvGs" target="_blank" rel="noopener noreferrer" data-ep="vEgm3IWOvGs" aria-label="Grandpa&#x27;s Little Train — 여기서 재생"><img src="https://i.ytimg.com/vi/vEgm3IWOvGs/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🌳 바깥 나들이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=vEgm3IWOvGs" target="_blank" rel="noopener noreferrer" data-ep="vEgm3IWOvGs" aria-label="Grandpa&#x27;s Little Train — 여기서 재생"><span class="ttl">Grandpa&#x27;s Little Train</span><span class="desc">할아버지 꼬마 기차를 타다 진흙에 빠진 버스를 도와요</span></a></div></article>
+<article class="card" data-ep="uLgJ9Ec58Oo" data-g="C" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=uLgJ9Ec58Oo" target="_blank" rel="noopener noreferrer" data-ep="uLgJ9Ec58Oo" aria-label="The Fire Engine — 여기서 재생"><img src="https://i.ytimg.com/vi/uLgJ9Ec58Oo/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🌳 바깥 나들이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=uLgJ9Ec58Oo" target="_blank" rel="noopener noreferrer" data-ep="uLgJ9Ec58Oo" aria-label="The Fire Engine — 여기서 재생"><span class="ttl">The Fire Engine</span><span class="desc">엄마들 소방대와 소방차를 타러 가요</span></a></div></article>
+<article class="card" data-ep="_2i_Wf4uUtU" data-g="C" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=_2i_Wf4uUtU" target="_blank" rel="noopener noreferrer" data-ep="_2i_Wf4uUtU" aria-label="Mr. Potato Comes to Town — 여기서 재생"><img src="https://i.ytimg.com/vi/_2i_Wf4uUtU/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🌳 바깥 나들이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=_2i_Wf4uUtU" target="_blank" rel="noopener noreferrer" data-ep="_2i_Wf4uUtU" aria-label="Mr. Potato Comes to Town — 여기서 재생"><span class="ttl">Mr. Potato Comes to Town</span><span class="desc">새 스포츠센터 개장식에서 감자 아저씨를 만나요</span></a></div></article>
+<article class="card" data-ep="t740kcPckfg" data-g="C" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=t740kcPckfg" target="_blank" rel="noopener noreferrer" data-ep="t740kcPckfg" aria-label="Champion Daddy Pig — 여기서 재생"><img src="https://i.ytimg.com/vi/t740kcPckfg/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🌳 바깥 나들이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=t740kcPckfg" target="_blank" rel="noopener noreferrer" data-ep="t740kcPckfg" aria-label="Champion Daddy Pig — 여기서 재생"><span class="ttl">Champion Daddy Pig</span><span class="desc">진흙 웅덩이 점프 기록을 뺏긴 아빠, 다시 도전!</span></a></div></article>
+<article class="card" data-ep="co9a3rPNOMA" data-g="C" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=co9a3rPNOMA" target="_blank" rel="noopener noreferrer" data-ep="co9a3rPNOMA" aria-label="The Biggest Muddy Puddle in the World — 여기서 재생"><img src="https://i.ytimg.com/vi/co9a3rPNOMA/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🌳 바깥 나들이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=co9a3rPNOMA" target="_blank" rel="noopener noreferrer" data-ep="co9a3rPNOMA" aria-label="The Biggest Muddy Puddle in the World — 여기서 재생"><span class="ttl">The Biggest Muddy Puddle in the World</span><span class="desc">밤새 비가 와서 세상에서 제일 큰 진흙 웅덩이가 생겼어요</span></a></div></article>
+<article class="card" data-ep="s5jniColuVs" data-g="C" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=s5jniColuVs" target="_blank" rel="noopener noreferrer" data-ep="s5jniColuVs" aria-label="Grampy Rabbit&#x27;s Dinosaur Park — 여기서 재생"><img src="https://i.ytimg.com/vi/s5jniColuVs/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🌳 바깥 나들이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=s5jniColuVs" target="_blank" rel="noopener noreferrer" data-ep="s5jniColuVs" aria-label="Grampy Rabbit&#x27;s Dinosaur Park — 여기서 재생"><span class="ttl">Grampy Rabbit&#x27;s Dinosaur Park</span><span class="desc">공룡 공원에서 프레디 폭스의 다섯 살 생일 파티</span></a></div></article>
+<article class="card" data-ep="fQ6pMadIYLw" data-g="C" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=fQ6pMadIYLw" target="_blank" rel="noopener noreferrer" data-ep="fQ6pMadIYLw" aria-label="Trampolines — 여기서 재생"><img src="https://i.ytimg.com/vi/fQ6pMadIYLw/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🌳 바깥 나들이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=fQ6pMadIYLw" target="_blank" rel="noopener noreferrer" data-ep="fQ6pMadIYLw" aria-label="Trampolines — 여기서 재생"><span class="ttl">Trampolines</span><span class="desc">트램펄린 공원에서 폴짝폴짝</span></a></div></article>
+<article class="card" data-ep="sTlxFPv5GmA" data-g="C" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=sTlxFPv5GmA" target="_blank" rel="noopener noreferrer" data-ep="sTlxFPv5GmA" aria-label="Roller Disco — 여기서 재생"><img src="https://i.ytimg.com/vi/sTlxFPv5GmA/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🌳 바깥 나들이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=sTlxFPv5GmA" target="_blank" rel="noopener noreferrer" data-ep="sTlxFPv5GmA" aria-label="Roller Disco — 여기서 재생"><span class="ttl">Roller Disco</span><span class="desc">가족이 롤러 디스코장에 가요</span></a></div></article>
+<article class="card" data-ep="k2vq8gV5Lco" data-g="C" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=k2vq8gV5Lco" target="_blank" rel="noopener noreferrer" data-ep="k2vq8gV5Lco" aria-label="The Owl — 여기서 재생"><img src="https://i.ytimg.com/vi/k2vq8gV5Lco/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🌳 바깥 나들이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=k2vq8gV5Lco" target="_blank" rel="noopener noreferrer" data-ep="k2vq8gV5Lco" aria-label="The Owl — 여기서 재생"><span class="ttl">The Owl</span><span class="desc">해 질 녘 할머니 할아버지와 부엉이를 찾아요</span></a></div></article>
+<article class="card" data-ep="hWdLhB2okqA" data-g="C" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=hWdLhB2okqA" target="_blank" rel="noopener noreferrer" data-ep="hWdLhB2okqA" aria-label="Swimming with Peppa and George — 여기서 재생"><img src="https://i.ytimg.com/vi/hWdLhB2okqA/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🌳 바깥 나들이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=hWdLhB2okqA" target="_blank" rel="noopener noreferrer" data-ep="hWdLhB2okqA" aria-label="Swimming with Peppa and George — 여기서 재생"><span class="ttl">Swimming with Peppa and George</span><span class="desc">수영장에서 페파와 조지가 수영을 배워요</span></a></div></article>
+<article class="card" data-ep="j41T3sw4GRs" data-g="C" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=j41T3sw4GRs" target="_blank" rel="noopener noreferrer" data-ep="j41T3sw4GRs" aria-label="Mummy Pig&#x27;s Perfect Day at the Shopping Mall — 여기서 재생"><img src="https://i.ytimg.com/vi/j41T3sw4GRs/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🌳 바깥 나들이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=j41T3sw4GRs" target="_blank" rel="noopener noreferrer" data-ep="j41T3sw4GRs" aria-label="Mummy Pig&#x27;s Perfect Day at the Shopping Mall — 여기서 재생"><span class="ttl">Mummy Pig&#x27;s Perfect Day at the Shopping Mall</span><span class="desc">엄마 돼지와 쇼핑몰에 가는 날</span></a></div></article>
+<article class="card" data-ep="2eI7wiwY6Hw" data-g="C" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=2eI7wiwY6Hw" target="_blank" rel="noopener noreferrer" data-ep="2eI7wiwY6Hw" aria-label="Peppa Pig&#x27;s Adventure in America — 여기서 재생"><img src="https://i.ytimg.com/vi/2eI7wiwY6Hw/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🌳 바깥 나들이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=2eI7wiwY6Hw" target="_blank" rel="noopener noreferrer" data-ep="2eI7wiwY6Hw" aria-label="Peppa Pig&#x27;s Adventure in America — 여기서 재생"><span class="ttl">Peppa Pig&#x27;s Adventure in America</span><span class="desc">미국으로 떠나는 모험</span></a></div></article>
+<article class="card" data-ep="CksA1goNzQU" data-g="C" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=CksA1goNzQU" target="_blank" rel="noopener noreferrer" data-ep="CksA1goNzQU" aria-label="Peppa Pig in America - a Canyon Tour — 여기서 재생"><img src="https://i.ytimg.com/vi/CksA1goNzQU/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🌳 바깥 나들이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=CksA1goNzQU" target="_blank" rel="noopener noreferrer" data-ep="CksA1goNzQU" aria-label="Peppa Pig in America - a Canyon Tour — 여기서 재생"><span class="ttl">Peppa Pig in America - a Canyon Tour</span><span class="desc">미국 협곡 구경</span></a></div></article>
+<article class="card" data-ep="B2F1oXEKuSY" data-g="D" style="--sc:#9C8EB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=B2F1oXEKuSY" target="_blank" rel="noopener noreferrer" data-ep="B2F1oXEKuSY" aria-label="Mummy Rabbit&#x27;s Bump — 여기서 재생"><img src="https://i.ytimg.com/vi/B2F1oXEKuSY/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🎉 특별한 날</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=B2F1oXEKuSY" target="_blank" rel="noopener noreferrer" data-ep="B2F1oXEKuSY" aria-label="Mummy Rabbit&#x27;s Bump — 여기서 재생"><span class="ttl">Mummy Rabbit&#x27;s Bump</span><span class="desc">래빗 아줌마 배가 불룩! 아기는 남자일까 여자일까?</span></a></div></article>
+<article class="card" data-ep="wO6wIZA2l18" data-g="D" style="--sc:#9C8EB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=wO6wIZA2l18" target="_blank" rel="noopener noreferrer" data-ep="wO6wIZA2l18" aria-label="Super Potato Movie — 여기서 재생"><img src="https://i.ytimg.com/vi/wO6wIZA2l18/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🎉 특별한 날</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=wO6wIZA2l18" target="_blank" rel="noopener noreferrer" data-ep="wO6wIZA2l18" aria-label="Super Potato Movie — 여기서 재생"><span class="ttl">Super Potato Movie</span><span class="desc">슈퍼 감자 영화</span></a></div></article>
+<article class="card" data-ep="2YRtlKIfmdA" data-g="D" style="--sc:#9C8EB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=2YRtlKIfmdA" target="_blank" rel="noopener noreferrer" data-ep="2YRtlKIfmdA" aria-label="Valentine&#x27;s Day — 여기서 재생"><img src="https://i.ytimg.com/vi/2YRtlKIfmdA/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">4분</span><span class="badge cat" aria-hidden="true">🎉 특별한 날</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=2YRtlKIfmdA" target="_blank" rel="noopener noreferrer" data-ep="2YRtlKIfmdA" aria-label="Valentine&#x27;s Day — 여기서 재생"><span class="ttl">Valentine&#x27;s Day</span><span class="desc">친구들·가족과 밸런타인데이를 보내요</span></a></div></article>
+<article class="card" data-ep="a7B3TJHPl4s" data-g="D" style="--sc:#9C8EB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=a7B3TJHPl4s" target="_blank" rel="noopener noreferrer" data-ep="a7B3TJHPl4s" aria-label="Viking Day — 여기서 재생"><img src="https://i.ytimg.com/vi/a7B3TJHPl4s/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">4분</span><span class="badge cat" aria-hidden="true">🎉 특별한 날</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=a7B3TJHPl4s" target="_blank" rel="noopener noreferrer" data-ep="a7B3TJHPl4s" aria-label="Viking Day — 여기서 재생"><span class="ttl">Viking Day</span><span class="desc">할머니와 친구들이랑 바이킹 날을 즐겨요</span></a></div></article>
+<article class="card" data-ep="AZLopVkWIdM" data-g="D" style="--sc:#9C8EB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=AZLopVkWIdM" target="_blank" rel="noopener noreferrer" data-ep="AZLopVkWIdM" aria-label="Pumpkin Party — 여기서 재생"><img src="https://i.ytimg.com/vi/AZLopVkWIdM/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🎉 특별한 날</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=AZLopVkWIdM" target="_blank" rel="noopener noreferrer" data-ep="AZLopVkWIdM" aria-label="Pumpkin Party — 여기서 재생"><span class="ttl">Pumpkin Party</span><span class="desc">아빠가 여는 핼러윈 파티, 모두 무서운 옷을 입고 와요</span></a></div></article>
+<article class="card" data-ep="TsPK7iMZjR0" data-g="D" style="--sc:#9C8EB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=TsPK7iMZjR0" target="_blank" rel="noopener noreferrer" data-ep="TsPK7iMZjR0" aria-label="Mummy Pig&#x27;s Birthday — 여기서 재생"><img src="https://i.ytimg.com/vi/TsPK7iMZjR0/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🎉 특별한 날</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=TsPK7iMZjR0" target="_blank" rel="noopener noreferrer" data-ep="TsPK7iMZjR0" aria-label="Mummy Pig&#x27;s Birthday — 여기서 재생"><span class="ttl">Mummy Pig&#x27;s Birthday</span><span class="desc">엄마 돼지 생일, 식구들이 깜짝 준비를 해요</span></a></div></article>
+<article class="card" data-ep="huwo_1eJzsE" data-g="D" style="--sc:#9C8EB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=huwo_1eJzsE" target="_blank" rel="noopener noreferrer" data-ep="huwo_1eJzsE" aria-label="Bake a Cake for Daddy Pig&#x27;s Birthday — 여기서 재생"><img src="https://i.ytimg.com/vi/huwo_1eJzsE/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🎉 특별한 날</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=huwo_1eJzsE" target="_blank" rel="noopener noreferrer" data-ep="huwo_1eJzsE" aria-label="Bake a Cake for Daddy Pig&#x27;s Birthday — 여기서 재생"><span class="ttl">Bake a Cake for Daddy Pig&#x27;s Birthday</span><span class="desc">아빠 돼지 생일 케이크를 엄마랑 같이 구워요</span></a></div></article>
+<article class="card" data-ep="0TBTGO5V14c" data-g="D" style="--sc:#9C8EB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=0TBTGO5V14c" target="_blank" rel="noopener noreferrer" data-ep="0TBTGO5V14c" aria-label="Mummy Pig&#x27;s Surprise Party — 여기서 재생"><img src="https://i.ytimg.com/vi/0TBTGO5V14c/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">4분</span><span class="badge cat" aria-hidden="true">🎉 특별한 날</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=0TBTGO5V14c" target="_blank" rel="noopener noreferrer" data-ep="0TBTGO5V14c" aria-label="Mummy Pig&#x27;s Surprise Party — 여기서 재생"><span class="ttl">Mummy Pig&#x27;s Surprise Party</span><span class="desc">엄마 돼지를 위한 깜짝 파티</span></a></div></article>
+<article class="card" data-ep="sBe4-UcwTPM" data-g="D" style="--sc:#9C8EB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=sBe4-UcwTPM" target="_blank" rel="noopener noreferrer" data-ep="sBe4-UcwTPM" aria-label="Peppa Pig&#x27;s Halloween Pumpkin Party — 여기서 재생"><img src="https://i.ytimg.com/vi/sBe4-UcwTPM/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🎉 특별한 날</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=sBe4-UcwTPM" target="_blank" rel="noopener noreferrer" data-ep="sBe4-UcwTPM" aria-label="Peppa Pig&#x27;s Halloween Pumpkin Party — 여기서 재생"><span class="ttl">Peppa Pig&#x27;s Halloween Pumpkin Party</span><span class="desc">호박 파티를 열어요</span></a></div></article>
+<article class="card" data-ep="fp4_94oCAQw" data-g="D" style="--sc:#9C8EB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=fp4_94oCAQw" target="_blank" rel="noopener noreferrer" data-ep="fp4_94oCAQw" aria-label="Doctor Hamster&#x27;s Big Present — 여기서 재생"><img src="https://i.ytimg.com/vi/fp4_94oCAQw/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">4분</span><span class="badge cat" aria-hidden="true">🎉 특별한 날</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=fp4_94oCAQw" target="_blank" rel="noopener noreferrer" data-ep="fp4_94oCAQw" aria-label="Doctor Hamster&#x27;s Big Present — 여기서 재생"><span class="ttl">Doctor Hamster&#x27;s Big Present</span><span class="desc">햄스터 의사 선생님의 큰 선물</span></a></div></article>
+<article class="card" data-ep="yo4GzJ-Ellc" data-g="D" style="--sc:#9C8EB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=yo4GzJ-Ellc" target="_blank" rel="noopener noreferrer" data-ep="yo4GzJ-Ellc" aria-label="Making Daddy Pig a Father&#x27;s Day Cake — 여기서 재생"><img src="https://i.ytimg.com/vi/yo4GzJ-Ellc/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🎉 특별한 날</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=yo4GzJ-Ellc" target="_blank" rel="noopener noreferrer" data-ep="yo4GzJ-Ellc" aria-label="Making Daddy Pig a Father&#x27;s Day Cake — 여기서 재생"><span class="ttl">Making Daddy Pig a Father&#x27;s Day Cake</span><span class="desc">아빠 돼지를 위한 케이크 만들기</span></a></div></article>
+<article class="card" data-ep="W6JBgKQ9aXM" data-g="E" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=W6JBgKQ9aXM" target="_blank" rel="noopener noreferrer" data-ep="W6JBgKQ9aXM" aria-label="Evie Pig&#x27;s Arrival - Baby Evie is Home! — 여기서 재생"><img src="https://i.ytimg.com/vi/W6JBgKQ9aXM/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">4분</span><span class="badge cat" aria-hidden="true">🐽 새 이야기 (Tales)</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=W6JBgKQ9aXM" target="_blank" rel="noopener noreferrer" data-ep="W6JBgKQ9aXM" aria-label="Evie Pig&#x27;s Arrival - Baby Evie is Home! — 여기서 재생"><span class="ttl">Evie Pig&#x27;s Arrival - Baby Evie is Home!</span><span class="desc">아기 이비가 집에 와요</span></a></div></article>
+<article class="card" data-ep="Uf-oqznjQRU" data-g="E" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=Uf-oqznjQRU" target="_blank" rel="noopener noreferrer" data-ep="Uf-oqznjQRU" aria-label="The Baby Shower — 여기서 재생"><img src="https://i.ytimg.com/vi/Uf-oqznjQRU/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">🐽 새 이야기 (Tales)</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=Uf-oqznjQRU" target="_blank" rel="noopener noreferrer" data-ep="Uf-oqznjQRU" aria-label="The Baby Shower — 여기서 재생"><span class="ttl">The Baby Shower</span><span class="desc">베이비 샤워</span></a></div></article>
+<article class="card" data-ep="vyALYdw_Wqc" data-g="E" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=vyALYdw_Wqc" target="_blank" rel="noopener noreferrer" data-ep="vyALYdw_Wqc" aria-label="Doctors and Patients! — 여기서 재생"><img src="https://i.ytimg.com/vi/vyALYdw_Wqc/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">🐽 새 이야기 (Tales)</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=vyALYdw_Wqc" target="_blank" rel="noopener noreferrer" data-ep="vyALYdw_Wqc" aria-label="Doctors and Patients! — 여기서 재생"><span class="ttl">Doctors and Patients!</span><span class="desc">의사 놀이</span></a></div></article>
+<article class="card" data-ep="Sm_OJP-YCFQ" data-g="E" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=Sm_OJP-YCFQ" target="_blank" rel="noopener noreferrer" data-ep="Sm_OJP-YCFQ" aria-label="High Tech Teamwork Challenge — 여기서 재생"><img src="https://i.ytimg.com/vi/Sm_OJP-YCFQ/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">🐽 새 이야기 (Tales)</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=Sm_OJP-YCFQ" target="_blank" rel="noopener noreferrer" data-ep="Sm_OJP-YCFQ" aria-label="High Tech Teamwork Challenge — 여기서 재생"><span class="ttl">High Tech Teamwork Challenge</span><span class="desc">팀워크 챌린지</span></a></div></article>
+<article class="card" data-ep="2KcohbfidfQ" data-g="E" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=2KcohbfidfQ" target="_blank" rel="noopener noreferrer" data-ep="2KcohbfidfQ" aria-label="Coins! Shopping Mall Fun — 여기서 재생"><img src="https://i.ytimg.com/vi/2KcohbfidfQ/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">🐽 새 이야기 (Tales)</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=2KcohbfidfQ" target="_blank" rel="noopener noreferrer" data-ep="2KcohbfidfQ" aria-label="Coins! Shopping Mall Fun — 여기서 재생"><span class="ttl">Coins! Shopping Mall Fun</span><span class="desc">동전과 쇼핑몰</span></a></div></article>
+<article class="card" data-ep="DmtlDjFqkwQ" data-g="E" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=DmtlDjFqkwQ" target="_blank" rel="noopener noreferrer" data-ep="DmtlDjFqkwQ" aria-label="Peppa Pranks Family and Friends — 여기서 재생"><img src="https://i.ytimg.com/vi/DmtlDjFqkwQ/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">🐽 새 이야기 (Tales)</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=DmtlDjFqkwQ" target="_blank" rel="noopener noreferrer" data-ep="DmtlDjFqkwQ" aria-label="Peppa Pranks Family and Friends — 여기서 재생"><span class="ttl">Peppa Pranks Family and Friends</span><span class="desc">장난치는 페파</span></a></div></article>
+<article class="card" data-ep="HtRuPftrl1g" data-g="E" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=HtRuPftrl1g" target="_blank" rel="noopener noreferrer" data-ep="HtRuPftrl1g" aria-label="Cops and Robbers — 여기서 재생"><img src="https://i.ytimg.com/vi/HtRuPftrl1g/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">🐽 새 이야기 (Tales)</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=HtRuPftrl1g" target="_blank" rel="noopener noreferrer" data-ep="HtRuPftrl1g" aria-label="Cops and Robbers — 여기서 재생"><span class="ttl">Cops and Robbers</span><span class="desc">경찰과 도둑 놀이</span></a></div></article>
+<article class="card" data-ep="6HDezhPWLdI" data-g="E" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=6HDezhPWLdI" target="_blank" rel="noopener noreferrer" data-ep="6HDezhPWLdI" aria-label="April Fool&#x27;s Day! — 여기서 재생"><img src="https://i.ytimg.com/vi/6HDezhPWLdI/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">🐽 새 이야기 (Tales)</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=6HDezhPWLdI" target="_blank" rel="noopener noreferrer" data-ep="6HDezhPWLdI" aria-label="April Fool&#x27;s Day! — 여기서 재생"><span class="ttl">April Fool&#x27;s Day!</span><span class="desc">만우절</span></a></div></article>
+<article class="card" data-ep="cBFSnoJCGO0" data-g="E" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=cBFSnoJCGO0" target="_blank" rel="noopener noreferrer" data-ep="cBFSnoJCGO0" aria-label="Peppa Pig&#x27;s Underwater Adventure — 여기서 재생"><img src="https://i.ytimg.com/vi/cBFSnoJCGO0/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">🐽 새 이야기 (Tales)</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=cBFSnoJCGO0" target="_blank" rel="noopener noreferrer" data-ep="cBFSnoJCGO0" aria-label="Peppa Pig&#x27;s Underwater Adventure — 여기서 재생"><span class="ttl">Peppa Pig&#x27;s Underwater Adventure</span><span class="desc">바닷속 모험</span></a></div></article>
+<article class="card" data-ep="eIHIRumoCNc" data-g="E" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=eIHIRumoCNc" target="_blank" rel="noopener noreferrer" data-ep="eIHIRumoCNc" aria-label="Peppa Pig Makes a Football Cake — 여기서 재생"><img src="https://i.ytimg.com/vi/eIHIRumoCNc/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">🐽 새 이야기 (Tales)</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=eIHIRumoCNc" target="_blank" rel="noopener noreferrer" data-ep="eIHIRumoCNc" aria-label="Peppa Pig Makes a Football Cake — 여기서 재생"><span class="ttl">Peppa Pig Makes a Football Cake</span><span class="desc">축구공 케이크</span></a></div></article>
+<article class="card" data-ep="ajtMc401qmc" data-g="E" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=ajtMc401qmc" target="_blank" rel="noopener noreferrer" data-ep="ajtMc401qmc" aria-label="Peppa&#x27;s Special Christmas Tree — 여기서 재생"><img src="https://i.ytimg.com/vi/ajtMc401qmc/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">🐽 새 이야기 (Tales)</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=ajtMc401qmc" target="_blank" rel="noopener noreferrer" data-ep="ajtMc401qmc" aria-label="Peppa&#x27;s Special Christmas Tree — 여기서 재생"><span class="ttl">Peppa&#x27;s Special Christmas Tree</span><span class="desc">특별한 크리스마스 트리</span></a></div></article>
+<article class="card" data-ep="ba9FoJhLdk8" data-g="E" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=ba9FoJhLdk8" target="_blank" rel="noopener noreferrer" data-ep="ba9FoJhLdk8" aria-label="The New Years Party — 여기서 재생"><img src="https://i.ytimg.com/vi/ba9FoJhLdk8/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">🐽 새 이야기 (Tales)</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=ba9FoJhLdk8" target="_blank" rel="noopener noreferrer" data-ep="ba9FoJhLdk8" aria-label="The New Years Party — 여기서 재생"><span class="ttl">The New Years Party</span><span class="desc">새해 파티</span></a></div></article>
+<article class="card" data-ep="VPVnVHjZEjA" data-g="E" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=VPVnVHjZEjA" target="_blank" rel="noopener noreferrer" data-ep="VPVnVHjZEjA" aria-label="What Are New Years Resolutions? — 여기서 재생"><img src="https://i.ytimg.com/vi/VPVnVHjZEjA/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">🐽 새 이야기 (Tales)</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=VPVnVHjZEjA" target="_blank" rel="noopener noreferrer" data-ep="VPVnVHjZEjA" aria-label="What Are New Years Resolutions? — 여기서 재생"><span class="ttl">What Are New Years Resolutions?</span><span class="desc">새해 다짐</span></a></div></article>
+<article class="card" data-ep="8AKmBC4qKyA" data-g="E" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=8AKmBC4qKyA" target="_blank" rel="noopener noreferrer" data-ep="8AKmBC4qKyA" aria-label="What&#x27;s In The Box? — 여기서 재생"><img src="https://i.ytimg.com/vi/8AKmBC4qKyA/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">🐽 새 이야기 (Tales)</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=8AKmBC4qKyA" target="_blank" rel="noopener noreferrer" data-ep="8AKmBC4qKyA" aria-label="What&#x27;s In The Box? — 여기서 재생"><span class="ttl">What&#x27;s In The Box?</span><span class="desc">상자 안에 뭐가?</span></a></div></article>
+<article class="card" data-ep="WrmNm_7P8-s" data-g="E" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=WrmNm_7P8-s" target="_blank" rel="noopener noreferrer" data-ep="WrmNm_7P8-s" aria-label="Peppa Pig&#x27;s Snow Day — 여기서 재생"><img src="https://i.ytimg.com/vi/WrmNm_7P8-s/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">🐽 새 이야기 (Tales)</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=WrmNm_7P8-s" target="_blank" rel="noopener noreferrer" data-ep="WrmNm_7P8-s" aria-label="Peppa Pig&#x27;s Snow Day — 여기서 재생"><span class="ttl">Peppa Pig&#x27;s Snow Day</span><span class="desc">눈 오는 날</span></a></div></article>
+<article class="card" data-ep="B6pVny9z_sw" data-g="E" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=B6pVny9z_sw" target="_blank" rel="noopener noreferrer" data-ep="B6pVny9z_sw" aria-label="Pink vs Blue Sports Day — 여기서 재생"><img src="https://i.ytimg.com/vi/B6pVny9z_sw/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">4분</span><span class="badge cat" aria-hidden="true">🐽 새 이야기 (Tales)</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=B6pVny9z_sw" target="_blank" rel="noopener noreferrer" data-ep="B6pVny9z_sw" aria-label="Pink vs Blue Sports Day — 여기서 재생"><span class="ttl">Pink vs Blue Sports Day</span><span class="desc">운동회</span></a></div></article>
+<article class="card" data-ep="zIx2Inl67nY" data-g="E" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=zIx2Inl67nY" target="_blank" rel="noopener noreferrer" data-ep="zIx2Inl67nY" aria-label="Peppa and Rebecca Build a Secret Fort — 여기서 재생"><img src="https://i.ytimg.com/vi/zIx2Inl67nY/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">🐽 새 이야기 (Tales)</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=zIx2Inl67nY" target="_blank" rel="noopener noreferrer" data-ep="zIx2Inl67nY" aria-label="Peppa and Rebecca Build a Secret Fort — 여기서 재생"><span class="ttl">Peppa and Rebecca Build a Secret Fort</span><span class="desc">비밀 요새</span></a></div></article>
+<article class="card" data-ep="lE3uNvBaLh0" data-g="E" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=lE3uNvBaLh0" target="_blank" rel="noopener noreferrer" data-ep="lE3uNvBaLh0" aria-label="Baby Alexander is Too Young For Christmas — 여기서 재생"><img src="https://i.ytimg.com/vi/lE3uNvBaLh0/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">🐽 새 이야기 (Tales)</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=lE3uNvBaLh0" target="_blank" rel="noopener noreferrer" data-ep="lE3uNvBaLh0" aria-label="Baby Alexander is Too Young For Christmas — 여기서 재생"><span class="ttl">Baby Alexander is Too Young For Christmas</span><span class="desc">아기 알렉산더의 크리스마스</span></a></div></article>
+<article class="card" data-ep="EIqXjx3OJQA" data-g="E" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=EIqXjx3OJQA" target="_blank" rel="noopener noreferrer" data-ep="EIqXjx3OJQA" aria-label="Peppa&#x27;s Board Game Party — 여기서 재생"><img src="https://i.ytimg.com/vi/EIqXjx3OJQA/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">🐽 새 이야기 (Tales)</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=EIqXjx3OJQA" target="_blank" rel="noopener noreferrer" data-ep="EIqXjx3OJQA" aria-label="Peppa&#x27;s Board Game Party — 여기서 재생"><span class="ttl">Peppa&#x27;s Board Game Party</span><span class="desc">보드게임 파티</span></a></div></article>
+<article class="card" data-ep="19VMmBpm_VM" data-g="E" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=19VMmBpm_VM" target="_blank" rel="noopener noreferrer" data-ep="19VMmBpm_VM" aria-label="Peppa and George Take A Plane Ride Into Space! — 여기서 재생"><img src="https://i.ytimg.com/vi/19VMmBpm_VM/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">4분</span><span class="badge cat" aria-hidden="true">🐽 새 이야기 (Tales)</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=19VMmBpm_VM" target="_blank" rel="noopener noreferrer" data-ep="19VMmBpm_VM" aria-label="Peppa and George Take A Plane Ride Into Space! — 여기서 재생"><span class="ttl">Peppa and George Take A Plane Ride Into Space!</span><span class="desc">우주로 비행기 타고</span></a></div></article>
+<article class="card" data-ep="9OVOa4zEIfM" data-g="E" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=9OVOa4zEIfM" target="_blank" rel="noopener noreferrer" data-ep="9OVOa4zEIfM" aria-label="Peppa Watches the World Cup Quarter Finals — 여기서 재생"><img src="https://i.ytimg.com/vi/9OVOa4zEIfM/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">🐽 새 이야기 (Tales)</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=9OVOa4zEIfM" target="_blank" rel="noopener noreferrer" data-ep="9OVOa4zEIfM" aria-label="Peppa Watches the World Cup Quarter Finals — 여기서 재생"><span class="ttl">Peppa Watches the World Cup Quarter Finals</span><span class="desc">월드컵 보기</span></a></div></article>
+<article class="card" data-ep="30xhZrbnPxw" data-g="E" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=30xhZrbnPxw" target="_blank" rel="noopener noreferrer" data-ep="30xhZrbnPxw" aria-label="Peppa&#x27;s Road Safety Rules — 여기서 재생"><img src="https://i.ytimg.com/vi/30xhZrbnPxw/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">🐽 새 이야기 (Tales)</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=30xhZrbnPxw" target="_blank" rel="noopener noreferrer" data-ep="30xhZrbnPxw" aria-label="Peppa&#x27;s Road Safety Rules — 여기서 재생"><span class="ttl">Peppa&#x27;s Road Safety Rules</span><span class="desc">길 안전 규칙</span></a></div></article>
+<article class="card" data-ep="nMsJMFI-xWs" data-g="E" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=nMsJMFI-xWs" target="_blank" rel="noopener noreferrer" data-ep="nMsJMFI-xWs" aria-label="Peppa Referees at the World Cup — 여기서 재생"><img src="https://i.ytimg.com/vi/nMsJMFI-xWs/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">🐽 새 이야기 (Tales)</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=nMsJMFI-xWs" target="_blank" rel="noopener noreferrer" data-ep="nMsJMFI-xWs" aria-label="Peppa Referees at the World Cup — 여기서 재생"><span class="ttl">Peppa Referees at the World Cup</span><span class="desc">월드컵 심판</span></a></div></article>
+<article class="card" data-ep="aoPEljQV70I" data-g="E" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=aoPEljQV70I" target="_blank" rel="noopener noreferrer" data-ep="aoPEljQV70I" aria-label="Peppa Learns Teamwork Playing With Friends — 여기서 재생"><img src="https://i.ytimg.com/vi/aoPEljQV70I/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">🐽 새 이야기 (Tales)</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=aoPEljQV70I" target="_blank" rel="noopener noreferrer" data-ep="aoPEljQV70I" aria-label="Peppa Learns Teamwork Playing With Friends — 여기서 재생"><span class="ttl">Peppa Learns Teamwork Playing With Friends</span><span class="desc">친구들과 팀워크</span></a></div></article>
+<article class="card" data-ep="cyTAT1Y93f4" data-g="E" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=cyTAT1Y93f4" target="_blank" rel="noopener noreferrer" data-ep="cyTAT1Y93f4" aria-label="Baby Alexander Goes To The Carnival — 여기서 재생"><img src="https://i.ytimg.com/vi/cyTAT1Y93f4/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">🐽 새 이야기 (Tales)</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=cyTAT1Y93f4" target="_blank" rel="noopener noreferrer" data-ep="cyTAT1Y93f4" aria-label="Baby Alexander Goes To The Carnival — 여기서 재생"><span class="ttl">Baby Alexander Goes To The Carnival</span><span class="desc">아기 알렉산더 축제</span></a></div></article>
+</main>
+
+  <div id="empty" class="empty" hidden>
+    <div class="empty-emoji" id="emptyEmoji" aria-hidden="true">🐽</div>
+    <b id="emptyTitle"></b>
+    <p id="emptyText"></p>
+    <button id="emptyBtn" class="btn" type="button" hidden></button>
+  </div>
+
+  <footer class="foot">영상을 누르면 여기서 바로 재생돼요 · 광고 없음 · 기록은 이 기기에만 저장돼요</footer>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- 영상 재생 화면 (목록 위로 전체 화면이 넘어가듯 덮는다) -->
+<div id="player" class="play" hidden aria-label="영상 재생">
+  <header class="play-top">
+    <button id="plClose" class="p-back" type="button" aria-label="목록으로 돌아가기"><span class="chev" aria-hidden="true">‹</span>목록</button>
+    <div class="p-brand">
+      <svg class="logo" viewBox="0 0 52 46" aria-hidden="true">
+        <rect x="2" y="2" width="48" height="42" rx="11" fill="#E39BB6"/>
+        <path d="M13 16 Q12 7 19 11 Z" fill="#F8CCDC"/>
+        <path d="M39 16 Q40 7 33 11 Z" fill="#F8CCDC"/>
+        <ellipse cx="26" cy="27" rx="14" ry="11" fill="#F8CCDC"/>
+        <circle cx="20.5" cy="27" r="2.9" fill="#B9617F"/>
+        <circle cx="31.5" cy="27" r="2.9" fill="#B9617F"/>
+      </svg>
+      <b>페파피그</b>
+      <span id="nowPos" class="p-pos" aria-live="polite"></span>
+    </div>
+  </header>
+  <div class="play-body">
+    <div class="p-box" id="pbox"></div>
+    <div class="p-info">
+      <div class="p-txt">
+        <h2 id="plTitle" class="pl-title"></h2>
+        <p id="plMeta" class="pl-meta"></p>
+        <p id="plTopic" class="pl-topic" hidden></p>
+      </div>
+      <div class="pl-acts">
+        <button id="plPrev" class="btn ghost" type="button">‹ 이전 편</button>
+        <button id="plAgain" class="btn ghost" type="button">↻ 한 번 더</button>
+        <button id="plNext" class="btn primary" type="button">다음 편 ›</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 어른 문 -->
+<div id="gate" class="overlay" hidden>
+  <div class="gate-sheet" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <button id="gateClose" class="xbtn" type="button" aria-label="닫기">✕</button>
+    <h2 id="gateTitle">어른만 열 수 있어요</h2>
+    <p class="gate-sub">한글로 쓴 숫자를 숫자판으로 눌러 주세요.</p>
+    <div id="gateQ" class="gate-q">이십칠</div>
+    <div id="gateSlots" class="gate-slots" aria-hidden="true"><i></i><i></i></div>
+    <p id="gateMsg" class="gate-msg" aria-live="polite"></p>
+    <div id="gateKeys" class="gate-keys"></div>
+  </div>
+</div>
+
+<!-- 어른 설정 -->
+<div id="settings" class="overlay" hidden>
+  <div class="set-sheet" role="dialog" aria-modal="true" aria-label="영상 카드 설정">
+    <div id="setMain">
+      <div class="set-head">
+        <button id="setClose" class="xbtn" type="button" aria-label="설정 닫기">✕</button>
+        <div>
+          <h2 id="setTitle">영상 카드 설정</h2>
+          <p class="set-sub">바꾼 뒤 저장을 눌러 주세요</p>
+        </div>
+      </div>
+
+      <section class="sec nb" aria-label="우리 아이의 지금까지">
+        <div class="rep-card">
+          <div class="rep-head">
+            <span class="em" aria-hidden="true">📊</span>
+            <div>
+              <b>우리 아이의 지금까지</b>
+              <span>지금까지 본 기록을 모았어요</span>
+            </div>
+          </div>
+          <div class="rep-tiles">
+            <div class="rep-tile"><b id="repSeen">0편</b><span>본 영상</span></div>
+            <div class="rep-tile"><b id="repBest">—</b><span id="repBestL">최애 묶음</span></div>
+          </div>
+          <div class="rep-pad">
+            <button id="luckyBtn" class="unheard" type="button" hidden>
+              <div><small id="unheardN">아직 안 본 영상 0편</small><b>▶ 골고루 보기</b></div>
+              <span class="chev" aria-hidden="true">›</span>
+            </button>
+            <div id="unheardNone" class="unheard none" hidden>
+              <div><small id="unheardNoneN">아직 안 본 영상 0편</small><b id="unheardNoneT">모든 영상을 다 봤어요!</b></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec">
+        <h3>아이 이름</h3>
+        <input id="nameInput" class="input" type="text" maxlength="12" placeholder="예) 하늘이" autocomplete="off" enterkeyhint="done">
+      </section>
+
+      <section class="sec">
+        <h3>아이 화면에서</h3>
+        <div class="opt-list" id="modeSeg" role="group" aria-label="아이 화면 모드">
+          <button type="button" class="opt" data-mode="locked"><b>🔒 고른 영상만 열기</b><small>위에서 고른 영상만 보여요. 바꾸는 건 엄마가</small></button>
+          <button type="button" class="opt" data-mode="open"><b>🔓 전부 열어두기</b><small>아이가 아래 줄에서 묶음을 골라 들어요</small></button>
+        </div>
+      </section>
+
+      <section class="sec">
+        <h3>아이 화면에 열 영상 · <span id="pickCount" class="cnt">0편</span></h3>
+        <p class="hint" id="pickHint">묶음을 여러 개 눌러도 돼요</p>
+        <div id="groupGrid" class="ggrid"></div>
+        <button id="openPickBtn" class="btn ghost wide" type="button">편 하나씩 고르기 ›</button>
+      </section>
+
+      <section class="sec">
+        <h3>⏰ 하루에 볼 영상 <small class="h3sub">— 다 보면 ‘오늘은 여기까지’ 화면이 떠요</small></h3>
+        <div class="limrow">
+          <input id="limInput" class="lim-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="제한 없음" autocomplete="off" aria-label="하루에 볼 영상 편수. 비워 두면 제한 없음">
+          <span class="lim-unit">편까지</span>
+        </div>
+        <p class="hint" id="limHint">비워 두면 제한 없어요 · 오늘 0편 봤어요</p>
+      </section>
+
+      <div class="set-acts">
+        <button id="closeBtn" class="btn ghost" type="button">닫기</button>
+        <button id="saveBtn" class="btn primary" type="button">저장</button>
+      </div>
+      <div class="clear-wrap">
+        <button id="clearBtn" class="linkbtn" type="button">본 기록 지우기</button>
+        <div id="clearConfirm" class="confirm" hidden>
+          <span>본 기록을 모두 지울까요?</span>
+          <button id="clearYes" class="btn sm danger" type="button">지우기</button>
+          <button id="clearNo" class="btn sm ghost" type="button">취소</button>
+        </div>
+      </div>
+      <p class="foot-note">영상은 유튜브에서 재생돼요. 아이 이름과 기록은 이 기기의 브라우저에만 저장돼요.</p>
+    </div>
+
+    <div id="pickView" hidden>
+      <div class="set-head">
+        <button id="pickBack" class="xbtn" type="button" aria-label="설정으로 돌아가기">‹</button>
+        <div>
+          <h2 id="pickTitle">아이 화면에 열 영상 고르기</h2>
+          <p id="pickSub" class="set-sub"></p>
+        </div>
+      </div>
+      <div class="pick-top">
+        <span id="pickViewCount" class="pick-count"></span>
+        <select id="pickSeason" class="select" aria-label="고를 묶음"></select>
+      </div>
+      <div class="pick-acts" id="pickBulk">
+        <button id="pickAll" class="btn sm" type="button">이 묶음 모두 열기</button>
+        <button id="pickNone" class="btn sm ghost" type="button">이 묶음 모두 닫기</button>
+      </div>
+      <div id="pickList" class="pick-list"></div>
+      <div class="set-acts">
+        <button id="pickDone" class="btn primary" type="button">고르기 끝내기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script async src="https://www.youtube.com/iframe_api"></script>
+<script>
+var GROUPS={"A":{"name":"우리 집 하루","sc":"#C58AA0","emoji":"🏠"},"B":{"name":"친구와 놀이방","sc":"#C48E62","emoji":"🧑‍🤝‍🧑"},"C":{"name":"바깥 나들이","sc":"#86A089","emoji":"🌳"},"D":{"name":"특별한 날","sc":"#9C8EB8","emoji":"🎉"},"E":{"name":"새 이야기 (Tales)","sc":"#7D9AB8","emoji":"🐽"}};
+var ORDER=["A","B","C","D","E"];
+var EPS_RAW=[["A",1,"Muddy Puddles","비가 그치자 페파와 조지가 진흙 웅덩이에서 신나게 뛰어요",310,"UgA0wI1hjOk"],["A",2,"Best Friend","수지가 놀러 왔는데 페파는 조지를 안 끼워 줘요",316,"afNXMuKKw-U"],["A",3,"Musical Instruments","청소하다 찾은 악기 상자로 온 가족이 연주해요",251,"pDsI5bGA2EE"],["A",4,"Flying a Kite","연을 날리다 나무에 걸려 버려요",310,"VTlcmpgknpk"],["A",5,"Camping","돼지 가족이 캠핑을 떠나요",310,"_jcr_U7kSO4"],["A",6,"Very Hot Day","너무 더운 날, 웅덩이가 다 말라서 시원해질 방법을 찾아요",310,"eTDBBjMjM7A"],["A",7,"Mister Skinnylegs","조지가 친구 삼은 거미를 페파는 무서워해요",270,"m2gcV3JIEcM"],["A",8,"Bubbles","비눗방울 물이 떨어지자 아빠가 새로 만드는 법을 알려줘요",316,"k4Wf7IdQfhs"],["A",9,"Bedtime","페파와 조지가 잠자는 시간을 최대한 미뤄 봐요",288,"q-iOdPPUoNk"],["A",10,"Stars","자기 전 따뜻한 우유, 그리고 별 보기",270,"VHItyc1jycM"],["A",11,"The Toy Cupboard","장난감이 넘쳐서 새 장난감장을 주문하고 직접 조립해요",270,"ObGUbF29mKw"],["A",12,"The Powercut","갑자기 집이 깜깜! 전기 없이 저녁을 보내요",270,"ckJpbJ-3_DA"],["A",13,"Washing","아빠 축구 셔츠가 진흙 범벅, 빨래하다 빨간 옷이 섞여요",300,"KIynYGdF6VQ"],["A",14,"The Noisy Night","사촌 클로이네 집에서 하룻밤 자요",326,"f4Hmc_u4BNs"],["A",15,"The Olden Days","엄마가 페파와 수지의 아기 때 사진을 보여줘요",311,"YyTvkyc0Le8"],["A",16,"The Perfect Day","가족이 쇼핑센터에 가요",278,"0wBCztRRBF4"],["A",17,"Jelly","평범한 날인 줄 알았는데, 가족이 엄마를 위해 젤리를 만들었어요",313,"GYFiJoCc9rc"],["A",18,"Potty Training","놀다가 자꾸 화장실! 조지가 변기 쓰는 법을 배워요",313,"zbyBsP5msjc"],["A",19,"Mummy Pig's Birthday","엄마 생일을 특별하게 만들려고 가족이 뭉쳐요",301,"J7i7xAgM2JY"],["A",20,"Daddy Pig's Birthday","아빠 생일인데 출근! 그 사이 깜짝 선물을 준비해요",270,"cA1MrDGoxw8"],["A",21,"The Rainbow","페파가 무지개를 봐요",316,"bmHAigGgJWA"],["A",22,"Daddy Pig the Football Star - Dirty Clothes","축구하고 더러워진 옷을 빨래해요",316,"1rVuHNKb5fU"],["A",23,"Rain Rain Go Away - Can't Go Out To Play","비가 와서 밖에 못 나가는 날",311,"VLkY6Vj6OLQ"],["A",24,"Bedtime Routine - Resting is Important","잠자리에 드는 저녁 루틴",315,"etC-JGFEwBc"],["A",25,"What's Inside Peppa's Giant Parcel?","커다란 소포 안에 뭐가 들었을까",269,"PPRXuIzzfLk"],["A",26,"Peppa Pig Looks At Old Baby Pictures","아기 때 사진을 꺼내 봐요",270,"4B6Z5q4GwHQ"],["A",27,"Peppa Helps Out","페파가 집안일을 도와요",358,"aGCAsKsE5Fg"],["B",1,"Chloé's Puppet Show","사촌 클로이가 인형을 만들어 인형극을 해요",314,"boPP9g3BypY"],["B",2,"Emily Elephant","놀이방에 새 친구 에밀리가 왔어요",285,"kiPLMgh0L8A"],["B",3,"George's Friend","조지와 리처드 래빗이 처음 만났는데 사이좋게 지내기가 어려워요",285,"ZxhhOlVVFcM"],["B",4,"Sports Day","놀이방 운동회 날, 이기는 것보다 중요한 게 있어요",285,"jiM4nN-IxqQ"],["B",5,"Pen Pal","프랑스에 사는 펜팔 친구 델핀이 생겼어요",317,"wqB0vL-E2ns"],["B",6,"School Camp","놀이방 친구들과 캠핑을 가요",270,"qbwzZuTTlDQ"],["B",7,"Sleepover","조이 제브라네 집에서 친구들과 파자마 파티",271,"J_QzHvjNdtA"],["B",8,"Talent Day","장기자랑 날, 페파의 특별한 재주는 뭘까요?",315,"hjTBVTuR7ZA"],["B",9,"Baby Alexander","아기 알렉산더에게 페파가 첫 단어를 가르쳐요",316,"TTkQ6Eigq0o"],["B",10,"Kylie Kangaroo","깜짝 방문한 가족 친구, 캥거루 카일리",311,"5fXJbS78BaQ"],["B",11,"The Clubhouse","불 아저씨가 놀이터에 새 클럽하우스를 지어줘요",270,"AmVAwAgpRxs"],["B",12,"Detective Club","아빠가 차 열쇠를 잃어버려서 친구들이 탐정 놀이로 찾아요",270,"VmSU3v9NuHk"],["B",13,"Peppa Pig Makes a New Friend, Emily Elephant","놀이방에 새 친구 에밀리 코끼리가 왔어요",314,"v3PpC80Fn50"],["B",14,"Peppa Pig Becomes a Viking!","페파가 바이킹으로 변신해요",263,"4dFF2C4YDV0"],["B",15,"Peppa Pig Grows Up - In the Future","어른이 된 페파를 상상해 봐요",267,"keTJj_zG5og"],["B",16,"When I Grow Up: Work and Play","커서 뭐가 될까 · 일하고 놀기",289,"T9o6Sp9Uifo"],["B",17,"When I Grow Up: Shake, Rattle and Bang","커서 뭐가 될까 · 악기 연주",289,"huM_tR8YJJM"],["B",18,"When I Grow Up: Peppa Pig and the Police","커서 뭐가 될까 · 경찰",289,"-18uiDq1O0w"],["B",19,"When I Grow Up: The School Play","커서 뭐가 될까 · 학교 연극",289,"HvHsiYRGtRU"],["B",20,"When I Grow Up: Trip to the Moon","커서 뭐가 될까 · 달 여행",289,"SaxdNbUEwr8"],["B",21,"When I Grow Up: The Eye Test","커서 뭐가 될까 · 시력 검사",289,"SYn6eqCfbN0"],["B",22,"Playtime Adventures with Susie Sheep","수지 양이랑 노는 날",310,"KgoX_6BDxq8"],["C",1,"Frogs and Worms and Butterflies","할아버지 정원에서 개구리·지렁이·나비랑 놀아요",314,"kX7O2oDIYdc"],["C",2,"Grandpa Pig's Boat","할아버지 배를 타고 하루 나들이",312,"jBsMQHAIWC0"],["C",3,"Polly's Holiday","앵무새 폴리를 맡았는데 조지가 문을 열어 둬서 날아가 버려요",285,"V_r_bw64S3o"],["C",4,"The Boat Pond","연못에서 장난감 배를 띄우며 놀아요",285,"ecs8s02uc-w"],["C",5,"Swimming","가족이 수영장에 가요",313,"a6XWwZYpJkg"],["C",6,"The Balloon Ride","학교 축제 추첨 1등 상품은 열기구 타기!",270,"2-zzQ0dd1oY"],["C",7,"Grandpa's Little Train","할아버지 꼬마 기차를 타다 진흙에 빠진 버스를 도와요",271,"vEgm3IWOvGs"],["C",8,"The Fire Engine","엄마들 소방대와 소방차를 타러 가요",328,"uLgJ9Ec58Oo"],["C",9,"Mr. Potato Comes to Town","새 스포츠센터 개장식에서 감자 아저씨를 만나요",310,"_2i_Wf4uUtU"],["C",10,"Champion Daddy Pig","진흙 웅덩이 점프 기록을 뺏긴 아빠, 다시 도전!",313,"t740kcPckfg"],["C",11,"The Biggest Muddy Puddle in the World","밤새 비가 와서 세상에서 제일 큰 진흙 웅덩이가 생겼어요",313,"co9a3rPNOMA"],["C",12,"Grampy Rabbit's Dinosaur Park","공룡 공원에서 프레디 폭스의 다섯 살 생일 파티",310,"s5jniColuVs"],["C",13,"Trampolines","트램펄린 공원에서 폴짝폴짝",313,"fQ6pMadIYLw"],["C",14,"Roller Disco","가족이 롤러 디스코장에 가요",313,"sTlxFPv5GmA"],["C",15,"The Owl","해 질 녘 할머니 할아버지와 부엉이를 찾아요",313,"k2vq8gV5Lco"],["C",16,"Swimming with Peppa and George","수영장에서 페파와 조지가 수영을 배워요",313,"hWdLhB2okqA"],["C",17,"Mummy Pig's Perfect Day at the Shopping Mall","엄마 돼지와 쇼핑몰에 가는 날",278,"j41T3sw4GRs"],["C",18,"Peppa Pig's Adventure in America","미국으로 떠나는 모험",273,"2eI7wiwY6Hw"],["C",19,"Peppa Pig in America - a Canyon Tour","미국 협곡 구경",273,"CksA1goNzQU"],["D",1,"Mummy Rabbit's Bump","래빗 아줌마 배가 불룩! 아기는 남자일까 여자일까?",312,"B2F1oXEKuSY"],["D",2,"Super Potato Movie","슈퍼 감자 영화",273,"wO6wIZA2l18"],["D",3,"Valentine's Day","친구들·가족과 밸런타인데이를 보내요",255,"2YRtlKIfmdA"],["D",4,"Viking Day","할머니와 친구들이랑 바이킹 날을 즐겨요",263,"a7B3TJHPl4s"],["D",5,"Pumpkin Party","아빠가 여는 핼러윈 파티, 모두 무서운 옷을 입고 와요",272,"AZLopVkWIdM"],["D",6,"Mummy Pig's Birthday","엄마 돼지 생일, 식구들이 깜짝 준비를 해요",310,"TsPK7iMZjR0"],["D",7,"Bake a Cake for Daddy Pig's Birthday","아빠 돼지 생일 케이크를 엄마랑 같이 구워요",313,"huwo_1eJzsE"],["D",8,"Mummy Pig's Surprise Party","엄마 돼지를 위한 깜짝 파티",244,"0TBTGO5V14c"],["D",9,"Peppa Pig's Halloween Pumpkin Party","호박 파티를 열어요",272,"sBe4-UcwTPM"],["D",10,"Doctor Hamster's Big Present","햄스터 의사 선생님의 큰 선물",269,"fp4_94oCAQw"],["D",11,"Making Daddy Pig a Father's Day Cake","아빠 돼지를 위한 케이크 만들기",277,"yo4GzJ-Ellc"],["E",1,"Evie Pig's Arrival - Baby Evie is Home!","아기 이비가 집에 와요",210,"W6JBgKQ9aXM"],["E",2,"The Baby Shower","베이비 샤워",204,"Uf-oqznjQRU"],["E",3,"Doctors and Patients!","의사 놀이",197,"vyALYdw_Wqc"],["E",4,"High Tech Teamwork Challenge","팀워크 챌린지",202,"Sm_OJP-YCFQ"],["E",5,"Coins! Shopping Mall Fun","동전과 쇼핑몰",201,"2KcohbfidfQ"],["E",6,"Peppa Pranks Family and Friends","장난치는 페파",197,"DmtlDjFqkwQ"],["E",7,"Cops and Robbers","경찰과 도둑 놀이",199,"HtRuPftrl1g"],["E",8,"April Fool's Day!","만우절",197,"6HDezhPWLdI"],["E",9,"Peppa Pig's Underwater Adventure","바닷속 모험",192,"cBFSnoJCGO0"],["E",10,"Peppa Pig Makes a Football Cake","축구공 케이크",174,"eIHIRumoCNc"],["E",11,"Peppa's Special Christmas Tree","특별한 크리스마스 트리",197,"ajtMc401qmc"],["E",12,"The New Years Party","새해 파티",206,"ba9FoJhLdk8"],["E",13,"What Are New Years Resolutions?","새해 다짐",195,"VPVnVHjZEjA"],["E",14,"What's In The Box?","상자 안에 뭐가?",199,"8AKmBC4qKyA"],["E",15,"Peppa Pig's Snow Day","눈 오는 날",197,"WrmNm_7P8-s"],["E",16,"Pink vs Blue Sports Day","운동회",214,"B6pVny9z_sw"],["E",17,"Peppa and Rebecca Build a Secret Fort","비밀 요새",195,"zIx2Inl67nY"],["E",18,"Baby Alexander is Too Young For Christmas","아기 알렉산더의 크리스마스",197,"lE3uNvBaLh0"],["E",19,"Peppa's Board Game Party","보드게임 파티",192,"EIqXjx3OJQA"],["E",20,"Peppa and George Take A Plane Ride Into Space!","우주로 비행기 타고",213,"19VMmBpm_VM"],["E",21,"Peppa Watches the World Cup Quarter Finals","월드컵 보기",174,"9OVOa4zEIfM"],["E",22,"Peppa's Road Safety Rules","길 안전 규칙",193,"30xhZrbnPxw"],["E",23,"Peppa Referees at the World Cup","월드컵 심판",188,"nMsJMFI-xWs"],["E",24,"Peppa Learns Teamwork Playing With Friends","친구들과 팀워크",201,"aoPEljQV70I"],["E",25,"Baby Alexander Goes To The Carnival","아기 알렉산더 축제",195,"cyTAT1Y93f4"]];
+
+(function(){
+'use strict';
+
+/* ---------- 작은 도우미 ---------- */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function inkFor(hex){
+  try {
+    var c = String(hex || '').replace('#','');
+    if (c.length === 3) c = c[0]+c[0]+c[1]+c[1]+c[2]+c[2];
+    var r = parseInt(c.slice(0,2),16)/255, g = parseInt(c.slice(2,4),16)/255, b = parseInt(c.slice(4,6),16)/255;
+    function f(v){ return v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); }
+    var L = 0.2126*f(r) + 0.7152*f(g) + 0.0722*f(b);
+    return (1.05/(L+0.05)) >= ((L+0.05)/0.05) ? '#ffffff' : '#000000';
+  } catch(e){ return '#ffffff'; }
+}
+
+var EP = EPS_RAW.map(function(a){
+  var G = GROUPS[a[0]];
+  return { g:a[0], n:a[1], t:a[2], l:a[3] || '', d:a[4], yt:a[5], e:G.emoji, sc:G.sc, name:G.name, on:inkFor(G.sc) };
+});
+var EP_BY_YT = {};
+EP.forEach(function(x){ EP_BY_YT[x.yt] = x; x.hay = (x.t + ' ' + (x.l || '') + ' ' + x.name).toLowerCase(); });
+
+/* ---------- 저장소 (읽기는 로드 때, 쓰기는 사용자가 누를 때만) ---------- */
+var LS = {
+  get: function(k){ try { return window.localStorage.getItem(k); } catch(e){ return null; } },
+  set: function(k,v){ try { window.localStorage.setItem(k, v); } catch(e){} },
+  del: function(k){ try { window.localStorage.removeItem(k); } catch(e){} },
+  keys: function(){ var a = []; try { for (var i=0;i<window.localStorage.length;i++) a.push(window.localStorage.key(i)); } catch(e){} return a; }
+};
+var KEY = { name:'peppa.name', mode:'peppa.mode', limit:'peppa.limit', pick:'peppa.pick.', seen:'peppa.seen.', watch:'peppa.watch.' };
+
+function ymd(d){
+  var y = d.getFullYear(), m = d.getMonth()+1, dd = d.getDate();
+  return y + '-' + (m<10?'0':'') + m + '-' + (dd<10?'0':'') + dd;
+}
+function todayStr(){ return ymd(new Date()); }
+function normLimit(v){
+  if (v === null || v === undefined || v === '') return 5;
+  var n = parseInt(v, 10);
+  if (isNaN(n)) return 5;
+  return Math.max(0, Math.min(99, n));
+}
+function cloneSet(o){ var r = {}; for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) r[k] = 1; return r; }
+function setLen(o){ var n = 0; for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) n++; return n; }
+
+var S = { name:'', mode:'open', limit:5, pick:{}, seen:{}, today:[], group:'ALL', q:'' };
+var D = null;
+var TODAY = todayStr();
+
+function loadToday(){
+  TODAY = todayStr();
+  S.today = [];
+  try {
+    var raw = LS.get(KEY.watch + TODAY);
+    var a = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(a)) S.today = a.filter(function(x){ return typeof x === 'string' && x; });
+  } catch(e){}
+}
+function loadAll(){
+  var n = LS.get(KEY.name);
+  S.name = n ? String(n).slice(0,12) : '';
+  S.mode = LS.get(KEY.mode) === 'locked' ? 'locked' : 'open';
+  S.limit = normLimit(LS.get(KEY.limit));
+  S.pick = {}; S.seen = {};
+  LS.keys().forEach(function(k){
+    if (!k) return;
+    if (k.indexOf(KEY.pick) === 0) { var id = k.slice(KEY.pick.length); if (id) S.pick[id] = 1; }
+    else if (k.indexOf(KEY.seen) === 0) {
+      var id3 = k.slice(KEY.seen.length);
+      var c = parseInt(LS.get(k), 10);
+      if (id3) S.seen[id3] = (c > 0 ? c : 1);
+    } else if (k.indexOf(KEY.watch) === 0) {
+      try {
+        var wa = JSON.parse(LS.get(k) || '[]');
+        if (Array.isArray(wa)) wa.forEach(function(ep){ if (typeof ep === 'string' && ep && !S.seen[ep]) S.seen[ep] = 1; });
+      } catch(e){}
+    }
+  });
+  loadToday();
+}
+function syncDay(){ if (TODAY !== todayStr()) loadToday(); }
+
+/* ---------- 목록 고르기 ---------- */
+function durText(d){
+  var m = Math.round((d || 0)/60);
+  if (!m) return '';
+  if (m >= 60) return Math.floor(m/60) + '시간' + (m%60 ? ' ' + (m%60) + '분' : '');
+  return m + '분';
+}
+function poolFor(mode, pick){
+  return EP.filter(function(x){ return mode !== 'locked' || !!pick[x.yt]; });
+}
+function isLimitReached(){ return S.limit > 0 && S.today.length >= S.limit; }
+
+/* ---------- 썸네일 (유튜브 공식 썸네일 URL) ---------- */
+function thumbUrl(vid){
+  return 'https://i.ytimg.com/vi/' + encodeURIComponent(vid) + '/hqdefault.jpg';
+}
+
+/* ---------- 그리기 (카드 104장은 HTML 파일에 정적으로 들어 있고, 보임/숨김만 바꾼다) ---------- */
+var CARD_REF = null;
+function cardRefs(){
+  if (CARD_REF) return CARD_REF;
+  var els = document.querySelectorAll('#grid .card');
+  CARD_REF = [];
+  for (var i=0;i<els.length;i++){
+    var el = els[i];
+    var yt = el.getAttribute('data-ep');
+    var x = EP_BY_YT[yt];
+    if (!x) continue;
+    CARD_REF.push({ el: el, x: x, yt: yt, g: x.g });
+  }
+  return CARD_REF;
+}
+function renderTabs(){
+  syncDay();
+  var pool = poolFor(S.mode, S.pick);
+  var counts = { ALL: pool.length };
+  ORDER.forEach(function(g){ counts[g] = 0; });
+  pool.forEach(function(x){ counts[x.g] = (counts[x.g] || 0) + 1; });
+  if (S.group !== 'ALL' && !counts[S.group]) S.group = 'ALL';
+  var html = '<button type="button" class="tab" data-tab="ALL" aria-pressed="' + (S.group === 'ALL' ? 'true' : 'false') + '" style="--sc:var(--accent);--on-sc:var(--ink)">✨ 전체 <small>' + counts.ALL + '</small></button>';
+  ORDER.forEach(function(g){
+    var G = GROUPS[g];
+    html += '<button type="button" class="tab" data-tab="' + g + '" aria-pressed="' + (S.group === g ? 'true' : 'false') + '" style="--sc:' + G.sc + ';--on-sc:' + inkFor(G.sc) + '">' + G.emoji + ' ' + G.name + ' <small>' + counts[g] + '</small></button>';
+  });
+  var tabsEl = $('tabs');
+  var sl = tabsEl.scrollLeft || 0;
+  tabsEl.innerHTML = html;
+  tabsEl.scrollLeft = sl;
+}
+
+function renderChrome(){
+  syncDay();
+  var g = $('greet');
+  if (S.name) g.innerHTML = '<b>' + esc(S.name) + '</b>야, 오늘은 뭐 볼까?';
+  else g.textContent = '오늘은 뭐 볼까?';
+  var n = S.today.length, lim = S.limit, chip = $('todayChip');
+  chip.textContent = lim > 0 ? ('오늘 ' + n + '/' + lim + '편') : ('오늘 ' + n + '편');
+  var reached = lim > 0 && n >= lim;
+  chip.classList.toggle('done', reached);
+  var lb = $('limitBanner');
+  lb.hidden = !reached;
+  if (reached) $('limitText').textContent = '오늘 ' + lim + '편 다 봤어요(' + n + '/' + lim + '). 내일 또 만나요!';
+}
+
+function renderGrid(){
+  syncDay();
+  var q = S.q.trim().toLowerCase();
+  var refs = cardRefs();
+  var count = 0;
+  for (var i=0;i<refs.length;i++){
+    var r = refs[i], x = r.x;
+    var vis = true;
+    if (S.mode === 'locked' && !S.pick[x.yt]) vis = false;
+    else if (S.group !== 'ALL' && x.g !== S.group) vis = false;
+    if (vis && q && x.hay.indexOf(q) < 0) vis = false;
+    r.el.hidden = !vis;
+    r.el.classList.remove('lucky-pick');
+    if (r.el.style) r.el.style.order = '';
+    if (vis) count++;
+  }
+
+  var meta;
+  if (S.q.trim()) meta = '‘' + S.q.trim() + '’ 검색 결과 ' + count + '편';
+  else if (S.group === 'ALL') meta = (S.mode === 'locked' ? '고른 영상 ' : '전체 ') + count + '편';
+  else meta = GROUPS[S.group].name + ' · ' + count + '편' + (S.mode === 'locked' ? ' (고른 영상)' : '');
+  $('listMeta').textContent = meta;
+
+  var empty = $('empty');
+  if (count === 0) {
+    empty.hidden = false;
+    var eb = $('emptyBtn');
+    eb.hidden = true; eb.onclick = null;
+    var pickedCount = EP.filter(function(x){ return !!S.pick[x.yt]; }).length;
+    if (q) {
+      $('emptyEmoji').textContent = '🔍';
+      $('emptyTitle').textContent = '찾는 영상이 없어요';
+      $('emptyText').textContent = '다른 말로 찾아보거나 묶음을 ‘전체’로 바꿔 보세요.';
+    } else if (S.mode === 'locked' && S.group === 'ALL') {
+      $('emptyEmoji').textContent = '🔒';
+      if (!pickedCount) {
+        $('emptyTitle').textContent = '아직 고른 영상이 없어요';
+        $('emptyText').textContent = '어른이 ⚙ 설정에서 아이가 볼 영상을 골라 주세요.';
+      } else {
+        $('emptyTitle').textContent = '열어 둔 영상이 없어요';
+        $('emptyText').textContent = '어른이 ⚙ 설정에서 아이가 볼 영상을 골라 주세요.';
+      }
+      eb.hidden = false; eb.textContent = '어른 설정 열기'; eb.onclick = openGate;
+    } else if (S.mode === 'locked') {
+      $('emptyEmoji').textContent = '🔒';
+      $('emptyTitle').textContent = '이 묶음에는 고른 영상이 없어요';
+      $('emptyText').textContent = '다른 묶음을 누르거나 어른이 설정에서 영상을 골라 주세요.';
+      eb.hidden = false; eb.textContent = '어른 설정 열기'; eb.onclick = openGate;
+    } else {
+      $('emptyEmoji').textContent = '🐽';
+      $('emptyTitle').textContent = '영상이 없어요';
+      $('emptyText').textContent = '';
+    }
+  } else {
+    empty.hidden = true;
+  }
+  renderChrome();
+}
+
+/* ---------- 사용자가 누를 때 하는 일 ---------- */
+var toastTimer = null;
+function showToast(msg){
+  var el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2200);
+}
+function pulseLimit(){
+  var lb = $('limitBanner');
+  if (lb.hidden) return;
+  lb.classList.remove('pulse'); void lb.offsetWidth; lb.classList.add('pulse');
+}
+function cleanupOldWatch(){
+  try {
+    var cut = ymd(new Date(Date.now() - 30*86400000));
+    LS.keys().forEach(function(k){
+      if (k && k.indexOf(KEY.watch) === 0) {
+        var d = k.slice(KEY.watch.length);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(d) && d < cut) LS.del(k);
+      }
+    });
+  } catch(e){}
+}
+function recordWatch(epKey){
+  if (!epKey) return;
+  syncDay();
+  if (S.today.indexOf(epKey) < 0) {
+    S.today.push(epKey);
+    LS.set(KEY.watch + TODAY, JSON.stringify(S.today));
+    cleanupOldWatch();
+  }
+  var c = (S.seen[epKey] || 0) + 1;
+  S.seen[epKey] = c;
+  LS.set(KEY.seen + epKey, String(c));
+  renderChrome();
+  if (!$('settings').hidden) renderSettings();
+}
+function luckyPick(){
+  var pool = poolFor(S.mode, S.pick).filter(function(x){ return !S.seen[x.yt]; });
+  if (!pool.length) return;
+  var luck = pool[Math.floor(Math.random() * pool.length)];
+  var refs = cardRefs(), target = null;
+  for (var i=0;i<refs.length;i++){ if (refs[i].yt === luck.yt) { target = refs[i]; break; } }
+  if (!target) return;
+  if (S.q.trim()) { S.q = ''; $('q').value = ''; $('qClear').hidden = true; }
+  if (S.group !== 'ALL') S.group = 'ALL';
+  closeSettings();
+  renderTabs();
+  renderGrid();
+  target.el.style.order = '-1';
+  target.el.classList.add('lucky-pick');
+  try { if (target.el.scrollIntoView) target.el.scrollIntoView({ block: 'center' }); } catch(e){}
+  showToast('골고루 보기 · 반짝이는 카드를 눌러 열어요');
+}
+
+/* ---------- 어른 문 ---------- */
+var KN = ['','일','이','삼','사','오','육','칠','팔','구'];
+function korNum(n){ var t = Math.floor(n/10), o = n%10; return (t > 1 ? KN[t] : '') + '십' + KN[o]; }
+var gAns = 0, gIn = '', gWrong = 0, gLockUntil = 0, gateTimer = null;
+function clearGateTimer(){ if (gateTimer) { clearInterval(gateTimer); gateTimer = null; } }
+function buildGateKeys(){
+  var keys = ['1','2','3','4','5','6','7','8','9','','0','⌫'];
+  $('gateKeys').innerHTML = keys.map(function(k){
+    if (k === '') return '<span></span>';
+    return '<button type="button" data-gk="' + k + '"' + (k === '⌫' ? ' aria-label="지우기"' : '') + '>' + k + '</button>';
+  }).join('');
+}
+function openGate(){
+  clearGateTimer();
+  gAns = 21 + Math.floor(Math.random()*78);
+  gIn = ''; gWrong = 0; gLockUntil = 0;
+  $('gateQ').textContent = korNum(gAns);
+  $('gateMsg').textContent = '';
+  gateDraw();
+  $('gate').hidden = false;
+  setTimeout(function(){ try { $('gateClose').focus(); } catch(e){} }, 30);
+}
+function closeGate(){
+  clearGateTimer();
+  $('gate').hidden = true;
+  gIn = '';
+}
+function gateDraw(){
+  var cells = $('gateSlots').children;
+  cells[0].textContent = gIn[0] || '';
+  cells[1].textContent = gIn[1] || '';
+  var locked = Date.now() < gLockUntil;
+  var keys = $('gateKeys').querySelectorAll('button');
+  for (var i=0;i<keys.length;i++) keys[i].disabled = locked;
+}
+function gKey(k){
+  if (Date.now() < gLockUntil) return;
+  if (k === '⌫') { gIn = gIn.slice(0, -1); gateDraw(); return; }
+  if (gIn.length >= 2) gIn = '';
+  gIn += k;
+  gateDraw();
+  if (gIn.length < 2) return;
+  if (parseInt(gIn, 10) === gAns) {
+    gWrong = 0; closeGate(); openSettings(); return;
+  }
+  gWrong++;
+  var wait = gWrong >= 3 ? 30 : 2;
+  if (gWrong >= 3) gWrong = 0;
+  gLockUntil = Date.now() + wait*1000;
+  $('gateMsg').textContent = wait >= 30 ? '30초 뒤에 다시 할 수 있어요' : '다시 눌러 주세요';
+  gIn = '';
+  gateDraw();
+  var sheet = document.querySelector('#gate .gate-sheet');
+  if (sheet) { sheet.classList.remove('shake'); void sheet.offsetWidth; sheet.classList.add('shake'); }
+  clearGateTimer();
+  gateTimer = setInterval(function(){
+    var left = Math.ceil((gLockUntil - Date.now())/1000);
+    if (left <= 0) {
+      clearGateTimer();
+      $('gateMsg').textContent = '';
+      gLockUntil = 0;
+      gateDraw();
+    } else if (wait >= 30) {
+      $('gateMsg').textContent = left + '초 뒤에 다시 할 수 있어요';
+    }
+  }, 250);
+}
+
+/* ---------- 어른 설정 (초안 D에 모았다가 저장할 때 적용) ---------- */
+function cloneDraft(){
+  return { name:S.name, mode:S.mode, limit:S.limit,
+           pick:cloneSet(S.pick), view:'settings' };
+}
+function pickerPool(){
+  return EP;
+}
+function bestGroup(){
+  var by = {}, best = null, bc = 0;
+  for (var k in S.seen) {
+    if (!Object.prototype.hasOwnProperty.call(S.seen, k)) continue;
+    var x = EP_BY_YT[k]; if (!x) continue;
+    by[x.g] = (by[x.g] || 0) + S.seen[k];
+  }
+  ORDER.forEach(function(g){ if ((by[g] || 0) > bc) { bc = by[g]; best = g; } });
+  return best;
+}
+function limHintText(){
+  return (D.limit > 0 ? ('하루 ' + D.limit + '편까지 · ') : '비워 두면 제한 없어요 · ') + '오늘 ' + S.today.length + '편 봤어요';
+}
+function renderReport(){
+  $('repSeen').textContent = setLen(S.seen) + '편';
+  var bg = bestGroup();
+  if (bg) { $('repBest').textContent = GROUPS[bg].emoji; $('repBestL').textContent = '최애 묶음 · ' + GROUPS[bg].name; }
+  else { $('repBest').textContent = '—'; $('repBestL').textContent = '최애 묶음'; }
+
+  var pool = poolFor(D.mode, D.pick);
+  var un = pool.filter(function(x){ return !S.seen[x.yt]; });
+  $('unheardN').textContent = '아직 안 본 영상 ' + un.length + '편';
+  $('unheardNoneN').textContent = '아직 안 본 영상 ' + un.length + '편';
+  var btn = $('luckyBtn'), none = $('unheardNone');
+  if (un.length > 0) {
+    btn.hidden = false;
+    none.hidden = true;
+  } else {
+    btn.hidden = true;
+    none.hidden = false;
+    $('unheardNoneT').textContent = pool.length ? '모든 영상을 다 봤어요!' : '열어 둔 영상이 없어요';
+  }
+}
+function renderGroups(){
+  var html = '';
+  var allPool = pickerPool();
+  ORDER.forEach(function(g){
+    var list = allPool.filter(function(x){ return x.g === g; });
+    if (!list.length) return;
+    var sel = list.filter(function(x){ return !!D.pick[x.yt]; }).length;
+    var all = sel === list.length, part = sel > 0 && !all;
+    var G = GROUPS[g];
+    var cnt = part ? (sel + '/' + list.length + '편') : (list.length + '편');
+    html += '<button type="button" class="grp' + (part ? ' part' : '') + '" data-pg="' + g + '" aria-pressed="' + (all ? 'true' : (part ? 'mixed' : 'false')) + '">'
+      + '<b>' + G.emoji + ' ' + G.name + '</b>'
+      + '<small>' + cnt + ' · ' + esc(list[0].t) + '</small>'
+      + '</button>';
+  });
+  $('groupGrid').innerHTML = html;
+  var picked = allPool.filter(function(x){ return !!D.pick[x.yt]; }).length;
+  $('pickCount').textContent = picked + '편';
+  var hint = '묶음을 여러 개 눌러도 돼요';
+  if (D.mode === 'open') hint += ' · ‘고른 영상만 열기’를 골라야 아이 화면에 적용돼요';
+  $('pickHint').textContent = hint;
+}
+function renderSettings(){
+  if (!D) return;
+  syncDay();
+  var ni = $('nameInput');
+  if (document.activeElement !== ni && ni.value !== D.name) ni.value = D.name;
+
+  var mb = $('modeSeg').querySelectorAll('button');
+  for (var j=0;j<mb.length;j++) mb[j].setAttribute('aria-pressed', mb[j].getAttribute('data-mode') === D.mode ? 'true' : 'false');
+
+  renderReport();
+  renderGroups();
+
+  var li = $('limInput');
+  if (document.activeElement !== li) {
+    var lv = D.limit > 0 ? String(D.limit) : '';
+    if (li.value !== lv) li.value = lv;
+  }
+  $('limHint').textContent = limHintText();
+
+  var hasHist = (S.today.length > 0) || setLen(S.seen) > 0;
+  $('clearBtn').disabled = !hasHist;
+  if (!hasHist) $('clearConfirm').hidden = true;
+
+  if (D.view !== 'settings') renderPicker();
+}
+function buildPickGroup(){
+  var pool = pickerPool();
+  var sel = $('pickSeason').value || 'ALL';
+  var groups = ORDER.filter(function(g){ return pool.some(function(x){ return x.g === g; }); });
+  if (sel !== 'ALL' && groups.indexOf(sel) < 0) sel = 'ALL';
+  $('pickSeason').innerHTML = '<option value="ALL">모든 묶음</option>' + groups.map(function(g){
+    return '<option value="' + g + '">' + GROUPS[g].emoji + ' ' + GROUPS[g].name + '</option>';
+  }).join('');
+  $('pickSeason').value = sel;
+}
+function renderPicker(){
+  if (!D || D.view === 'settings') return;
+  var g = $('pickSeason').value || 'ALL';
+  var pool = pickerPool();
+  var list = pool.filter(function(x){ return g === 'ALL' || x.g === g; });
+  var selCount = pool.filter(function(x){ return !!D.pick[x.yt]; }).length;
+  $('pickViewCount').textContent = '열어 둔 영상 ' + selCount + '편';
+  if (!pool.length) {
+    $('pickList').innerHTML = '<div class="prow-empty">고를 수 있는 영상이 없어요.</div>';
+    return;
+  }
+  $('pickList').innerHTML = list.map(function(x){
+    var on = !!D.pick[x.yt];
+    return '<button type="button" class="prow" data-pitem="' + x.yt + '" aria-pressed="' + (on ? 'true' : 'false') + '">'
+      + '<img class="pthumb" src="' + thumbUrl(x.yt) + '" loading="lazy" decoding="async" alt="" aria-hidden="true">'
+      + '<span class="pinfo"><b>' + esc(x.t) + '</b><small>' + x.e + ' ' + x.name + ' · ' + esc(x.l || durText(x.d)) + '</small></span>'
+      + '<span class="pcheck" aria-hidden="true">✓</span>'
+      + '</button>';
+  }).join('');
+}
+function openPicker(){
+  if (!D) return;
+  D.view = 'pick';
+  $('setMain').hidden = true;
+  $('pickView').hidden = false;
+  $('pickTitle').textContent = '아이 화면에 열 영상 고르기';
+  $('pickSub').textContent = '편을 누르면 하나씩 열고 닫아요';
+  $('pickAll').textContent = '이 묶음 모두 열기';
+  $('pickNone').textContent = '이 묶음 모두 닫기';
+  buildPickGroup();
+  renderPicker();
+  var sh = document.querySelector('#settings .set-sheet');
+  if (sh) sh.scrollTop = 0;
+}
+function closePicker(){
+  if (!D) return;
+  D.view = 'settings';
+  $('pickView').hidden = true;
+  $('setMain').hidden = false;
+  renderSettings();
+  var sh = document.querySelector('#settings .set-sheet');
+  if (sh) sh.scrollTop = 0;
+}
+function togglePItem(key){
+  if (!D || D.view === 'settings') return;
+  if (D.pick[key]) delete D.pick[key]; else D.pick[key] = 1;
+  var sc = $('pickList').scrollTop || 0;
+  renderPicker();
+  $('pickList').scrollTop = sc;
+}
+function pickerBulk(all){
+  if (!D || D.view === 'settings') return;
+  var g = $('pickSeason').value || 'ALL';
+  pickerPool().filter(function(x){ return g === 'ALL' || x.g === g; }).forEach(function(x){
+    if (all) D.pick[x.yt] = 1; else delete D.pick[x.yt];
+  });
+  var sc = $('pickList').scrollTop || 0;
+  renderPicker();
+  $('pickList').scrollTop = sc;
+}
+function toggleGroup(g){
+  if (!D) return;
+  var list = pickerPool().filter(function(x){ return x.g === g; });
+  if (!list.length) return;
+  var all = list.every(function(x){ return !!D.pick[x.yt]; });
+  list.forEach(function(x){ if (all) delete D.pick[x.yt]; else D.pick[x.yt] = 1; });
+  renderSettings();
+  showToast(GROUPS[g].name + (all ? ' 영상을 닫았어요' : ' · ' + list.length + '편을 열었어요'));
+}
+function setDraftMode(m){
+  if (!D || (m !== 'locked' && m !== 'open') || m === D.mode) return;
+  D.mode = m;
+  renderSettings();
+}
+function openSettings(){
+  $('gate').hidden = true;
+  D = cloneDraft();
+  $('pickView').hidden = true;
+  $('setMain').hidden = false;
+  $('settings').hidden = false;
+  $('clearConfirm').hidden = true;
+  $('pickSeason').value = 'ALL';
+  renderSettings();
+  var sh = document.querySelector('#settings .set-sheet');
+  if (sh) sh.scrollTop = 0;
+}
+function closeSettings(){
+  D = null;
+  $('settings').hidden = true;
+}
+function applySetDiff(cur, draft, prefix){
+  var curKeys = Object.keys(cur), draftKeys = Object.keys(draft), i, id;
+  for (i = 0; i < draftKeys.length; i++) {
+    id = draftKeys[i];
+    if (!cur[id]) { cur[id] = 1; LS.set(prefix + id, '1'); }
+  }
+  for (i = 0; i < curKeys.length; i++) {
+    id = curKeys[i];
+    if (!draft[id]) { delete cur[id]; LS.del(prefix + id); }
+  }
+}
+function saveSettings(){
+  if (!D) return;
+  var nm = String(D.name || '').replace(/\s+$/, '');
+  if (nm !== S.name) { S.name = nm; LS.set(KEY.name, S.name); }
+  if (D.mode !== S.mode) { S.mode = D.mode; LS.set(KEY.mode, S.mode); }
+  if (D.limit !== S.limit) { S.limit = D.limit; LS.set(KEY.limit, String(S.limit)); }
+  applySetDiff(S.pick, D.pick, KEY.pick);
+  D = null;
+  $('settings').hidden = true;
+  renderChrome();
+  renderTabs();
+  renderGrid();
+  showToast('저장했어요');
+}
+function clearHistory(){
+  var ks = LS.keys().filter(function(k){ return k && (k.indexOf(KEY.watch) === 0 || k.indexOf(KEY.seen) === 0); });
+  ks.forEach(function(k){ LS.del(k); });
+  S.seen = {}; S.today = [];
+  $('clearConfirm').hidden = true;
+  renderChrome();
+  if (D) renderSettings();
+  showToast('들은 기록을 지웠어요');
+}
+
+/* ---------- 전체 화면 재생 페이지 (목록 위로 한 페이지 넘어가듯 덮는다) ---------- */
+var PL = { yt:'', vid:'', list:[], idx:-1, scrollY:0, pushed:false };
+/* 임베드 호스트 순서: www.youtube.com 이 1순위, www.youtube-nocookie.com 이 2순위.
+   (nocookie 는 쿠키를 쓰지 않아 아이패드 Safari 에 로그인된 YouTube Premium 계정을
+    인식하지 못하고 광고를 띄운다. 그래서 1순위를 바꾸지 않고, 1순위가 실패할 때만 2순위로 넘어간다.) */
+var STAGES = [{ host:'www.youtube.com' }, { host:'www.youtube-nocookie.com' }];
+var mountSeq = 0, ytPlayer = null, usingApi = false, ytReadyCbs = [];
+var histOk = !!(window.history && typeof window.history.pushState === 'function');
+
+window.onYouTubeIframeAPIReady = function(){
+  var cbs = ytReadyCbs; ytReadyCbs = [];
+  for (var i=0;i<cbs.length;i++) cbs[i](true);
+};
+function whenYT(cb){
+  if (window.YT && window.YT.Player) { cb(true); return; }
+  ytReadyCbs.push(cb);
+  setTimeout(function(){
+    var i = ytReadyCbs.indexOf(cb);
+    if (i >= 0) { ytReadyCbs.splice(i, 1); cb(false); }
+  }, 5000);
+}
+function embedUrl(vid, host){
+  var origin = '';
+  try {
+    if (location.origin && /^https?:\/\//.test(location.origin))
+      origin = '&origin=' + encodeURIComponent(location.origin);
+  } catch(e){}
+  return 'https://' + host + '/embed/' + encodeURIComponent(vid) +
+    '?autoplay=1&playsinline=1&rel=0&iv_load_policy=3&modestbranding=1&disablekb=1&enablejsapi=1' + origin;
+}
+function visibleYtList(){
+  var refs = cardRefs(), out = [];
+  for (var i=0;i<refs.length;i++) if (!refs[i].el.hidden) out.push(refs[i].yt);
+  return out;
+}
+function openPlayer(yt){
+  var x = EP_BY_YT[yt];
+  if (!x) return;
+  syncDay();
+  if (isLimitReached()) {
+    showToast('🌙 오늘은 여기까지! 내일 또 만나요');
+    pulseLimit();
+    return;
+  }
+  var list = visibleYtList();
+  var idx = list.indexOf(yt);
+  if (idx < 0) { list = [yt]; idx = 0; }
+  PL.list = list;
+  PL.idx = idx;
+  /* 목록 스크롤 위치를 기억해 두었다가 재생 화면을 닫으면 그 자리로 돌아온다. */
+  PL.scrollY = (window.pageYOffset || (document.documentElement && document.documentElement.scrollTop) || 0);
+  /* 브라우저 뒤로가기(아이패드 스와이프 포함)로 재생 화면을 닫을 수 있게 기록을 하나 남긴다. */
+  if (histOk) {
+    try { window.history.pushState({ view:'play', yt:yt }, ''); PL.pushed = true; }
+    catch(e){ PL.pushed = false; }
+  }
+  $('player').hidden = false;
+  document.body.style.overflow = 'hidden';
+  try { $('player').scrollTop = 0; } catch(e){}
+  showPlayerAt(idx);
+  try { $('plClose').focus(); } catch(e){}
+}
+function showPlayerAt(idx){
+  var yt = PL.list[idx];
+  var x = EP_BY_YT[yt];
+  if (!x) return;
+  PL.idx = idx; PL.yt = yt; PL.vid = x.yt;
+  $('plTitle').textContent = x.t;
+  var dt = durText(x.d);
+  $('plMeta').textContent = x.e + ' ' + x.name + (dt ? ' · ' + dt : '');
+  if ($('nowPos')) $('nowPos').textContent = (idx + 1) + ' / ' + PL.list.length;
+  var tp = $('plTopic');
+  if (x.l) { tp.innerHTML = '<b>이번 편 이야기</b>' + esc(x.l); tp.hidden = false; }
+  else { tp.textContent = ''; tp.hidden = true; }
+  $('plPrev').disabled = idx <= 0;
+  $('plNext').disabled = idx >= PL.list.length - 1;
+  mountVideo(x.yt, 0);
+  recordWatch(yt);
+}
+function destroyPlayer(){
+  if (ytPlayer && ytPlayer.destroy) { try { ytPlayer.destroy(); } catch(e){} }
+  ytPlayer = null; usingApi = false;
+}
+/* 재생 화면 안에서만 트는 iframe. 샌드박스(팝업·최상위 이동 불가)라 유튜브 앱이나 새 탭으로
+   튀어 나가지 않는다. 제목·로고 자리를 덮는 투명막은 그 탭을 멈춤/재생으로 바꿔 준다.
+   1순위 호스트가 오류를 내면(로그인 요구·재생 불가 포함) 페이지 안에서 2순위 호스트로 다시 튼다. */
+function mountVideo(vid, stage){
+  stage = stage || 0;
+  var seq = ++mountSeq;
+  var box = $('pbox');
+  destroyPlayer();
+  if (stage >= STAGES.length) {
+    var cur = EP_BY_YT[PL.yt];
+    box.innerHTML = '<div class="pfail"><div class="in"><b>영상을 여기서 틀지 못했어요</b>' +
+      '<p>인터넷이 되는지 보고 다시 눌러 주세요.</p>' +
+      '<button type="button" id="pfailRetry">↺ 다시 시도</button></div></div>';
+    $('pfailRetry').addEventListener('click', function(){ mountVideo(vid, 0); });
+    return;
+  }
+  var host = STAGES[stage].host;
+  var curEp = EP_BY_YT[PL.yt];
+  var title = (curEp ? curEp.t : '영상') + ' 재생';
+  box.innerHTML = '<iframe id="plFrame" src="' + embedUrl(vid, host) + '" title="' + esc(title) + '" ' +
+    'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ' +
+    'sandbox="allow-scripts allow-same-origin allow-presentation" allowfullscreen ' +
+    'referrerpolicy="strict-origin-when-cross-origin"></iframe>' +
+    '<div class="shield sh-top" aria-hidden="true"></div>' +
+    '<div class="shield sh-logo" aria-hidden="true"></div>';
+  var frame = box.querySelector('iframe');
+  var shields = box.querySelectorAll('.shield');
+  for (var i=0;i<shields.length;i++) {
+    shields[i].addEventListener('click', function(){
+      if (usingApi && ytPlayer && ytPlayer.getPlayerState) {
+        try {
+          if (ytPlayer.getPlayerState() === 1) ytPlayer.pauseVideo();
+          else ytPlayer.playVideo();
+        } catch(e){}
+      }
+    });
+  }
+  /* iframe 이 재생을 맡고, API 는 뒤에 붙어 오류 감지만 맡는다. API 가 붙지 못해도 재생에는 영향이 없다. */
+  whenYT(function(ok){
+    if (!ok || seq !== mountSeq) return;
+    try {
+      ytPlayer = new window.YT.Player(frame, {
+        events: {
+          onReady: function(){ if (seq !== mountSeq) return; usingApi = true; },
+          onError: function(){
+            if (seq !== mountSeq) return;
+            setTimeout(function(){
+              if (seq === mountSeq) mountVideo(vid, stage + 1);
+            }, 500);
+          }
+        }
+      });
+    } catch(e){ ytPlayer = null; usingApi = false; }
+  });
+}
+function stepPlayer(d){
+  if (PL.idx < 0) return;
+  var ni = PL.idx + d;
+  if (ni < 0 || ni >= PL.list.length) return;
+  syncDay();
+  if (isLimitReached()) {
+    showToast('🌙 오늘은 여기까지! 내일 또 만나요');
+    pulseLimit();
+    return;
+  }
+  showPlayerAt(ni);
+  try { $('player').scrollTop = 0; } catch(e){}
+}
+function replayPlayer(){
+  if (!PL.yt || !PL.vid) return;
+  destroyPlayer();
+  var f = $('plFrame');
+  if (f) f.src = 'about:blank';
+  var seq = ++mountSeq;
+  setTimeout(function(){
+    if (seq !== mountSeq || $('player').hidden || !PL.vid) return;
+    mountVideo(PL.vid, 0);
+  }, 30);
+}
+/* 재생 화면 닫기.
+   fromPop=true 는 브라우저 뒤로가기(스와이프 포함)로 이미 기록이 넘어간 경우라 history.back() 을 또 부르지 않는다.
+   화면의 '목록' 버튼으로 닫을 때는 남겨 둔 기록을 되돌려 목록 자리로 돌아간다. */
+function closePlayer(fromPop){
+  if ($('player').hidden) return;
+  mountSeq++;
+  destroyPlayer();
+  $('player').hidden = true;
+  var box = $('pbox');
+  if (box) box.innerHTML = '';
+  document.body.style.overflow = '';
+  var y = PL.scrollY, pushed = PL.pushed;
+  PL.yt = ''; PL.vid = ''; PL.list = []; PL.idx = -1; PL.pushed = false; PL.scrollY = 0;
+  if (y > 0) { try { if (window.scrollTo) window.scrollTo(0, y); } catch(e){} }
+  if (!fromPop && pushed && histOk) { try { window.history.back(); } catch(e){} }
+}
+
+/* ---------- 누름 처리 ---------- */
+function delegateClick(e){
+  var t = e.target;
+  if (!t || !t.closest) return;
+  var a = t.closest('a.ep-link');
+  if (a) {
+    e.preventDefault();
+    openPlayer(a.getAttribute('data-ep'));
+    return;
+  }
+  var pitem = t.closest('[data-pitem]');
+  if (pitem) { togglePItem(pitem.getAttribute('data-pitem')); return; }
+  var grp = t.closest('[data-pg]');
+  if (grp && D) { toggleGroup(grp.getAttribute('data-pg')); return; }
+  var tab = t.closest('[data-tab]');
+  if (tab) { S.group = tab.getAttribute('data-tab'); renderTabs(); renderGrid(); return; }
+  var md = t.closest('[data-mode]');
+  if (md && D) { setDraftMode(md.getAttribute('data-mode')); return; }
+}
+
+/* ---------- 시작 ---------- */
+function init(){
+  loadAll();
+  buildGateKeys();
+
+  $('setBtn').addEventListener('click', openGate);
+  $('luckyBtn').addEventListener('click', luckyPick);
+  $('gateClose').addEventListener('click', closeGate);
+  $('gate').addEventListener('click', function(e){ if (e.target === $('gate')) closeGate(); });
+  $('settings').addEventListener('click', function(e){ if (e.target === $('settings')) closeSettings(); });
+  $('setClose').addEventListener('click', closeSettings);
+  $('closeBtn').addEventListener('click', closeSettings);
+  $('saveBtn').addEventListener('click', saveSettings);
+  $('openPickBtn').addEventListener('click', openPicker);
+  $('pickBack').addEventListener('click', closePicker);
+  $('pickDone').addEventListener('click', closePicker);
+  $('pickSeason').addEventListener('change', renderPicker);
+  $('pickAll').addEventListener('click', function(){ pickerBulk(true); });
+  $('pickNone').addEventListener('click', function(){ pickerBulk(false); });
+  $('clearBtn').addEventListener('click', function(){ $('clearConfirm').hidden = false; });
+  $('clearNo').addEventListener('click', function(){ $('clearConfirm').hidden = true; });
+  $('clearYes').addEventListener('click', clearHistory);
+  $('gateKeys').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-gk]');
+    if (!b || b.disabled) return;
+    gKey(b.getAttribute('data-gk'));
+  });
+
+  $('plClose').addEventListener('click', function(){ closePlayer(false); });
+  window.addEventListener('popstate', function(){ if (!$('player').hidden) closePlayer(true); });
+  $('plPrev').addEventListener('click', function(){ stepPlayer(-1); });
+  $('plNext').addEventListener('click', function(){ stepPlayer(1); });
+  $('plAgain').addEventListener('click', replayPlayer);
+
+  $('nameInput').addEventListener('input', function(){
+    if (D) D.name = this.value.replace(/^\s+/, '').slice(0, 12);
+  });
+  $('limInput').addEventListener('input', function(){
+    if (!D) return;
+    var v = this.value.replace(/[^0-9]/g, '').slice(0, 2);
+    if (this.value !== v) this.value = v;
+    var n = v === '' ? 0 : Math.max(0, Math.min(99, parseInt(v, 10)));
+    D.limit = n;
+    $('limHint').textContent = limHintText();
+  });
+
+  var qTimer = null;
+  $('q').addEventListener('input', function(){
+    var v = this.value;
+    $('qClear').hidden = !v;
+    clearTimeout(qTimer);
+    qTimer = setTimeout(function(){ S.q = v; renderGrid(); }, 120);
+  });
+  $('qClear').addEventListener('click', function(){
+    $('q').value = ''; $('qClear').hidden = true; S.q = ''; renderGrid();
+    try { $('q').focus(); } catch(e){}
+  });
+
+  document.addEventListener('click', delegateClick);
+  document.addEventListener('keydown', function(e){
+    if (e.key !== 'Escape') return;
+    if (!$('player').hidden) closePlayer();
+    else if (!$('gate').hidden) closeGate();
+    else if (!$('settings').hidden) {
+      if (D && D.view !== 'settings') closePicker();
+      else closeSettings();
+    }
+  });
+  document.addEventListener('visibilitychange', function(){
+    if (!document.hidden && TODAY !== todayStr()) { loadToday(); renderTabs(); renderGrid(); if (D) renderSettings(); }
+  });
+
+  renderTabs();
+  renderGrid();
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+})();
+</script>
+</body>
+</html>
