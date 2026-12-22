@@ -80,8 +80,11 @@
   .tiles.selmode .tile .pk{display:grid;place-items:center;position:absolute;left:.6rem;top:.6rem;z-index:4;width:2.4rem;height:2.4rem;border-radius:50%;background:rgba(255,255,255,.9);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25);font-family:'Nunito',sans-serif;font-weight:800;font-size:1.1rem;color:#fff}
   .tiles.selmode .tile.sel{transform:none;border-color:var(--c);box-shadow:0 0 0 3px var(--c)}
   .tiles.selmode .tile.sel .pk{background:var(--c)}
-  .gdv{grid-column:1/-1;display:flex;align-items:center;gap:.5rem;font-size:1.15rem;color:var(--gc);padding:.4rem .2rem 0}
+  .gdv{grid-column:1/-1;position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:.55rem;font-size:1.2rem;color:var(--gc);padding:.5rem .2rem .35rem;background:var(--bg);scroll-margin-top:.6rem}
+  .gdv .gdn{flex:none;white-space:nowrap}
+  .gdv .gdc{flex:none;font-family:'Nunito',sans-serif;font-weight:800;font-size:.82rem;color:var(--dim);background:var(--soft);border-radius:100px;padding:.08rem .55rem}
   .gdv:after{content:'';flex:1;height:2px;background:var(--gc);opacity:.25;border-radius:2px}
+  @media (max-width:760px){.gdv{font-size:1rem;padding:.35rem .1rem .25rem}}
   .empty{grid-column:1/-1;text-align:center;padding:3.5rem 1rem;color:var(--dim);font-size:1.15rem}
   .empty .big{font-size:3rem;display:block;margin-bottom:.6rem}
   .engbtn{position:absolute;right:.65rem;bottom:.65rem;z-index:4;background:var(--card);color:#79828c;border:1.5px solid #DDD4C3;border-radius:100px;padding:.45rem .9rem;font-family:'Nunito',sans-serif;font-weight:700;font-size:clamp(12px,.85rem,15px);line-height:1;letter-spacing:.01em;transition:transform .12s}
@@ -1045,7 +1048,8 @@ var $ = function(id){ return document.getElementById(id); };
 var epById = {}; EPISODES.forEach(function(e){ epById[e.id] = e; });
 var seasonByKey = {}; SEASONS.forEach(function(s){ seasonByKey[s.key] = s; });
 var settings = { main:'both', mode:'man', autoNext:true, dailyLimit:0, name:'', access:'open' };
-var room = 'S1', query = '', shuffle = false, selMode = false;
+/* 첫 화면은 언제나 '전체' — 설정에서 열어 둔 시즌이 한 화면에 차례로 펼쳐진다. */
+var room = 'ALL', query = '', shuffle = false, selMode = false;
 var selected = {}, favs = {}, watchedToday = {}, picked = {}, seen = {}, histLog = [], toastTimer = null;
 /* 이 기기에만 저장한다. 키는 모두 nbmuse.* — 루트 넘버블록스 페이지의 nb.* 와 겹치지 않는다. */
 var LS='nbmuse.';
@@ -1085,23 +1089,35 @@ function defaultLang(e){
 }
 function showEngBtn(e){ return !!(e.ytKo && settings.main==='both' && settings.mode==='man'); }
 
-function visibleEpisodes(){
+/* 지금 아이 화면에 열려 있는 영상 전체 — 설정의 '고른 영상만 열기'(picked)와 한글판 설정을 반영한다. */
+function openPool(){
   var list = EPISODES.slice();
   if(settings.access==='locked') list=list.filter(function(e){ return !!picked[e.id]; });
+  if(settings.main==='ko') list=list.filter(function(e){ return !!e.ytKo; });
+  return list;
+}
+function seasonCounts(){
+  var c={};
+  openPool().forEach(function(e){ c[e.season]=(c[e.season]||0)+1; });
+  return c;
+}
+function visibleEpisodes(){
+  var list = openPool();
   if(room==='FAV') list=list.filter(function(e){return favs[e.id];});
   else if(room!=='ALL') list=list.filter(function(e){return e.season===room;});
-  if(settings.main==='ko') list=list.filter(function(e){return e.ytKo;});
   if(query){ var q=query.toLowerCase();
     list=list.filter(function(e){ return e.titleEn.toLowerCase().indexOf(q)>=0 ||
       (e.titleKo && e.titleKo.indexOf(query)>=0) || e.learn.indexOf(query)>=0; }); }
   return list;
 }
 
+/* 시즌 칩은 지금 열어 둔(영상이 있는) 시즌만 — '전체'가 기본이고 한 화면에 열린 시즌이 차례로 이어진다. */
 function renderChips(){
-  var favCount=EPISODES.filter(function(e){ return (settings.main!=='ko'||e.ytKo) &&
-    (settings.access!=='locked'||picked[e.id]) && favs[e.id]; }).length;
+  var counts=seasonCounts();
+  var favCount=openPool().filter(function(e){ return favs[e.id]; }).length;
   var html='<button class="chip all'+(room==='ALL'?' on':'')+'" data-room="ALL">🎵 전체</button>';
   SEASONS.forEach(function(s){
+    if(!counts[s.key]) return;
     var label=s.key==='SP'?'⭐ 스페셜':s.name.replace(' ','');
     html+='<button class="chip'+(room===s.key?' on':'')+'" data-room="'+s.key+'">'+esc(label)+'</button>';
   });
@@ -1161,6 +1177,10 @@ function cardHtml(e){
 }
 
 function render(){
+  var counts=seasonCounts();
+  var favCount=openPool().filter(function(e){ return favs[e.id]; }).length;
+  if(room!=='ALL' && room!=='FAV' && !counts[room]) room='ALL';
+  if(room==='FAV' && !favCount) room='ALL';
   renderChips();
   var list=visibleEpisodes();
   var title=room==='ALL'?'전체':room==='FAV'?'⭐ 즐겨찾기':seasonByKey[room].name;
@@ -1183,7 +1203,7 @@ function render(){
     var html='',last=null;
     list.forEach(function(e){
       if(e.season!==last){ last=e.season; var s=seasonByKey[e.season];
-        html+='<div class="gdv" style="--gc:'+s.color+'">'+s.emoji+' '+esc(s.name)+'</div>'; }
+        html+='<div class="gdv" data-season="'+s.key+'" style="--gc:'+s.color+'"><span class="gdn">'+s.emoji+' '+esc(s.name)+'</span><span class="gdc">'+counts[s.key]+'편</span></div>'; }
       html+=cardHtml(e);
     });
     tiles.innerHTML=html;
@@ -1824,6 +1844,8 @@ function saveSettings(){
   picked=cloneMap(D.pick); favs=cloneMap(D.fav);
   lsSet('settings',settings); lsSet('pick',picked); lsSet('favs',favs);
   $('setDim').classList.remove('open'); D=null; pickCtx='open';
+  /* 설정을 저장하면 언제나 '전체' 한 화면으로 — 방금 열어 둔 시즌들이 차례로 펼쳐진다. */
+  room='ALL';
   render(); toast('설정을 저장했어요');
 }
 function clearHistory(){

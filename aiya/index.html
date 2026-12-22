@@ -297,22 +297,42 @@ h1{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(21p
 .prow-empty{padding:22px 14px;text-align:center;color:var(--muted);font-size:13.5px;font-weight:600;line-height:1.5}
 
 
-/* ---------- 화면 안 영상 플레이어 ---------- */
-#player{z-index:70;align-items:center;padding:12px;background:rgba(40,32,22,.46)}
-@media (min-width:700px){#player{padding:24px}}
-.player-sheet{width:100%;max-width:840px;max-height:94vh;overflow-y:auto;background:var(--sheet);border-radius:22px;padding:12px 12px calc(14px + env(safe-area-inset-bottom));box-shadow:0 12px 36px rgba(50,40,25,.24);-webkit-overflow-scrolling:touch}
-@media (min-width:700px){.player-sheet{padding:16px 18px 18px}}
-.pl-head{display:flex;align-items:flex-start;gap:10px;margin:2px 2px 10px}
-.pl-heading{flex:1;min-width:0}
-.pl-title{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(20px,4.6vw,26px);line-height:1.2;margin:0;overflow-wrap:anywhere}
-.pl-meta{margin:3px 0 0;font-size:12.5px;font-weight:700;color:var(--muted)}
-.pl-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#1E1B17;border:1.5px solid var(--line)}
-.pl-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
-.pl-topic{margin:10px 2px 0;font-size:13.5px;font-weight:600;color:var(--muted);line-height:1.4}
+/* ---------- 전체 화면 재생 페이지 (목록 위로 한 페이지 넘어가듯 덮는다) ---------- */
+.play{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.play-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--bg)}
+.p-back{min-height:46px;display:inline-flex;align-items:center;gap:2px;padding:0 16px 0 10px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer;flex:0 0 auto}
+.p-back .chev{font-size:24px;line-height:1;margin-top:-3px}
+.p-back:active{transform:translateY(1px)}
+.p-brand{display:flex;align-items:center;gap:8px;min-width:0;margin-left:auto}
+.p-brand .logo{width:28px;height:25px;flex:0 0 auto}
+.p-brand b{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:18px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-pos{font-size:13px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.play-body{flex:1;display:flex;flex-direction:column;align-items:center;width:100%;max-width:1400px;margin:0 auto;padding:2px 16px calc(26px + env(safe-area-inset-bottom))}
+.p-box{position:relative;width:min(100%,calc((100dvh - 240px)*16/9));min-width:min(100%,300px);aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#1E1B17;flex:none;box-shadow:0 10px 30px rgba(50,40,25,.16)}
+.p-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.p-box .shield{position:absolute;z-index:3;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.p-box .sh-top{top:0;left:0;right:0;height:clamp(40px,17%,64px)}
+.p-box .sh-logo{right:0;bottom:0;width:118px;height:42px}
+.p-box .pfail{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:var(--sheet)}
+.p-box .pfail .in{padding:14px 18px;max-width:90%}
+.p-box .pfail b{display:block;font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:19px;color:var(--ink)}
+.p-box .pfail p{margin:4px 0 10px;color:var(--muted);font-size:13.5px;font-weight:600}
+.p-box .pfail button{min-height:44px;padding:0 16px;border-radius:14px;border:0;background:var(--sel-line);color:#FFFDF8;font:inherit;font-weight:700;cursor:pointer}
+.p-info{width:min(100%,calc((100dvh - 240px)*16/9));min-width:min(100%,300px);margin-top:14px;display:flex;flex-direction:column;gap:12px}
+.p-txt{min-width:0}
+.pl-title{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(21px,4.8vw,28px);line-height:1.2;margin:0;overflow-wrap:anywhere}
+.pl-meta{margin:4px 0 0;font-size:13px;font-weight:700;color:var(--muted)}
+.pl-topic{margin:8px 0 0;font-size:14px;font-weight:600;color:var(--muted);line-height:1.45}
 .pl-topic b{color:var(--accent);font-weight:700;margin-right:6px}
-.pl-acts{display:flex;gap:8px;margin-top:12px}
-.pl-acts .btn{flex:1;min-height:50px;border-radius:14px;font-size:14.5px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
-@media (max-width:380px){.pl-acts .btn{font-size:13px}}
+.pl-acts{display:flex;gap:8px}
+.pl-acts .btn{flex:1;min-height:54px;border-radius:16px;font-size:15.5px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+@media (max-width:380px){.pl-acts .btn{font-size:13.5px}}
+@media (min-width:900px){
+  .p-info{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:18px}
+  .p-txt{flex:1}
+  .pl-acts{flex:0 0 auto}
+  .pl-acts .btn{flex:0 0 auto;padding:0 22px}
+}
 
 @media (prefers-reduced-motion: reduce){
   *{transition:none !important;animation:none !important}
@@ -660,24 +680,33 @@ h1{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(21p
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<!-- 영상 플레이어 -->
-<div id="player" class="overlay" hidden>
-  <div class="player-sheet" role="dialog" aria-modal="true" aria-labelledby="plTitle">
-    <div class="pl-head">
-      <div class="pl-heading">
+<!-- 영상 재생 화면 (목록 위로 전체 화면이 넘어가듯 덮는다) -->
+<div id="player" class="play" hidden aria-label="영상 재생">
+  <header class="play-top">
+    <button id="plClose" class="p-back" type="button" aria-label="목록으로 돌아가기"><span class="chev" aria-hidden="true">‹</span>목록</button>
+    <div class="p-brand">
+      <svg class="logo" viewBox="0 0 52 46" aria-hidden="true">
+        <rect x="2" y="2" width="48" height="42" rx="11" fill="#8B8FC2"/>
+        <circle cx="19" cy="23" r="8.5" fill="none" stroke="#FFFDF8" stroke-width="4.2"/>
+        <path d="M35 12v22M35 23h6" fill="none" stroke="#FFFDF8" stroke-width="4.2" stroke-linecap="round"/>
+      </svg>
+      <b>한글아이야</b>
+      <span id="nowPos" class="p-pos" aria-live="polite"></span>
+    </div>
+  </header>
+  <div class="play-body">
+    <div class="p-box" id="pbox"></div>
+    <div class="p-info">
+      <div class="p-txt">
         <h2 id="plTitle" class="pl-title"></h2>
         <p id="plMeta" class="pl-meta"></p>
+        <p id="plTopic" class="pl-topic" hidden></p>
       </div>
-      <button id="plClose" class="xbtn" type="button" aria-label="플레이어 닫기">✕</button>
-    </div>
-    <div class="pl-frame">
-      <iframe id="plFrame" src="about:blank" title="한글아이야 영상 재생" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-    </div>
-    <p id="plTopic" class="pl-topic" hidden></p>
-    <div class="pl-acts">
-      <button id="plPrev" class="btn ghost" type="button">‹ 이전 편</button>
-      <button id="plAgain" class="btn ghost" type="button">↻ 한 번 더</button>
-      <button id="plNext" class="btn primary" type="button">다음 편 ›</button>
+      <div class="pl-acts">
+        <button id="plPrev" class="btn ghost" type="button">‹ 이전 편</button>
+        <button id="plAgain" class="btn ghost" type="button">↻ 한 번 더</button>
+        <button id="plNext" class="btn primary" type="button">다음 편 ›</button>
+      </div>
     </div>
   </div>
 </div>
@@ -800,6 +829,7 @@ h1{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(21p
   </div>
 </div>
 
+<script async src="https://www.youtube.com/iframe_api"></script>
 <script>
 var GROUPS={"A":{"name":"모음·자음","sc":"#7E83B8","emoji":"🔤"},"B":{"name":"받침·쌍자음","sc":"#86A089","emoji":"✍️"},"C":{"name":"낱말 ①","sc":"#C69A66","emoji":"📗"},"D":{"name":"낱말 ②","sc":"#BC8880","emoji":"📘"},"E":{"name":"꾸미는 말","sc":"#9C8EB8","emoji":"🎨"},"F":{"name":"약속 편","sc":"#7DA9A5","emoji":"🤝"},"G":{"name":"이야기 편","sc":"#C28C9E","emoji":"📖"}};
 var ORDER=["A","B","C","D","E","F","G"];
@@ -1360,10 +1390,35 @@ function clearHistory(){
   showToast('들은 기록을 지웠어요');
 }
 
-/* ---------- 화면 안 영상 플레이어 ---------- */
-var PL = { yt:'', vid:'', list:[], idx:-1 };
-function embedUrl(vid){
-  return 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(vid) + '?autoplay=1&rel=0&playsinline=1';
+/* ---------- 전체 화면 재생 페이지 (목록 위로 한 페이지 넘어가듯 덮는다) ---------- */
+var PL = { yt:'', vid:'', list:[], idx:-1, scrollY:0, pushed:false };
+/* 임베드 호스트 순서: www.youtube.com 이 1순위, www.youtube-nocookie.com 이 2순위.
+   (nocookie 는 쿠키를 쓰지 않아 아이패드 Safari 에 로그인된 YouTube Premium 계정을
+    인식하지 못하고 광고를 띄운다. 그래서 1순위를 바꾸지 않고, 1순위가 실패할 때만 2순위로 넘어간다.) */
+var STAGES = [{ host:'www.youtube.com' }, { host:'www.youtube-nocookie.com' }];
+var mountSeq = 0, ytPlayer = null, usingApi = false, ytReadyCbs = [];
+var histOk = !!(window.history && typeof window.history.pushState === 'function');
+
+window.onYouTubeIframeAPIReady = function(){
+  var cbs = ytReadyCbs; ytReadyCbs = [];
+  for (var i=0;i<cbs.length;i++) cbs[i](true);
+};
+function whenYT(cb){
+  if (window.YT && window.YT.Player) { cb(true); return; }
+  ytReadyCbs.push(cb);
+  setTimeout(function(){
+    var i = ytReadyCbs.indexOf(cb);
+    if (i >= 0) { ytReadyCbs.splice(i, 1); cb(false); }
+  }, 5000);
+}
+function embedUrl(vid, host){
+  var origin = '';
+  try {
+    if (location.origin && /^https?:\/\//.test(location.origin))
+      origin = '&origin=' + encodeURIComponent(location.origin);
+  } catch(e){}
+  return 'https://' + host + '/embed/' + encodeURIComponent(vid) +
+    '?autoplay=1&playsinline=1&rel=0&iv_load_policy=3&modestbranding=1&disablekb=1&enablejsapi=1' + origin;
 }
 function visibleYtList(){
   var refs = cardRefs(), out = [];
@@ -1384,7 +1439,16 @@ function openPlayer(yt){
   if (idx < 0) { list = [yt]; idx = 0; }
   PL.list = list;
   PL.idx = idx;
+  /* 목록 스크롤 위치를 기억해 두었다가 재생 화면을 닫으면 그 자리로 돌아온다. */
+  PL.scrollY = (window.pageYOffset || (document.documentElement && document.documentElement.scrollTop) || 0);
+  /* 브라우저 뒤로가기(아이패드 스와이프 포함)로 재생 화면을 닫을 수 있게 기록을 하나 남긴다. */
+  if (histOk) {
+    try { window.history.pushState({ view:'play', yt:yt }, ''); PL.pushed = true; }
+    catch(e){ PL.pushed = false; }
+  }
   $('player').hidden = false;
+  document.body.style.overflow = 'hidden';
+  try { $('player').scrollTop = 0; } catch(e){}
   showPlayerAt(idx);
   try { $('plClose').focus(); } catch(e){}
 }
@@ -1396,15 +1460,73 @@ function showPlayerAt(idx){
   $('plTitle').textContent = x.t;
   var dt = durText(x.d);
   $('plMeta').textContent = x.e + ' ' + x.name + (dt ? ' · ' + dt : '');
+  if ($('nowPos')) $('nowPos').textContent = (idx + 1) + ' / ' + PL.list.length;
   var tp = $('plTopic');
   if (x.l) { tp.innerHTML = '<b>이번 편 이야기</b>' + esc(x.l); tp.hidden = false; }
   else { tp.textContent = ''; tp.hidden = true; }
-  var f = $('plFrame');
-  f.src = embedUrl(x.yt);
-  f.title = x.t + ' 재생';
   $('plPrev').disabled = idx <= 0;
   $('plNext').disabled = idx >= PL.list.length - 1;
+  mountVideo(x.yt, 0);
   recordWatch(yt);
+}
+function destroyPlayer(){
+  if (ytPlayer && ytPlayer.destroy) { try { ytPlayer.destroy(); } catch(e){} }
+  ytPlayer = null; usingApi = false;
+}
+/* 재생 화면 안에서만 트는 iframe. 샌드박스(팝업·최상위 이동 불가)라 유튜브 앱이나 새 탭으로
+   튀어 나가지 않는다. 제목·로고 자리를 덮는 투명막은 그 탭을 멈춤/재생으로 바꿔 준다.
+   1순위 호스트가 오류를 내면(로그인 요구·재생 불가 포함) 페이지 안에서 2순위 호스트로 다시 튼다. */
+function mountVideo(vid, stage){
+  stage = stage || 0;
+  var seq = ++mountSeq;
+  var box = $('pbox');
+  destroyPlayer();
+  if (stage >= STAGES.length) {
+    var cur = EP_BY_YT[PL.yt];
+    box.innerHTML = '<div class="pfail"><div class="in"><b>영상을 여기서 틀지 못했어요</b>' +
+      '<p>인터넷이 되는지 보고 다시 눌러 주세요.</p>' +
+      '<button type="button" id="pfailRetry">↺ 다시 시도</button></div></div>';
+    $('pfailRetry').addEventListener('click', function(){ mountVideo(vid, 0); });
+    return;
+  }
+  var host = STAGES[stage].host;
+  var curEp = EP_BY_YT[PL.yt];
+  var title = (curEp ? curEp.t : '영상') + ' 재생';
+  box.innerHTML = '<iframe id="plFrame" src="' + embedUrl(vid, host) + '" title="' + esc(title) + '" ' +
+    'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ' +
+    'sandbox="allow-scripts allow-same-origin allow-presentation" allowfullscreen ' +
+    'referrerpolicy="strict-origin-when-cross-origin"></iframe>' +
+    '<div class="shield sh-top" aria-hidden="true"></div>' +
+    '<div class="shield sh-logo" aria-hidden="true"></div>';
+  var frame = box.querySelector('iframe');
+  var shields = box.querySelectorAll('.shield');
+  for (var i=0;i<shields.length;i++) {
+    shields[i].addEventListener('click', function(){
+      if (usingApi && ytPlayer && ytPlayer.getPlayerState) {
+        try {
+          if (ytPlayer.getPlayerState() === 1) ytPlayer.pauseVideo();
+          else ytPlayer.playVideo();
+        } catch(e){}
+      }
+    });
+  }
+  /* iframe 이 재생을 맡고, API 는 뒤에 붙어 오류 감지만 맡는다. API 가 붙지 못해도 재생에는 영향이 없다. */
+  whenYT(function(ok){
+    if (!ok || seq !== mountSeq) return;
+    try {
+      ytPlayer = new window.YT.Player(frame, {
+        events: {
+          onReady: function(){ if (seq !== mountSeq) return; usingApi = true; },
+          onError: function(){
+            if (seq !== mountSeq) return;
+            setTimeout(function(){
+              if (seq === mountSeq) mountVideo(vid, stage + 1);
+            }, 500);
+          }
+        }
+      });
+    } catch(e){ ytPlayer = null; usingApi = false; }
+  });
 }
 function stepPlayer(d){
   if (PL.idx < 0) return;
@@ -1417,22 +1539,34 @@ function stepPlayer(d){
     return;
   }
   showPlayerAt(ni);
-  var sh = document.querySelector('#player .player-sheet');
-  if (sh) sh.scrollTop = 0;
+  try { $('player').scrollTop = 0; } catch(e){}
 }
 function replayPlayer(){
-  if (!PL.yt) return;
+  if (!PL.yt || !PL.vid) return;
+  destroyPlayer();
   var f = $('plFrame');
-  f.src = 'about:blank';
+  if (f) f.src = 'about:blank';
+  var seq = ++mountSeq;
   setTimeout(function(){
-    if (!$('player').hidden && PL.vid) f.src = embedUrl(PL.vid);
+    if (seq !== mountSeq || $('player').hidden || !PL.vid) return;
+    mountVideo(PL.vid, 0);
   }, 30);
 }
-function closePlayer(){
+/* 재생 화면 닫기.
+   fromPop=true 는 브라우저 뒤로가기(스와이프 포함)로 이미 기록이 넘어간 경우라 history.back() 을 또 부르지 않는다.
+   화면의 '목록' 버튼으로 닫을 때는 남겨 둔 기록을 되돌려 목록 자리로 돌아간다. */
+function closePlayer(fromPop){
   if ($('player').hidden) return;
+  mountSeq++;
+  destroyPlayer();
   $('player').hidden = true;
-  $('plFrame').src = 'about:blank';
-  PL.yt = ''; PL.vid = ''; PL.list = []; PL.idx = -1;
+  var box = $('pbox');
+  if (box) box.innerHTML = '';
+  document.body.style.overflow = '';
+  var y = PL.scrollY, pushed = PL.pushed;
+  PL.yt = ''; PL.vid = ''; PL.list = []; PL.idx = -1; PL.pushed = false; PL.scrollY = 0;
+  if (y > 0) { try { if (window.scrollTo) window.scrollTo(0, y); } catch(e){} }
+  if (!fromPop && pushed && histOk) { try { window.history.back(); } catch(e){} }
 }
 
 /* ---------- 누름 처리 ---------- */
@@ -1483,8 +1617,8 @@ function init(){
     gKey(b.getAttribute('data-gk'));
   });
 
-  $('plClose').addEventListener('click', closePlayer);
-  $('player').addEventListener('click', function(e){ if (e.target === $('player')) closePlayer(); });
+  $('plClose').addEventListener('click', function(){ closePlayer(false); });
+  window.addEventListener('popstate', function(){ if (!$('player').hidden) closePlayer(true); });
   $('plPrev').addEventListener('click', function(){ stepPlayer(-1); });
   $('plNext').addEventListener('click', function(){ stepPlayer(1); });
   $('plAgain').addEventListener('click', replayPlayer);

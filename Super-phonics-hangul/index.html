@@ -297,22 +297,42 @@ h1{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(21p
 .prow-empty{padding:22px 14px;text-align:center;color:var(--muted);font-size:13.5px;font-weight:600;line-height:1.5}
 
 
-/* ---------- 화면 안 영상 플레이어 ---------- */
-#player{z-index:70;align-items:center;padding:12px;background:rgba(40,32,22,.46)}
-@media (min-width:700px){#player{padding:24px}}
-.player-sheet{width:100%;max-width:840px;max-height:94vh;overflow-y:auto;background:var(--sheet);border-radius:22px;padding:12px 12px calc(14px + env(safe-area-inset-bottom));box-shadow:0 12px 36px rgba(50,40,25,.24);-webkit-overflow-scrolling:touch}
-@media (min-width:700px){.player-sheet{padding:16px 18px 18px}}
-.pl-head{display:flex;align-items:flex-start;gap:10px;margin:2px 2px 10px}
-.pl-heading{flex:1;min-width:0}
-.pl-title{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(20px,4.6vw,26px);line-height:1.2;margin:0;overflow-wrap:anywhere}
-.pl-meta{margin:3px 0 0;font-size:12.5px;font-weight:700;color:var(--muted)}
-.pl-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#1E1B17;border:1.5px solid var(--line)}
-.pl-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
-.pl-topic{margin:10px 2px 0;font-size:13.5px;font-weight:600;color:var(--muted);line-height:1.4}
+/* ---------- 전체 화면 재생 페이지 (목록 위로 한 페이지 넘어가듯 덮는다) ---------- */
+.play{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.play-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--bg)}
+.p-back{min-height:46px;display:inline-flex;align-items:center;gap:2px;padding:0 16px 0 10px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer;flex:0 0 auto}
+.p-back .chev{font-size:24px;line-height:1;margin-top:-3px}
+.p-back:active{transform:translateY(1px)}
+.p-brand{display:flex;align-items:center;gap:8px;min-width:0;margin-left:auto}
+.p-brand .logo{width:28px;height:25px;flex:0 0 auto}
+.p-brand b{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:18px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-pos{font-size:13px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.play-body{flex:1;display:flex;flex-direction:column;align-items:center;width:100%;max-width:1400px;margin:0 auto;padding:2px 16px calc(26px + env(safe-area-inset-bottom))}
+.p-box{position:relative;width:min(100%,calc((100dvh - 240px)*16/9));min-width:min(100%,300px);aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#1E1B17;flex:none;box-shadow:0 10px 30px rgba(50,40,25,.16)}
+.p-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.p-box .shield{position:absolute;z-index:3;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.p-box .sh-top{top:0;left:0;right:0;height:clamp(40px,17%,64px)}
+.p-box .sh-logo{right:0;bottom:0;width:118px;height:42px}
+.p-box .pfail{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:var(--sheet)}
+.p-box .pfail .in{padding:14px 18px;max-width:90%}
+.p-box .pfail b{display:block;font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:19px;color:var(--ink)}
+.p-box .pfail p{margin:4px 0 10px;color:var(--muted);font-size:13.5px;font-weight:600}
+.p-box .pfail button{min-height:44px;padding:0 16px;border-radius:14px;border:0;background:var(--sel-line);color:#FFFDF8;font:inherit;font-weight:700;cursor:pointer}
+.p-info{width:min(100%,calc((100dvh - 240px)*16/9));min-width:min(100%,300px);margin-top:14px;display:flex;flex-direction:column;gap:12px}
+.p-txt{min-width:0}
+.pl-title{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(21px,4.8vw,28px);line-height:1.2;margin:0;overflow-wrap:anywhere}
+.pl-meta{margin:4px 0 0;font-size:13px;font-weight:700;color:var(--muted)}
+.pl-topic{margin:8px 0 0;font-size:14px;font-weight:600;color:var(--muted);line-height:1.45}
 .pl-topic b{color:var(--accent);font-weight:700;margin-right:6px}
-.pl-acts{display:flex;gap:8px;margin-top:12px}
-.pl-acts .btn{flex:1;min-height:50px;border-radius:14px;font-size:14.5px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
-@media (max-width:380px){.pl-acts .btn{font-size:13px}}
+.pl-acts{display:flex;gap:8px}
+.pl-acts .btn{flex:1;min-height:54px;border-radius:16px;font-size:15.5px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+@media (max-width:380px){.pl-acts .btn{font-size:13.5px}}
+@media (min-width:900px){
+  .p-info{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:18px}
+  .p-txt{flex:1}
+  .pl-acts{flex:0 0 auto}
+  .pl-acts .btn{flex:0 0 auto;padding:0 22px}
+}
 
 @media (prefers-reduced-motion: reduce){
   *{transition:none !important;animation:none !important}
@@ -355,61 +375,23 @@ h1{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(21p
   <main id="grid" class="grid" aria-label="영상 카드">
 <article class="card" data-ep="l9xw67madvI" data-g="A" style="--sc:#7E83B8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=l9xw67madvI" target="_blank" rel="noopener noreferrer" data-ep="l9xw67madvI" aria-label="모음 모아보기 — 여기서 재생"><img src="https://i.ytimg.com/vi/l9xw67madvI/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">6분</span><span class="badge cat" aria-hidden="true">🔤 모음</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=l9xw67madvI" target="_blank" rel="noopener noreferrer" data-ep="l9xw67madvI" aria-label="모음 모아보기 — 여기서 재생"><span class="ttl">모음 모아보기</span><span class="desc">ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ 열 글자 모아 보기</span></a></div></article>
 <article class="card" data-ep="oSix4mbSg78" data-g="A" style="--sc:#7E83B8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=oSix4mbSg78" target="_blank" rel="noopener noreferrer" data-ep="oSix4mbSg78" aria-label="모음 장기자랑 — 여기서 재생"><img src="https://i.ytimg.com/vi/oSix4mbSg78/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">🔤 모음</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=oSix4mbSg78" target="_blank" rel="noopener noreferrer" data-ep="oSix4mbSg78" aria-label="모음 장기자랑 — 여기서 재생"><span class="ttl">모음 장기자랑</span><span class="desc">소리로 배우는 모음 노래</span></a></div></article>
-<article class="card" data-ep="GRvkJuLE2pw" data-g="A" style="--sc:#7E83B8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=GRvkJuLE2pw" target="_blank" rel="noopener noreferrer" data-ep="GRvkJuLE2pw" aria-label="한글을 읽는 가장 빠른 방법 — 여기서 재생"><img src="https://i.ytimg.com/vi/GRvkJuLE2pw/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">1분</span><span class="badge cat" aria-hidden="true">🔤 모음</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=GRvkJuLE2pw" target="_blank" rel="noopener noreferrer" data-ep="GRvkJuLE2pw" aria-label="한글을 읽는 가장 빠른 방법 — 여기서 재생"><span class="ttl">한글을 읽는 가장 빠른 방법</span><span class="desc">ㅏ 친구와 함께 소리 내기</span></a></div></article>
-<article class="card" data-ep="cLPTCzl_bVw" data-g="A" style="--sc:#7E83B8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=cLPTCzl_bVw" target="_blank" rel="noopener noreferrer" data-ep="cLPTCzl_bVw" aria-label="더 주세요 아아아 — 여기서 재생"><img src="https://i.ytimg.com/vi/cLPTCzl_bVw/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge cat" aria-hidden="true">🔤 모음</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=cLPTCzl_bVw" target="_blank" rel="noopener noreferrer" data-ep="cLPTCzl_bVw" aria-label="더 주세요 아아아 — 여기서 재생"><span class="ttl">더 주세요 아아아</span><span class="desc">입을 크게 벌려 아~ 소리</span></a></div></article>
 <article class="card" data-ep="3FYrCINTKUo" data-g="A" style="--sc:#7E83B8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=3FYrCINTKUo" target="_blank" rel="noopener noreferrer" data-ep="3FYrCINTKUo" aria-label="나는 모음 아아아 — 여기서 재생"><img src="https://i.ytimg.com/vi/3FYrCINTKUo/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge cat" aria-hidden="true">🔤 모음</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=3FYrCINTKUo" target="_blank" rel="noopener noreferrer" data-ep="3FYrCINTKUo" aria-label="나는 모음 아아아 — 여기서 재생"><span class="ttl">나는 모음 아아아</span><span class="desc">ㅏ 친구의 아~ 소리</span></a></div></article>
 <article class="card" data-ep="qkk3M_cK5t4" data-g="A" style="--sc:#7E83B8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=qkk3M_cK5t4" target="_blank" rel="noopener noreferrer" data-ep="qkk3M_cK5t4" aria-label="나는 모음 우우우 — 여기서 재생"><img src="https://i.ytimg.com/vi/qkk3M_cK5t4/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge cat" aria-hidden="true">🔤 모음</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=qkk3M_cK5t4" target="_blank" rel="noopener noreferrer" data-ep="qkk3M_cK5t4" aria-label="나는 모음 우우우 — 여기서 재생"><span class="ttl">나는 모음 우우우</span><span class="desc">ㅜ 친구의 우~ 소리</span></a></div></article>
-<article class="card" data-ep="xEk-xbXaAlY" data-g="A" style="--sc:#7E83B8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=xEk-xbXaAlY" target="_blank" rel="noopener noreferrer" data-ep="xEk-xbXaAlY" aria-label="입모양 따라 해보세요 — 우 — 여기서 재생"><img src="https://i.ytimg.com/vi/xEk-xbXaAlY/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">1분</span><span class="badge cat" aria-hidden="true">🔤 모음</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=xEk-xbXaAlY" target="_blank" rel="noopener noreferrer" data-ep="xEk-xbXaAlY" aria-label="입모양 따라 해보세요 — 우 — 여기서 재생"><span class="ttl">입모양 따라 해보세요 — 우</span><span class="desc">입술을 오므려 우~</span></a></div></article>
-<article class="card" data-ep="DKH89qgAE_g" data-g="A" style="--sc:#7E83B8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=DKH89qgAE_g" target="_blank" rel="noopener noreferrer" data-ep="DKH89qgAE_g" aria-label="입을 크게 벌려 아~ — 여기서 재생"><img src="https://i.ytimg.com/vi/DKH89qgAE_g/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge cat" aria-hidden="true">🔤 모음</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=DKH89qgAE_g" target="_blank" rel="noopener noreferrer" data-ep="DKH89qgAE_g" aria-label="입을 크게 벌려 아~ — 여기서 재생"><span class="ttl">입을 크게 벌려 아~</span><span class="desc">ㅏ 친구와 함께 하루 시작</span></a></div></article>
 <article class="card" data-ep="Sq5as0hvyzY" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=Sq5as0hvyzY" target="_blank" rel="noopener noreferrer" data-ep="Sq5as0hvyzY" aria-label="소리 따라 해봐요 — 자음 — 여기서 재생"><img src="https://i.ytimg.com/vi/Sq5as0hvyzY/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">2분</span><span class="badge cat" aria-hidden="true">✍️ 자음</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=Sq5as0hvyzY" target="_blank" rel="noopener noreferrer" data-ep="Sq5as0hvyzY" aria-label="소리 따라 해봐요 — 자음 — 여기서 재생"><span class="ttl">소리 따라 해봐요 — 자음</span><span class="desc">선생님과 자음 친구들의 소리 놀이</span></a></div></article>
-<article class="card" data-ep="Hxds_CzZVBI" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=Hxds_CzZVBI" target="_blank" rel="noopener noreferrer" data-ep="Hxds_CzZVBI" aria-label="기역 기역 기역 — 여기서 재생"><img src="https://i.ytimg.com/vi/Hxds_CzZVBI/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge cat" aria-hidden="true">✍️ 자음</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=Hxds_CzZVBI" target="_blank" rel="noopener noreferrer" data-ep="Hxds_CzZVBI" aria-label="기역 기역 기역 — 여기서 재생"><span class="ttl">기역 기역 기역</span><span class="desc">ㄱ ㄱ ㄱ 소리 내기</span></a></div></article>
-<article class="card" data-ep="o9Ffgm_ti2U" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=o9Ffgm_ti2U" target="_blank" rel="noopener noreferrer" data-ep="o9Ffgm_ti2U" aria-label="디귿은 드드드 — 여기서 재생"><img src="https://i.ytimg.com/vi/o9Ffgm_ti2U/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge cat" aria-hidden="true">✍️ 자음</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=o9Ffgm_ti2U" target="_blank" rel="noopener noreferrer" data-ep="o9Ffgm_ti2U" aria-label="디귿은 드드드 — 여기서 재생"><span class="ttl">디귿은 드드드</span><span class="desc">엄마 아빠! 디귿은 드~ 소리가 나요</span></a></div></article>
-<article class="card" data-ep="v4MzsqhgCr8" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=v4MzsqhgCr8" target="_blank" rel="noopener noreferrer" data-ep="v4MzsqhgCr8" aria-label="ㅁ과 ㅣ가 만나면 미 — 여기서 재생"><img src="https://i.ytimg.com/vi/v4MzsqhgCr8/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">1분</span><span class="badge cat" aria-hidden="true">✍️ 자음</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=v4MzsqhgCr8" target="_blank" rel="noopener noreferrer" data-ep="v4MzsqhgCr8" aria-label="ㅁ과 ㅣ가 만나면 미 — 여기서 재생"><span class="ttl">ㅁ과 ㅣ가 만나면 미</span><span class="desc">자음과 모음이 만나는 과정을 한눈에</span></a></div></article>
-<article class="card" data-ep="vvm7Kfi_Si8" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=vvm7Kfi_Si8" target="_blank" rel="noopener noreferrer" data-ep="vvm7Kfi_Si8" aria-label="방귀쟁이 비읍 — 여기서 재생"><img src="https://i.ytimg.com/vi/vvm7Kfi_Si8/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge cat" aria-hidden="true">✍️ 자음</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=vvm7Kfi_Si8" target="_blank" rel="noopener noreferrer" data-ep="vvm7Kfi_Si8" aria-label="방귀쟁이 비읍 — 여기서 재생"><span class="ttl">방귀쟁이 비읍</span><span class="desc">브~ 브브~ 비읍 소리</span></a></div></article>
-<article class="card" data-ep="47FmXAGPcgY" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=47FmXAGPcgY" target="_blank" rel="noopener noreferrer" data-ep="47FmXAGPcgY" aria-label="꽃을 든 비읍 — 여기서 재생"><img src="https://i.ytimg.com/vi/47FmXAGPcgY/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">1분</span><span class="badge cat" aria-hidden="true">✍️ 자음</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=47FmXAGPcgY" target="_blank" rel="noopener noreferrer" data-ep="47FmXAGPcgY" aria-label="꽃을 든 비읍 — 여기서 재생"><span class="ttl">꽃을 든 비읍</span><span class="desc">비읍 친구와 ㅂ 소리</span></a></div></article>
-<article class="card" data-ep="mR7MREGCytI" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=mR7MREGCytI" target="_blank" rel="noopener noreferrer" data-ep="mR7MREGCytI" aria-label="비읍과 모음이 만나면 — 여기서 재생"><img src="https://i.ytimg.com/vi/mR7MREGCytI/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">1분</span><span class="badge cat" aria-hidden="true">✍️ 자음</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=mR7MREGCytI" target="_blank" rel="noopener noreferrer" data-ep="mR7MREGCytI" aria-label="비읍과 모음이 만나면 — 여기서 재생"><span class="ttl">비읍과 모음이 만나면</span><span class="desc">자음과 모음이 만나 글자가 돼요</span></a></div></article>
-<article class="card" data-ep="gMb2j92Zyn4" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=gMb2j92Zyn4" target="_blank" rel="noopener noreferrer" data-ep="gMb2j92Zyn4" aria-label="시옷과 사자 — 여기서 재생"><img src="https://i.ytimg.com/vi/gMb2j92Zyn4/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">1분</span><span class="badge cat" aria-hidden="true">✍️ 자음</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=gMb2j92Zyn4" target="_blank" rel="noopener noreferrer" data-ep="gMb2j92Zyn4" aria-label="시옷과 사자 — 여기서 재생"><span class="ttl">시옷과 사자</span><span class="desc">ㅅㅅㅅ 사자 낱말 만들기</span></a></div></article>
-<article class="card" data-ep="feE4ThAv7Fk" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=feE4ThAv7Fk" target="_blank" rel="noopener noreferrer" data-ep="feE4ThAv7Fk" aria-label="소리 없는 이응과 만나요 — 여기서 재생"><img src="https://i.ytimg.com/vi/feE4ThAv7Fk/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">1분</span><span class="badge cat" aria-hidden="true">✍️ 자음</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=feE4ThAv7Fk" target="_blank" rel="noopener noreferrer" data-ep="feE4ThAv7Fk" aria-label="소리 없는 이응과 만나요 — 여기서 재생"><span class="ttl">소리 없는 이응과 만나요</span><span class="desc">ㅇ이 ㅡ를 만나면 으! 소리가 나요</span></a></div></article>
 <article class="card" data-ep="VjhLgMSlPL8" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=VjhLgMSlPL8" target="_blank" rel="noopener noreferrer" data-ep="VjhLgMSlPL8" aria-label="이응과 응가 — 여기서 재생"><img src="https://i.ytimg.com/vi/VjhLgMSlPL8/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">1분</span><span class="badge cat" aria-hidden="true">✍️ 자음</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=VjhLgMSlPL8" target="_blank" rel="noopener noreferrer" data-ep="VjhLgMSlPL8" aria-label="이응과 응가 — 여기서 재생"><span class="ttl">이응과 응가</span><span class="desc">ㅇ 이응은 응~ 소리</span></a></div></article>
-<article class="card" data-ep="2FU0UM2WLbU" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=2FU0UM2WLbU" target="_blank" rel="noopener noreferrer" data-ep="2FU0UM2WLbU" aria-label="치읓은 초! — 여기서 재생"><img src="https://i.ytimg.com/vi/2FU0UM2WLbU/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">1분</span><span class="badge cat" aria-hidden="true">✍️ 자음</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=2FU0UM2WLbU" target="_blank" rel="noopener noreferrer" data-ep="2FU0UM2WLbU" aria-label="치읓은 초! — 여기서 재생"><span class="ttl">치읓은 초!</span><span class="desc">노래로 같이 축하해요</span></a></div></article>
-<article class="card" data-ep="Cb2e92AtUDo" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=Cb2e92AtUDo" target="_blank" rel="noopener noreferrer" data-ep="Cb2e92AtUDo" aria-label="키읔 키읔 — 여기서 재생"><img src="https://i.ytimg.com/vi/Cb2e92AtUDo/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">1분</span><span class="badge cat" aria-hidden="true">✍️ 자음</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=Cb2e92AtUDo" target="_blank" rel="noopener noreferrer" data-ep="Cb2e92AtUDo" aria-label="키읔 키읔 — 여기서 재생"><span class="ttl">키읔 키읔</span><span class="desc">틀어 볼까요? ㅋ 소리</span></a></div></article>
-<article class="card" data-ep="vcVqMNev-zs" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=vcVqMNev-zs" target="_blank" rel="noopener noreferrer" data-ep="vcVqMNev-zs" aria-label="티읍은 트! — 여기서 재생"><img src="https://i.ytimg.com/vi/vcVqMNev-zs/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge cat" aria-hidden="true">✍️ 자음</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=vcVqMNev-zs" target="_blank" rel="noopener noreferrer" data-ep="vcVqMNev-zs" aria-label="티읍은 트! — 여기서 재생"><span class="ttl">티읍은 트!</span><span class="desc">ㅌㅌㅌ 티읍 소리</span></a></div></article>
 <article class="card" data-ep="zUqjczXcnTk" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=zUqjczXcnTk" target="_blank" rel="noopener noreferrer" data-ep="zUqjczXcnTk" aria-label="나는 자음 ㅌ! — 여기서 재생"><img src="https://i.ytimg.com/vi/zUqjczXcnTk/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge cat" aria-hidden="true">✍️ 자음</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=zUqjczXcnTk" target="_blank" rel="noopener noreferrer" data-ep="zUqjczXcnTk" aria-label="나는 자음 ㅌ! — 여기서 재생"><span class="ttl">나는 자음 ㅌ!</span><span class="desc">ㅌ! ㅌ! ㅌ! 소리 내기</span></a></div></article>
-<article class="card" data-ep="R0pzkszfwHo" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=R0pzkszfwHo" target="_blank" rel="noopener noreferrer" data-ep="R0pzkszfwHo" aria-label="피읖과 함께 놀아요 — 여기서 재생"><img src="https://i.ytimg.com/vi/R0pzkszfwHo/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">1분</span><span class="badge cat" aria-hidden="true">✍️ 자음</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=R0pzkszfwHo" target="_blank" rel="noopener noreferrer" data-ep="R0pzkszfwHo" aria-label="피읖과 함께 놀아요 — 여기서 재생"><span class="ttl">피읖과 함께 놀아요</span><span class="desc">풍선 좋아하는 ㅍ 글자</span></a></div></article>
 <article class="card" data-ep="J1qJ2mdZVCs" data-g="C" style="--sc:#C69A66;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=J1qJ2mdZVCs" target="_blank" rel="noopener noreferrer" data-ep="J1qJ2mdZVCs" aria-label="받침 글자 모아보기 — 여기서 재생"><img src="https://i.ytimg.com/vi/J1qJ2mdZVCs/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">📗 받침</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=J1qJ2mdZVCs" target="_blank" rel="noopener noreferrer" data-ep="J1qJ2mdZVCs" aria-label="받침 글자 모아보기 — 여기서 재생"><span class="ttl">받침 글자 모아보기</span><span class="desc">받침 ㅇ ㄴ ㅁ ㄹ ㅂ ㄱ ㄷ ㅅ 모아 보기</span></a></div></article>
 <article class="card" data-ep="8TXGYTjaSSQ" data-g="C" style="--sc:#C69A66;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=8TXGYTjaSSQ" target="_blank" rel="noopener noreferrer" data-ep="8TXGYTjaSSQ" aria-label="4분 안에 받침 떼기 — 여기서 재생"><img src="https://i.ytimg.com/vi/8TXGYTjaSSQ/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">4분</span><span class="badge cat" aria-hidden="true">📗 받침</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=8TXGYTjaSSQ" target="_blank" rel="noopener noreferrer" data-ep="8TXGYTjaSSQ" aria-label="4분 안에 받침 떼기 — 여기서 재생"><span class="ttl">4분 안에 받침 떼기</span><span class="desc">강낭당랑 망방상앙… 받침송</span></a></div></article>
-<article class="card" data-ep="Nn4geT9tsJc" data-g="C" style="--sc:#C69A66;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=Nn4geT9tsJc" target="_blank" rel="noopener noreferrer" data-ep="Nn4geT9tsJc" aria-label="공룡의 받침 ㅇ — 여기서 재생"><img src="https://i.ytimg.com/vi/Nn4geT9tsJc/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">1분</span><span class="badge cat" aria-hidden="true">📗 받침</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=Nn4geT9tsJc" target="_blank" rel="noopener noreferrer" data-ep="Nn4geT9tsJc" aria-label="공룡의 받침 ㅇ — 여기서 재생"><span class="ttl">공룡의 받침 ㅇ</span><span class="desc">받침은 글자 뒤로~ 공룡</span></a></div></article>
-<article class="card" data-ep="BONRJtHxB18" data-g="C" style="--sc:#C69A66;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=BONRJtHxB18" target="_blank" rel="noopener noreferrer" data-ep="BONRJtHxB18" aria-label="받침송 빠르게 — 여기서 재생"><img src="https://i.ytimg.com/vi/BONRJtHxB18/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">1분</span><span class="badge cat" aria-hidden="true">📗 받침</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=BONRJtHxB18" target="_blank" rel="noopener noreferrer" data-ep="BONRJtHxB18" aria-label="받침송 빠르게 — 여기서 재생"><span class="ttl">받침송 빠르게</span><span class="desc">받침 노래 빠르게 부르기</span></a></div></article>
-<article class="card" data-ep="rGw1cC1g7hc" data-g="C" style="--sc:#C69A66;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=rGw1cC1g7hc" target="_blank" rel="noopener noreferrer" data-ep="rGw1cC1g7hc" aria-label="받침송 1.2배속 도전 — 여기서 재생"><img src="https://i.ytimg.com/vi/rGw1cC1g7hc/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">1분</span><span class="badge cat" aria-hidden="true">📗 받침</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=rGw1cC1g7hc" target="_blank" rel="noopener noreferrer" data-ep="rGw1cC1g7hc" aria-label="받침송 1.2배속 도전 — 여기서 재생"><span class="ttl">받침송 1.2배속 도전</span><span class="desc">더 빠르고 어려워진 받침송</span></a></div></article>
 <article class="card" data-ep="JiYxXr7RHes" data-g="D" style="--sc:#BC8880;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=JiYxXr7RHes" target="_blank" rel="noopener noreferrer" data-ep="JiYxXr7RHes" aria-label="복잡한 모음 모아보기 — 여기서 재생"><img src="https://i.ytimg.com/vi/JiYxXr7RHes/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">7분</span><span class="badge cat" aria-hidden="true">📘 복잡한 모음</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=JiYxXr7RHes" target="_blank" rel="noopener noreferrer" data-ep="JiYxXr7RHes" aria-label="복잡한 모음 모아보기 — 여기서 재생"><span class="ttl">복잡한 모음 모아보기</span><span class="desc">ㅐ ㅒ ㅔ ㅖ ㅘ ㅙ ㅝ ㅞ ㅚ 모아 보기</span></a></div></article>
 <article class="card" data-ep="L53a_N13u4Q" data-g="D" style="--sc:#BC8880;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=L53a_N13u4Q" target="_blank" rel="noopener noreferrer" data-ep="L53a_N13u4Q" aria-label="워 워~ 워워워 — 여기서 재생"><img src="https://i.ytimg.com/vi/L53a_N13u4Q/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">1분</span><span class="badge cat" aria-hidden="true">📘 복잡한 모음</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=L53a_N13u4Q" target="_blank" rel="noopener noreferrer" data-ep="L53a_N13u4Q" aria-label="워 워~ 워워워 — 여기서 재생"><span class="ttl">워 워~ 워워워</span><span class="desc">ㅝ 친구와 함께 워~</span></a></div></article>
 <article class="card" data-ep="D88RnebM6oA" data-g="E" style="--sc:#9C8EB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=D88RnebM6oA" target="_blank" rel="noopener noreferrer" data-ep="D88RnebM6oA" aria-label="쌍자음 모아보기 — 여기서 재생"><img src="https://i.ytimg.com/vi/D88RnebM6oA/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">4분</span><span class="badge cat" aria-hidden="true">💥 쌍자음</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=D88RnebM6oA" target="_blank" rel="noopener noreferrer" data-ep="D88RnebM6oA" aria-label="쌍자음 모아보기 — 여기서 재생"><span class="ttl">쌍자음 모아보기</span><span class="desc">ㄱ+ㄱ=ㄲ, ㄸ ㅃ ㅆ ㅉ 모아 보기</span></a></div></article>
 <article class="card" data-ep="t8RNymNNbWY" data-g="E" style="--sc:#9C8EB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=t8RNymNNbWY" target="_blank" rel="noopener noreferrer" data-ep="t8RNymNNbWY" aria-label="쌍자음 히어로즈 — 여기서 재생"><img src="https://i.ytimg.com/vi/t8RNymNNbWY/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">2분</span><span class="badge cat" aria-hidden="true">💥 쌍자음</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=t8RNymNNbWY" target="_blank" rel="noopener noreferrer" data-ep="t8RNymNNbWY" aria-label="쌍자음 히어로즈 — 여기서 재생"><span class="ttl">쌍자음 히어로즈</span><span class="desc">쌍자음 친구들의 노래</span></a></div></article>
-<article class="card" data-ep="0bscQF4r0u8" data-g="E" style="--sc:#9C8EB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=0bscQF4r0u8" target="_blank" rel="noopener noreferrer" data-ep="0bscQF4r0u8" aria-label="쌍비읍이 되었네 — 여기서 재생"><img src="https://i.ytimg.com/vi/0bscQF4r0u8/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">1분</span><span class="badge cat" aria-hidden="true">💥 쌍자음</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=0bscQF4r0u8" target="_blank" rel="noopener noreferrer" data-ep="0bscQF4r0u8" aria-label="쌍비읍이 되었네 — 여기서 재생"><span class="ttl">쌍비읍이 되었네</span><span class="desc">비읍과 비읍이 만나면 ㅃ</span></a></div></article>
 <article class="card" data-ep="h_w9D5utUcU" data-g="F" style="--sc:#7DA9A5;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=h_w9D5utUcU" target="_blank" rel="noopener noreferrer" data-ep="h_w9D5utUcU" aria-label="요즘 한글 뭐봄 — 여기서 재생"><img src="https://i.ytimg.com/vi/h_w9D5utUcU/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">6분</span><span class="badge cat" aria-hidden="true">🎵 노래·모아보기</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=h_w9D5utUcU" target="_blank" rel="noopener noreferrer" data-ep="h_w9D5utUcU" aria-label="요즘 한글 뭐봄 — 여기서 재생"><span class="ttl">요즘 한글 뭐봄</span><span class="desc">한글은 소리로! 슈퍼파닉스한글 한눈에 보기</span></a></div></article>
 <article class="card" data-ep="E9ZzGUZdPAQ" data-g="F" style="--sc:#7DA9A5;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=E9ZzGUZdPAQ" target="_blank" rel="noopener noreferrer" data-ep="E9ZzGUZdPAQ" aria-label="가나다라송 — 여기서 재생"><img src="https://i.ytimg.com/vi/E9ZzGUZdPAQ/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">🎵 노래·모아보기</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=E9ZzGUZdPAQ" target="_blank" rel="noopener noreferrer" data-ep="E9ZzGUZdPAQ" aria-label="가나다라송 — 여기서 재생"><span class="ttl">가나다라송</span><span class="desc">가나다라 아자차카… 입 풀기 노래</span></a></div></article>
 <article class="card" data-ep="z6cspMaPQlM" data-g="F" style="--sc:#7DA9A5;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=z6cspMaPQlM" target="_blank" rel="noopener noreferrer" data-ep="z6cspMaPQlM" aria-label="음절표송 — 여기서 재생"><img src="https://i.ytimg.com/vi/z6cspMaPQlM/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">11분</span><span class="badge cat" aria-hidden="true">🎵 노래·모아보기</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=z6cspMaPQlM" target="_blank" rel="noopener noreferrer" data-ep="z6cspMaPQlM" aria-label="음절표송 — 여기서 재생"><span class="ttl">음절표송</span><span class="desc">아야어여 오요우유 으이 음절 노래</span></a></div></article>
-<article class="card" data-ep="Y5Y8Y1Tp2co" data-g="F" style="--sc:#7DA9A5;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=Y5Y8Y1Tp2co" target="_blank" rel="noopener noreferrer" data-ep="Y5Y8Y1Tp2co" aria-label="음절송 1.2배속 도전 — 여기서 재생"><img src="https://i.ytimg.com/vi/Y5Y8Y1Tp2co/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">1분</span><span class="badge cat" aria-hidden="true">🎵 노래·모아보기</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=Y5Y8Y1Tp2co" target="_blank" rel="noopener noreferrer" data-ep="Y5Y8Y1Tp2co" aria-label="음절송 1.2배속 도전 — 여기서 재생"><span class="ttl">음절송 1.2배속 도전</span><span class="desc">음절송을 더 빠르게</span></a></div></article>
 <article class="card" data-ep="PFtfjJ_uiGQ" data-g="G" style="--sc:#C28C9E;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=PFtfjJ_uiGQ" target="_blank" rel="noopener noreferrer" data-ep="PFtfjJ_uiGQ" aria-label="우리 한글 같이 써보자! — 모음 — 여기서 재생"><img src="https://i.ytimg.com/vi/PFtfjJ_uiGQ/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">6분</span><span class="badge cat" aria-hidden="true">✏️ 따라 쓰기</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=PFtfjJ_uiGQ" target="_blank" rel="noopener noreferrer" data-ep="PFtfjJ_uiGQ" aria-label="우리 한글 같이 써보자! — 모음 — 여기서 재생"><span class="ttl">우리 한글 같이 써보자! — 모음</span><span class="desc">ㅏ부터 ㅣ까지 따라 쓰기</span></a></div></article>
 <article class="card" data-ep="KdS00LJQbmc" data-g="G" style="--sc:#C28C9E;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=KdS00LJQbmc" target="_blank" rel="noopener noreferrer" data-ep="KdS00LJQbmc" aria-label="우리 한글 같이 써보자! — 자음 — 여기서 재생"><img src="https://i.ytimg.com/vi/KdS00LJQbmc/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">7분</span><span class="badge cat" aria-hidden="true">✏️ 따라 쓰기</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=KdS00LJQbmc" target="_blank" rel="noopener noreferrer" data-ep="KdS00LJQbmc" aria-label="우리 한글 같이 써보자! — 자음 — 여기서 재생"><span class="ttl">우리 한글 같이 써보자! — 자음</span><span class="desc">ㄱ부터 ㅎ까지 따라 쓰기</span></a></div></article>
 <article class="card" data-ep="DSQarKaw81Q" data-g="G" style="--sc:#C28C9E;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=DSQarKaw81Q" target="_blank" rel="noopener noreferrer" data-ep="DSQarKaw81Q" aria-label="가나다라 써보자 — 여기서 재생"><img src="https://i.ytimg.com/vi/DSQarKaw81Q/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">8분</span><span class="badge cat" aria-hidden="true">✏️ 따라 쓰기</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=DSQarKaw81Q" target="_blank" rel="noopener noreferrer" data-ep="DSQarKaw81Q" aria-label="가나다라 써보자 — 여기서 재생"><span class="ttl">가나다라 써보자</span><span class="desc">가나다라 따라 쓰기</span></a></div></article>
-<article class="card" data-ep="-a6hBKSlxyY" data-g="H" style="--sc:#9A8F6B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=-a6hBKSlxyY" target="_blank" rel="noopener noreferrer" data-ep="-a6hBKSlxyY" aria-label="오뚝이 한글 — 여기서 재생"><img src="https://i.ytimg.com/vi/-a6hBKSlxyY/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge cat" aria-hidden="true">🎨 한글놀이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=-a6hBKSlxyY" target="_blank" rel="noopener noreferrer" data-ep="-a6hBKSlxyY" aria-label="오뚝이 한글 — 여기서 재생"><span class="ttl">오뚝이 한글</span><span class="desc">아? 어? 접었다 펴는 오뚝이 만들기</span></a></div></article>
-<article class="card" data-ep="yTQYQnLxzUM" data-g="H" style="--sc:#9A8F6B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=yTQYQnLxzUM" target="_blank" rel="noopener noreferrer" data-ep="yTQYQnLxzUM" aria-label="브브 비읍 찾기 — 여기서 재생"><img src="https://i.ytimg.com/vi/yTQYQnLxzUM/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge cat" aria-hidden="true">🎨 한글놀이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=yTQYQnLxzUM" target="_blank" rel="noopener noreferrer" data-ep="yTQYQnLxzUM" aria-label="브브 비읍 찾기 — 여기서 재생"><span class="ttl">브브 비읍 찾기</span><span class="desc">물감놀이로 비읍 찾기</span></a></div></article>
-<article class="card" data-ep="9Etdm3eCbBs" data-g="H" style="--sc:#9A8F6B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=9Etdm3eCbBs" target="_blank" rel="noopener noreferrer" data-ep="9Etdm3eCbBs" aria-label="한글 퍼즐 만들기 — 여기서 재생"><img src="https://i.ytimg.com/vi/9Etdm3eCbBs/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge cat" aria-hidden="true">🎨 한글놀이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=9Etdm3eCbBs" target="_blank" rel="noopener noreferrer" data-ep="9Etdm3eCbBs" aria-label="한글 퍼즐 만들기 — 여기서 재생"><span class="ttl">한글 퍼즐 만들기</span><span class="desc">돼지 닭 동물 이름 퍼즐</span></a></div></article>
-<article class="card" data-ep="Ruq5T90DCPU" data-g="H" style="--sc:#9A8F6B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=Ruq5T90DCPU" target="_blank" rel="noopener noreferrer" data-ep="Ruq5T90DCPU" aria-label="한글 피아노 — 여기서 재생"><img src="https://i.ytimg.com/vi/Ruq5T90DCPU/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">1분</span><span class="badge cat" aria-hidden="true">🎨 한글놀이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=Ruq5T90DCPU" target="_blank" rel="noopener noreferrer" data-ep="Ruq5T90DCPU" aria-label="한글 피아노 — 여기서 재생"><span class="ttl">한글 피아노</span><span class="desc">건반을 누르면 글자 소리</span></a></div></article>
-<article class="card" data-ep="QTDF4ywpfe8" data-g="H" style="--sc:#9A8F6B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=QTDF4ywpfe8" target="_blank" rel="noopener noreferrer" data-ep="QTDF4ywpfe8" aria-label="막대 퍼즐 단어 맞추기 — 여기서 재생"><img src="https://i.ytimg.com/vi/QTDF4ywpfe8/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge cat" aria-hidden="true">🎨 한글놀이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=QTDF4ywpfe8" target="_blank" rel="noopener noreferrer" data-ep="QTDF4ywpfe8" aria-label="막대 퍼즐 단어 맞추기 — 여기서 재생"><span class="ttl">막대 퍼즐 단어 맞추기</span><span class="desc">막대로 단어 만들기</span></a></div></article>
-<article class="card" data-ep="qyWU8ZPd2Xw" data-g="H" style="--sc:#9A8F6B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=qyWU8ZPd2Xw" target="_blank" rel="noopener noreferrer" data-ep="qyWU8ZPd2Xw" aria-label="비밀의 한글 유리병 — 여기서 재생"><img src="https://i.ytimg.com/vi/qyWU8ZPd2Xw/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge cat" aria-hidden="true">🎨 한글놀이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=qyWU8ZPd2Xw" target="_blank" rel="noopener noreferrer" data-ep="qyWU8ZPd2Xw" aria-label="비밀의 한글 유리병 — 여기서 재생"><span class="ttl">비밀의 한글 유리병</span><span class="desc">유리병 속 글자를 꺼내 봐요</span></a></div></article>
-<article class="card" data-ep="krCe0B3CcHM" data-g="H" style="--sc:#9A8F6B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=krCe0B3CcHM" target="_blank" rel="noopener noreferrer" data-ep="krCe0B3CcHM" aria-label="앗! 야생 한글이 튀어나왔다 — 여기서 재생"><img src="https://i.ytimg.com/vi/krCe0B3CcHM/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">1분</span><span class="badge cat" aria-hidden="true">🎨 한글놀이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=krCe0B3CcHM" target="_blank" rel="noopener noreferrer" data-ep="krCe0B3CcHM" aria-label="앗! 야생 한글이 튀어나왔다 — 여기서 재생"><span class="ttl">앗! 야생 한글이 튀어나왔다</span><span class="desc">비밀의 한글 유리병 2</span></a></div></article>
-<article class="card" data-ep="8IH_B-cqegM" data-g="H" style="--sc:#9A8F6B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=8IH_B-cqegM" target="_blank" rel="noopener noreferrer" data-ep="8IH_B-cqegM" aria-label="ㅍ 글자 팝잇 — 여기서 재생"><img src="https://i.ytimg.com/vi/8IH_B-cqegM/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge cat" aria-hidden="true">🎨 한글놀이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=8IH_B-cqegM" target="_blank" rel="noopener noreferrer" data-ep="8IH_B-cqegM" aria-label="ㅍ 글자 팝잇 — 여기서 재생"><span class="ttl">ㅍ 글자 팝잇</span><span class="desc">폭신폭신 프프~ 피읖 완성</span></a></div></article>
-<article class="card" data-ep="ncMtr5SEujQ" data-g="H" style="--sc:#9A8F6B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=ncMtr5SEujQ" target="_blank" rel="noopener noreferrer" data-ep="ncMtr5SEujQ" aria-label="ㅈ 글자 팝잇 — 여기서 재생"><img src="https://i.ytimg.com/vi/ncMtr5SEujQ/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge cat" aria-hidden="true">🎨 한글놀이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=ncMtr5SEujQ" target="_blank" rel="noopener noreferrer" data-ep="ncMtr5SEujQ" aria-label="ㅈ 글자 팝잇 — 여기서 재생"><span class="ttl">ㅈ 글자 팝잇</span><span class="desc">조~조~ 지읒 완성</span></a></div></article>
-<article class="card" data-ep="31IMmsQGwZ0" data-g="H" style="--sc:#9A8F6B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=31IMmsQGwZ0" target="_blank" rel="noopener noreferrer" data-ep="31IMmsQGwZ0" aria-label="쌍자음 만들기 — 여기서 재생"><img src="https://i.ytimg.com/vi/31IMmsQGwZ0/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">1분</span><span class="badge cat" aria-hidden="true">🎨 한글놀이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=31IMmsQGwZ0" target="_blank" rel="noopener noreferrer" data-ep="31IMmsQGwZ0" aria-label="쌍자음 만들기 — 여기서 재생"><span class="ttl">쌍자음 만들기</span><span class="desc">끄! 또! 뽀! 쏘! 쭈! 따라 해봐요</span></a></div></article>
-<article class="card" data-ep="W_pD3p6W5e8" data-g="H" style="--sc:#9A8F6B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=W_pD3p6W5e8" target="_blank" rel="noopener noreferrer" data-ep="W_pD3p6W5e8" aria-label="글자 먹는 강아지 — 여기서 재생"><img src="https://i.ytimg.com/vi/W_pD3p6W5e8/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">1분</span><span class="badge cat" aria-hidden="true">🎨 한글놀이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=W_pD3p6W5e8" target="_blank" rel="noopener noreferrer" data-ep="W_pD3p6W5e8" aria-label="글자 먹는 강아지 — 여기서 재생"><span class="ttl">글자 먹는 강아지</span><span class="desc">냠냠 글자를 먹는 강아지</span></a></div></article>
-<article class="card" data-ep="itb-bPICqCM" data-g="H" style="--sc:#9A8F6B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=itb-bPICqCM" target="_blank" rel="noopener noreferrer" data-ep="itb-bPICqCM" aria-label="글자 자석 — 여기서 재생"><img src="https://i.ytimg.com/vi/itb-bPICqCM/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">1분</span><span class="badge cat" aria-hidden="true">🎨 한글놀이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=itb-bPICqCM" target="_blank" rel="noopener noreferrer" data-ep="itb-bPICqCM" aria-label="글자 자석 — 여기서 재생"><span class="ttl">글자 자석</span><span class="desc">끝까지 보면 한글 자음 떼기</span></a></div></article>
-<article class="card" data-ep="Hweeo62FzF4" data-g="H" style="--sc:#9A8F6B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=Hweeo62FzF4" target="_blank" rel="noopener noreferrer" data-ep="Hweeo62FzF4" aria-label="종이컵 강낭당 — 여기서 재생"><img src="https://i.ytimg.com/vi/Hweeo62FzF4/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">1분</span><span class="badge cat" aria-hidden="true">🎨 한글놀이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=Hweeo62FzF4" target="_blank" rel="noopener noreferrer" data-ep="Hweeo62FzF4" aria-label="종이컵 강낭당 — 여기서 재생"><span class="ttl">종이컵 강낭당</span><span class="desc">종이컵 두 개로 받침 놀이</span></a></div></article>
-<article class="card" data-ep="VJuJyfIQOyU" data-g="H" style="--sc:#9A8F6B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=VJuJyfIQOyU" target="_blank" rel="noopener noreferrer" data-ep="VJuJyfIQOyU" aria-label="뚜껑을 꾸욱 — 가지 — 여기서 재생"><img src="https://i.ytimg.com/vi/VJuJyfIQOyU/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge cat" aria-hidden="true">🎨 한글놀이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=VJuJyfIQOyU" target="_blank" rel="noopener noreferrer" data-ep="VJuJyfIQOyU" aria-label="뚜껑을 꾸욱 — 가지 — 여기서 재생"><span class="ttl">뚜껑을 꾸욱 — 가지</span><span class="desc">뚜껑을 누르면 글자가 생겨요</span></a></div></article>
-<article class="card" data-ep="pAZ2-l6Tyfg" data-g="H" style="--sc:#9A8F6B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=pAZ2-l6Tyfg" target="_blank" rel="noopener noreferrer" data-ep="pAZ2-l6Tyfg" aria-label="암호를 풀어라 — 여기서 재생"><img src="https://i.ytimg.com/vi/pAZ2-l6Tyfg/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge cat" aria-hidden="true">🎨 한글놀이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=pAZ2-l6Tyfg" target="_blank" rel="noopener noreferrer" data-ep="pAZ2-l6Tyfg" aria-label="암호를 풀어라 — 여기서 재생"><span class="ttl">암호를 풀어라</span><span class="desc">나라면 무슨 단어인지 알 수 있을까?</span></a></div></article>
-<article class="card" data-ep="YsQWM7T_y4Q" data-g="H" style="--sc:#9A8F6B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=YsQWM7T_y4Q" target="_blank" rel="noopener noreferrer" data-ep="YsQWM7T_y4Q" aria-label="한글은 쪼개 읽어야 제 맛 — 여기서 재생"><img src="https://i.ytimg.com/vi/YsQWM7T_y4Q/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge cat" aria-hidden="true">🎨 한글놀이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=YsQWM7T_y4Q" target="_blank" rel="noopener noreferrer" data-ep="YsQWM7T_y4Q" aria-label="한글은 쪼개 읽어야 제 맛 — 여기서 재생"><span class="ttl">한글은 쪼개 읽어야 제 맛</span><span class="desc">크+ㅗ=코? 쪼개서 읽기</span></a></div></article>
-<article class="card" data-ep="iDiZzi_QH1M" data-g="H" style="--sc:#9A8F6B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=iDiZzi_QH1M" target="_blank" rel="noopener noreferrer" data-ep="iDiZzi_QH1M" aria-label="색모래 위에 글자쓰기 — 여기서 재생"><img src="https://i.ytimg.com/vi/iDiZzi_QH1M/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge cat" aria-hidden="true">🎨 한글놀이</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=iDiZzi_QH1M" target="_blank" rel="noopener noreferrer" data-ep="iDiZzi_QH1M" aria-label="색모래 위에 글자쓰기 — 여기서 재생"><span class="ttl">색모래 위에 글자쓰기</span><span class="desc">모래 위에 한글을 써봐요</span></a></div></article>
 </main>
 
   <div id="empty" class="empty" hidden>
@@ -424,24 +406,33 @@ h1{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(21p
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<!-- 영상 플레이어 -->
-<div id="player" class="overlay" hidden>
-  <div class="player-sheet" role="dialog" aria-modal="true" aria-labelledby="plTitle">
-    <div class="pl-head">
-      <div class="pl-heading">
+<!-- 영상 재생 화면 (목록 위로 전체 화면이 넘어가듯 덮는다) -->
+<div id="player" class="play" hidden aria-label="영상 재생">
+  <header class="play-top">
+    <button id="plClose" class="p-back" type="button" aria-label="목록으로 돌아가기"><span class="chev" aria-hidden="true">‹</span>목록</button>
+    <div class="p-brand">
+      <svg class="logo" viewBox="0 0 52 46" aria-hidden="true">
+        <rect x="2" y="2" width="48" height="42" rx="11" fill="#6E5BB5"/>
+        <rect x="20" y="8" width="9" height="30" rx="4.5" fill="#FFD23F"/>
+        <rect x="24" y="19" width="17" height="8" rx="4" fill="#FFD23F"/>
+      </svg>
+      <b>슈퍼파닉스 한글</b>
+      <span id="nowPos" class="p-pos" aria-live="polite"></span>
+    </div>
+  </header>
+  <div class="play-body">
+    <div class="p-box" id="pbox"></div>
+    <div class="p-info">
+      <div class="p-txt">
         <h2 id="plTitle" class="pl-title"></h2>
         <p id="plMeta" class="pl-meta"></p>
+        <p id="plTopic" class="pl-topic" hidden></p>
       </div>
-      <button id="plClose" class="xbtn" type="button" aria-label="플레이어 닫기">✕</button>
-    </div>
-    <div class="pl-frame">
-      <iframe id="plFrame" src="about:blank" title="슈퍼파닉스 한글 영상 재생" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-    </div>
-    <p id="plTopic" class="pl-topic" hidden></p>
-    <div class="pl-acts">
-      <button id="plPrev" class="btn ghost" type="button">‹ 이전 편</button>
-      <button id="plAgain" class="btn ghost" type="button">↻ 한 번 더</button>
-      <button id="plNext" class="btn primary" type="button">다음 편 ›</button>
+      <div class="pl-acts">
+        <button id="plPrev" class="btn ghost" type="button">‹ 이전 편</button>
+        <button id="plAgain" class="btn ghost" type="button">↻ 한 번 더</button>
+        <button id="plNext" class="btn primary" type="button">다음 편 ›</button>
+      </div>
     </div>
   </div>
 </div>
@@ -564,10 +555,11 @@ h1{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(21p
   </div>
 </div>
 
+<script async src="https://www.youtube.com/iframe_api"></script>
 <script>
-var GROUPS={"A":{"name":"모음","sc":"#7E83B8","emoji":"🔤"},"B":{"name":"자음","sc":"#86A089","emoji":"✍️"},"C":{"name":"받침","sc":"#C69A66","emoji":"📗"},"D":{"name":"복잡한 모음","sc":"#BC8880","emoji":"📘"},"E":{"name":"쌍자음","sc":"#9C8EB8","emoji":"💥"},"F":{"name":"노래·모아보기","sc":"#7DA9A5","emoji":"🎵"},"G":{"name":"따라 쓰기","sc":"#C28C9E","emoji":"✏️"},"H":{"name":"한글놀이","sc":"#9A8F6B","emoji":"🎨"}};
-var ORDER=["A","B","C","D","E","F","G","H"];
-var EPS_RAW=[["A",1,"모음 모아보기","ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ 열 글자 모아 보기",352,"l9xw67madvI"],["A",2,"모음 장기자랑","소리로 배우는 모음 노래",204,"oSix4mbSg78"],["A",3,"한글을 읽는 가장 빠른 방법","ㅏ 친구와 함께 소리 내기",55,"GRvkJuLE2pw"],["A",4,"더 주세요 아아아","입을 크게 벌려 아~ 소리",26,"cLPTCzl_bVw"],["A",5,"나는 모음 아아아","ㅏ 친구의 아~ 소리",16,"3FYrCINTKUo"],["A",6,"나는 모음 우우우","ㅜ 친구의 우~ 소리",16,"qkk3M_cK5t4"],["A",7,"입모양 따라 해보세요 — 우","입술을 오므려 우~",61,"xEk-xbXaAlY"],["A",8,"입을 크게 벌려 아~","ㅏ 친구와 함께 하루 시작",12,"DKH89qgAE_g"],["B",1,"소리 따라 해봐요 — 자음","선생님과 자음 친구들의 소리 놀이",126,"Sq5as0hvyzY"],["B",2,"기역 기역 기역","ㄱ ㄱ ㄱ 소리 내기",17,"Hxds_CzZVBI"],["B",3,"디귿은 드드드","엄마 아빠! 디귿은 드~ 소리가 나요",26,"o9Ffgm_ti2U"],["B",4,"ㅁ과 ㅣ가 만나면 미","자음과 모음이 만나는 과정을 한눈에",47,"v4MzsqhgCr8"],["B",5,"방귀쟁이 비읍","브~ 브브~ 비읍 소리",20,"vvm7Kfi_Si8"],["B",6,"꽃을 든 비읍","비읍 친구와 ㅂ 소리",54,"47FmXAGPcgY"],["B",7,"비읍과 모음이 만나면","자음과 모음이 만나 글자가 돼요",56,"mR7MREGCytI"],["B",8,"시옷과 사자","ㅅㅅㅅ 사자 낱말 만들기",58,"gMb2j92Zyn4"],["B",9,"소리 없는 이응과 만나요","ㅇ이 ㅡ를 만나면 으! 소리가 나요",48,"feE4ThAv7Fk"],["B",10,"이응과 응가","ㅇ 이응은 응~ 소리",54,"VjhLgMSlPL8"],["B",11,"치읓은 초!","노래로 같이 축하해요",60,"2FU0UM2WLbU"],["B",12,"키읔 키읔","틀어 볼까요? ㅋ 소리",51,"Cb2e92AtUDo"],["B",13,"티읍은 트!","ㅌㅌㅌ 티읍 소리",20,"vcVqMNev-zs"],["B",14,"나는 자음 ㅌ!","ㅌ! ㅌ! ㅌ! 소리 내기",16,"zUqjczXcnTk"],["B",15,"피읖과 함께 놀아요","풍선 좋아하는 ㅍ 글자",61,"R0pzkszfwHo"],["C",1,"받침 글자 모아보기","받침 ㅇ ㄴ ㅁ ㄹ ㅂ ㄱ ㄷ ㅅ 모아 보기",198,"J1qJ2mdZVCs"],["C",2,"4분 안에 받침 떼기","강낭당랑 망방상앙… 받침송",232,"8TXGYTjaSSQ"],["C",3,"공룡의 받침 ㅇ","받침은 글자 뒤로~ 공룡",54,"Nn4geT9tsJc"],["C",4,"받침송 빠르게","받침 노래 빠르게 부르기",60,"BONRJtHxB18"],["C",5,"받침송 1.2배속 도전","더 빠르고 어려워진 받침송",57,"rGw1cC1g7hc"],["D",1,"복잡한 모음 모아보기","ㅐ ㅒ ㅔ ㅖ ㅘ ㅙ ㅝ ㅞ ㅚ 모아 보기",423,"JiYxXr7RHes"],["D",2,"워 워~ 워워워","ㅝ 친구와 함께 워~",59,"L53a_N13u4Q"],["E",1,"쌍자음 모아보기","ㄱ+ㄱ=ㄲ, ㄸ ㅃ ㅆ ㅉ 모아 보기",222,"D88RnebM6oA"],["E",2,"쌍자음 히어로즈","쌍자음 친구들의 노래",148,"t8RNymNNbWY"],["E",3,"쌍비읍이 되었네","비읍과 비읍이 만나면 ㅃ",59,"0bscQF4r0u8"],["F",1,"요즘 한글 뭐봄","한글은 소리로! 슈퍼파닉스한글 한눈에 보기",380,"h_w9D5utUcU"],["F",2,"가나다라송","가나다라 아자차카… 입 풀기 노래",281,"E9ZzGUZdPAQ"],["F",3,"음절표송","아야어여 오요우유 으이 음절 노래",668,"z6cspMaPQlM"],["F",4,"음절송 1.2배속 도전","음절송을 더 빠르게",49,"Y5Y8Y1Tp2co"],["G",1,"우리 한글 같이 써보자! — 모음","ㅏ부터 ㅣ까지 따라 쓰기",347,"PFtfjJ_uiGQ"],["G",2,"우리 한글 같이 써보자! — 자음","ㄱ부터 ㅎ까지 따라 쓰기",396,"KdS00LJQbmc"],["G",3,"가나다라 써보자","가나다라 따라 쓰기",470,"DSQarKaw81Q"],["H",1,"오뚝이 한글","아? 어? 접었다 펴는 오뚝이 만들기",26,"-a6hBKSlxyY"],["H",2,"브브 비읍 찾기","물감놀이로 비읍 찾기",20,"yTQYQnLxzUM"],["H",3,"한글 퍼즐 만들기","돼지 닭 동물 이름 퍼즐",24,"9Etdm3eCbBs"],["H",4,"한글 피아노","건반을 누르면 글자 소리",31,"Ruq5T90DCPU"],["H",5,"막대 퍼즐 단어 맞추기","막대로 단어 만들기",23,"QTDF4ywpfe8"],["H",6,"비밀의 한글 유리병","유리병 속 글자를 꺼내 봐요",27,"qyWU8ZPd2Xw"],["H",7,"앗! 야생 한글이 튀어나왔다","비밀의 한글 유리병 2",35,"krCe0B3CcHM"],["H",8,"ㅍ 글자 팝잇","폭신폭신 프프~ 피읖 완성",19,"8IH_B-cqegM"],["H",9,"ㅈ 글자 팝잇","조~조~ 지읒 완성",19,"ncMtr5SEujQ"],["H",10,"쌍자음 만들기","끄! 또! 뽀! 쏘! 쭈! 따라 해봐요",36,"31IMmsQGwZ0"],["H",11,"글자 먹는 강아지","냠냠 글자를 먹는 강아지",34,"W_pD3p6W5e8"],["H",12,"글자 자석","끝까지 보면 한글 자음 떼기",42,"itb-bPICqCM"],["H",13,"종이컵 강낭당","종이컵 두 개로 받침 놀이",31,"Hweeo62FzF4"],["H",14,"뚜껑을 꾸욱 — 가지","뚜껑을 누르면 글자가 생겨요",25,"VJuJyfIQOyU"],["H",15,"암호를 풀어라","나라면 무슨 단어인지 알 수 있을까?",21,"pAZ2-l6Tyfg"],["H",16,"한글은 쪼개 읽어야 제 맛","크+ㅗ=코? 쪼개서 읽기",17,"YsQWM7T_y4Q"],["H",17,"색모래 위에 글자쓰기","모래 위에 한글을 써봐요",23,"iDiZzi_QH1M"]];
+var GROUPS={"A":{"name":"모음","sc":"#7E83B8","emoji":"🔤"},"B":{"name":"자음","sc":"#86A089","emoji":"✍️"},"C":{"name":"받침","sc":"#C69A66","emoji":"📗"},"D":{"name":"복잡한 모음","sc":"#BC8880","emoji":"📘"},"E":{"name":"쌍자음","sc":"#9C8EB8","emoji":"💥"},"F":{"name":"노래·모아보기","sc":"#7DA9A5","emoji":"🎵"},"G":{"name":"따라 쓰기","sc":"#C28C9E","emoji":"✏️"}};
+var ORDER=["A","B","C","D","E","F","G"];
+var EPS_RAW=[["A",1,"모음 모아보기","ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ 열 글자 모아 보기",352,"l9xw67madvI"],["A",2,"모음 장기자랑","소리로 배우는 모음 노래",204,"oSix4mbSg78"],["A",3,"나는 모음 아아아","ㅏ 친구의 아~ 소리",16,"3FYrCINTKUo"],["A",4,"나는 모음 우우우","ㅜ 친구의 우~ 소리",16,"qkk3M_cK5t4"],["B",1,"소리 따라 해봐요 — 자음","선생님과 자음 친구들의 소리 놀이",126,"Sq5as0hvyzY"],["B",2,"이응과 응가","ㅇ 이응은 응~ 소리",54,"VjhLgMSlPL8"],["B",3,"나는 자음 ㅌ!","ㅌ! ㅌ! ㅌ! 소리 내기",16,"zUqjczXcnTk"],["C",1,"받침 글자 모아보기","받침 ㅇ ㄴ ㅁ ㄹ ㅂ ㄱ ㄷ ㅅ 모아 보기",198,"J1qJ2mdZVCs"],["C",2,"4분 안에 받침 떼기","강낭당랑 망방상앙… 받침송",232,"8TXGYTjaSSQ"],["D",1,"복잡한 모음 모아보기","ㅐ ㅒ ㅔ ㅖ ㅘ ㅙ ㅝ ㅞ ㅚ 모아 보기",423,"JiYxXr7RHes"],["D",2,"워 워~ 워워워","ㅝ 친구와 함께 워~",59,"L53a_N13u4Q"],["E",1,"쌍자음 모아보기","ㄱ+ㄱ=ㄲ, ㄸ ㅃ ㅆ ㅉ 모아 보기",222,"D88RnebM6oA"],["E",2,"쌍자음 히어로즈","쌍자음 친구들의 노래",148,"t8RNymNNbWY"],["F",1,"요즘 한글 뭐봄","한글은 소리로! 슈퍼파닉스한글 한눈에 보기",380,"h_w9D5utUcU"],["F",2,"가나다라송","가나다라 아자차카… 입 풀기 노래",281,"E9ZzGUZdPAQ"],["F",3,"음절표송","아야어여 오요우유 으이 음절 노래",668,"z6cspMaPQlM"],["G",1,"우리 한글 같이 써보자! — 모음","ㅏ부터 ㅣ까지 따라 쓰기",347,"PFtfjJ_uiGQ"],["G",2,"우리 한글 같이 써보자! — 자음","ㄱ부터 ㅎ까지 따라 쓰기",396,"KdS00LJQbmc"],["G",3,"가나다라 써보자","가나다라 따라 쓰기",470,"DSQarKaw81Q"]];
 
 (function(){
 'use strict';
@@ -1124,10 +1116,35 @@ function clearHistory(){
   showToast('들은 기록을 지웠어요');
 }
 
-/* ---------- 화면 안 영상 플레이어 ---------- */
-var PL = { yt:'', vid:'', list:[], idx:-1 };
-function embedUrl(vid){
-  return 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(vid) + '?autoplay=1&rel=0&playsinline=1';
+/* ---------- 전체 화면 재생 페이지 (목록 위로 한 페이지 넘어가듯 덮는다) ---------- */
+var PL = { yt:'', vid:'', list:[], idx:-1, scrollY:0, pushed:false };
+/* 임베드 호스트 순서: www.youtube.com 이 1순위, www.youtube-nocookie.com 이 2순위.
+   (nocookie 는 쿠키를 쓰지 않아 아이패드 Safari 에 로그인된 YouTube Premium 계정을
+    인식하지 못하고 광고를 띄운다. 그래서 1순위를 바꾸지 않고, 1순위가 실패할 때만 2순위로 넘어간다.) */
+var STAGES = [{ host:'www.youtube.com' }, { host:'www.youtube-nocookie.com' }];
+var mountSeq = 0, ytPlayer = null, usingApi = false, ytReadyCbs = [];
+var histOk = !!(window.history && typeof window.history.pushState === 'function');
+
+window.onYouTubeIframeAPIReady = function(){
+  var cbs = ytReadyCbs; ytReadyCbs = [];
+  for (var i=0;i<cbs.length;i++) cbs[i](true);
+};
+function whenYT(cb){
+  if (window.YT && window.YT.Player) { cb(true); return; }
+  ytReadyCbs.push(cb);
+  setTimeout(function(){
+    var i = ytReadyCbs.indexOf(cb);
+    if (i >= 0) { ytReadyCbs.splice(i, 1); cb(false); }
+  }, 5000);
+}
+function embedUrl(vid, host){
+  var origin = '';
+  try {
+    if (location.origin && /^https?:\/\//.test(location.origin))
+      origin = '&origin=' + encodeURIComponent(location.origin);
+  } catch(e){}
+  return 'https://' + host + '/embed/' + encodeURIComponent(vid) +
+    '?autoplay=1&playsinline=1&rel=0&iv_load_policy=3&modestbranding=1&disablekb=1&enablejsapi=1' + origin;
 }
 function visibleYtList(){
   var refs = cardRefs(), out = [];
@@ -1148,7 +1165,16 @@ function openPlayer(yt){
   if (idx < 0) { list = [yt]; idx = 0; }
   PL.list = list;
   PL.idx = idx;
+  /* 목록 스크롤 위치를 기억해 두었다가 재생 화면을 닫으면 그 자리로 돌아온다. */
+  PL.scrollY = (window.pageYOffset || (document.documentElement && document.documentElement.scrollTop) || 0);
+  /* 브라우저 뒤로가기(아이패드 스와이프 포함)로 재생 화면을 닫을 수 있게 기록을 하나 남긴다. */
+  if (histOk) {
+    try { window.history.pushState({ view:'play', yt:yt }, ''); PL.pushed = true; }
+    catch(e){ PL.pushed = false; }
+  }
   $('player').hidden = false;
+  document.body.style.overflow = 'hidden';
+  try { $('player').scrollTop = 0; } catch(e){}
   showPlayerAt(idx);
   try { $('plClose').focus(); } catch(e){}
 }
@@ -1160,15 +1186,73 @@ function showPlayerAt(idx){
   $('plTitle').textContent = x.t;
   var dt = durText(x.d);
   $('plMeta').textContent = x.e + ' ' + x.name + (dt ? ' · ' + dt : '');
+  if ($('nowPos')) $('nowPos').textContent = (idx + 1) + ' / ' + PL.list.length;
   var tp = $('plTopic');
   if (x.l) { tp.innerHTML = '<b>이번 편 이야기</b>' + esc(x.l); tp.hidden = false; }
   else { tp.textContent = ''; tp.hidden = true; }
-  var f = $('plFrame');
-  f.src = embedUrl(x.yt);
-  f.title = x.t + ' 재생';
   $('plPrev').disabled = idx <= 0;
   $('plNext').disabled = idx >= PL.list.length - 1;
+  mountVideo(x.yt, 0);
   recordWatch(yt);
+}
+function destroyPlayer(){
+  if (ytPlayer && ytPlayer.destroy) { try { ytPlayer.destroy(); } catch(e){} }
+  ytPlayer = null; usingApi = false;
+}
+/* 재생 화면 안에서만 트는 iframe. 샌드박스(팝업·최상위 이동 불가)라 유튜브 앱이나 새 탭으로
+   튀어 나가지 않는다. 제목·로고 자리를 덮는 투명막은 그 탭을 멈춤/재생으로 바꿔 준다.
+   1순위 호스트가 오류를 내면(로그인 요구·재생 불가 포함) 페이지 안에서 2순위 호스트로 다시 튼다. */
+function mountVideo(vid, stage){
+  stage = stage || 0;
+  var seq = ++mountSeq;
+  var box = $('pbox');
+  destroyPlayer();
+  if (stage >= STAGES.length) {
+    var cur = EP_BY_YT[PL.yt];
+    box.innerHTML = '<div class="pfail"><div class="in"><b>영상을 여기서 틀지 못했어요</b>' +
+      '<p>인터넷이 되는지 보고 다시 눌러 주세요.</p>' +
+      '<button type="button" id="pfailRetry">↺ 다시 시도</button></div></div>';
+    $('pfailRetry').addEventListener('click', function(){ mountVideo(vid, 0); });
+    return;
+  }
+  var host = STAGES[stage].host;
+  var curEp = EP_BY_YT[PL.yt];
+  var title = (curEp ? curEp.t : '영상') + ' 재생';
+  box.innerHTML = '<iframe id="plFrame" src="' + embedUrl(vid, host) + '" title="' + esc(title) + '" ' +
+    'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ' +
+    'sandbox="allow-scripts allow-same-origin allow-presentation" allowfullscreen ' +
+    'referrerpolicy="strict-origin-when-cross-origin"></iframe>' +
+    '<div class="shield sh-top" aria-hidden="true"></div>' +
+    '<div class="shield sh-logo" aria-hidden="true"></div>';
+  var frame = box.querySelector('iframe');
+  var shields = box.querySelectorAll('.shield');
+  for (var i=0;i<shields.length;i++) {
+    shields[i].addEventListener('click', function(){
+      if (usingApi && ytPlayer && ytPlayer.getPlayerState) {
+        try {
+          if (ytPlayer.getPlayerState() === 1) ytPlayer.pauseVideo();
+          else ytPlayer.playVideo();
+        } catch(e){}
+      }
+    });
+  }
+  /* iframe 이 재생을 맡고, API 는 뒤에 붙어 오류 감지만 맡는다. API 가 붙지 못해도 재생에는 영향이 없다. */
+  whenYT(function(ok){
+    if (!ok || seq !== mountSeq) return;
+    try {
+      ytPlayer = new window.YT.Player(frame, {
+        events: {
+          onReady: function(){ if (seq !== mountSeq) return; usingApi = true; },
+          onError: function(){
+            if (seq !== mountSeq) return;
+            setTimeout(function(){
+              if (seq === mountSeq) mountVideo(vid, stage + 1);
+            }, 500);
+          }
+        }
+      });
+    } catch(e){ ytPlayer = null; usingApi = false; }
+  });
 }
 function stepPlayer(d){
   if (PL.idx < 0) return;
@@ -1181,22 +1265,34 @@ function stepPlayer(d){
     return;
   }
   showPlayerAt(ni);
-  var sh = document.querySelector('#player .player-sheet');
-  if (sh) sh.scrollTop = 0;
+  try { $('player').scrollTop = 0; } catch(e){}
 }
 function replayPlayer(){
-  if (!PL.yt) return;
+  if (!PL.yt || !PL.vid) return;
+  destroyPlayer();
   var f = $('plFrame');
-  f.src = 'about:blank';
+  if (f) f.src = 'about:blank';
+  var seq = ++mountSeq;
   setTimeout(function(){
-    if (!$('player').hidden && PL.vid) f.src = embedUrl(PL.vid);
+    if (seq !== mountSeq || $('player').hidden || !PL.vid) return;
+    mountVideo(PL.vid, 0);
   }, 30);
 }
-function closePlayer(){
+/* 재생 화면 닫기.
+   fromPop=true 는 브라우저 뒤로가기(스와이프 포함)로 이미 기록이 넘어간 경우라 history.back() 을 또 부르지 않는다.
+   화면의 '목록' 버튼으로 닫을 때는 남겨 둔 기록을 되돌려 목록 자리로 돌아간다. */
+function closePlayer(fromPop){
   if ($('player').hidden) return;
+  mountSeq++;
+  destroyPlayer();
   $('player').hidden = true;
-  $('plFrame').src = 'about:blank';
-  PL.yt = ''; PL.vid = ''; PL.list = []; PL.idx = -1;
+  var box = $('pbox');
+  if (box) box.innerHTML = '';
+  document.body.style.overflow = '';
+  var y = PL.scrollY, pushed = PL.pushed;
+  PL.yt = ''; PL.vid = ''; PL.list = []; PL.idx = -1; PL.pushed = false; PL.scrollY = 0;
+  if (y > 0) { try { if (window.scrollTo) window.scrollTo(0, y); } catch(e){} }
+  if (!fromPop && pushed && histOk) { try { window.history.back(); } catch(e){} }
 }
 
 /* ---------- 누름 처리 ---------- */
@@ -1247,8 +1343,8 @@ function init(){
     gKey(b.getAttribute('data-gk'));
   });
 
-  $('plClose').addEventListener('click', closePlayer);
-  $('player').addEventListener('click', function(e){ if (e.target === $('player')) closePlayer(); });
+  $('plClose').addEventListener('click', function(){ closePlayer(false); });
+  window.addEventListener('popstate', function(){ if (!$('player').hidden) closePlayer(true); });
   $('plPrev').addEventListener('click', function(){ stepPlayer(-1); });
   $('plNext').addEventListener('click', function(){ stepPlayer(1); });
   $('plAgain').addEventListener('click', replayPlayer);
