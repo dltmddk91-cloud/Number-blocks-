@@ -355,6 +355,40 @@ h1{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(21p
 @media (prefers-reduced-motion: reduce){
   *{transition:none !important;animation:none !important}
 }
+
+/* ---------- 2026-12-23 ⛶ 크게 보기: 전체화면(아이패드·데스크톱) + 폰 가로 회전 전체화면 ---------- */
+.fsbtn{flex:0 0 auto;height:40px;margin-left:8px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;line-height:1;cursor:pointer}
+.fsbtn svg{width:17px;height:17px;flex:none;display:block}
+.fsbtn .i-less{display:none}
+.fsbtn.on .i-more{display:none}
+.fsbtn.on .i-less{display:block}
+.fsbtn:active{transform:translateY(1px)}
+@media (max-width:360px){.fsbtn{padding:0 9px;gap:4px;font-size:12px}}
+.bigbar{display:none}
+.play.big{position:fixed;inset:0;right:0;bottom:0;width:auto;height:auto;z-index:9999;background:#000;overflow:hidden;display:block}
+.play.big .play-top,.play.big .p-info,.play.big .pinfo,.play.big .pend{display:none}
+.play.big .play-body{flex:none;display:block;width:100%;height:100%;max-width:none;margin:0;padding:0}
+.play.big>.wrap{display:block;width:100%;height:100%;max-width:none;margin:0;padding:0}
+.play.big .pwrap{display:block;width:100%;height:100%;max-width:none;margin:0;padding:0}
+.play.big .p-box,.play.big .pbox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;min-width:0;flex:none;aspect-ratio:auto;border-radius:0;box-shadow:none;background:#000;width:min(100vw,calc(100vh * 16 / 9));height:min(100vh,calc(100vw * 16 / 9));width:min(100vw,calc(100dvh * 16 / 9));height:min(100dvh,calc(100vw * 16 / 9))}
+.play.big .bigbar{display:flex}
+.bigbar{position:absolute;left:0;right:0;z-index:20;justify-content:center;align-items:center;gap:8px;padding:0 10px;pointer-events:none}
+.bigbar.top{top:calc(6px + env(safe-area-inset-top))}
+.bigbar.bot{bottom:calc(8px + env(safe-area-inset-bottom))}
+.bigbar button{pointer-events:auto;height:40px;min-height:40px;padding:0 14px;border-radius:12px;border:1.5px solid rgba(255,255,255,.26);background:rgba(20,18,15,.55);color:#FFFDF8;font-family:inherit;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;line-height:1;opacity:.78;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer}
+.bigbar button svg{width:16px;height:16px;flex:none;display:block}
+.bigbar button:disabled{opacity:.28;cursor:default}
+.bigbar button:active{opacity:1;transform:translateY(1px)}
+.biglang{display:inline-flex;align-items:center;gap:2px;pointer-events:auto;height:40px;padding:0 3px;border-radius:12px;border:1.5px solid rgba(255,255,255,.26);background:rgba(20,18,15,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:.78}
+.biglang button{height:32px;min-height:32px;padding:0 10px;border:0;border-radius:9px;background:transparent;opacity:1;color:rgba(255,253,248,.78);font-size:12.5px}
+.biglang button.on{background:#FFFDF8;color:#26221C}
+.biglang button:disabled{opacity:.32}
+@media (max-width:700px) and (orientation: portrait){
+  .play.big.rot-land{top:50%;left:50%;right:auto;bottom:auto;width:100vh;height:100vw;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center center;background:#000;z-index:9999;overflow:hidden}
+  .play.big.rot-land .p-box,.play.big.rot-land .pbox{width:min(100vh,calc(100vw * 16 / 9));height:min(100vw,calc(100vh * 9 / 16));width:min(100dvh,calc(100vw * 16 / 9));height:min(100vw,calc(100dvh * 9 / 16))}
+  .play.big.rot-land .bigbar.top{top:6px}
+  .play.big.rot-land .bigbar.bot{bottom:6px}
+}
 </style>
 </head>
 <body>
@@ -430,6 +464,7 @@ h1{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(21p
       <b>슈퍼파닉스 한글</b>
       <span id="nowPos" class="p-pos" aria-live="polite"></span>
     </div>
+    <button id="fsBtn" class="fsbtn" type="button" aria-label="크게 보기" aria-pressed="false"><svg class="i-more" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="i-less" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span>크게 보기</span></button>
   </header>
   <div class="play-body">
     <div class="p-box" id="pbox"></div>
@@ -445,6 +480,11 @@ h1{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(21p
         <button id="plNext" class="btn primary" type="button">다음 편 ›</button>
       </div>
     </div>
+  </div>
+  <div class="bigbar top"><button id="bigExit" type="button" aria-label="작게 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span>작게 보기</span></button></div>
+  <div class="bigbar bot">
+    <button id="bigPrev" type="button">‹ 이전 편</button>
+    <button id="bigNext" type="button">다음 편 ›</button>
   </div>
 </div>
 
@@ -1140,6 +1180,47 @@ function clearHistory(){
 
 /* ---------- 전체 화면 재생 페이지 (목록 위로 한 페이지 넘어가듯 덮는다) ---------- */
 var PL = { yt:'', vid:'', list:[], idx:-1, scrollY:0, pushed:false };
+
+/* ---------- 2026-12-23 ⛶ 크게 보기: 전체화면(아이패드) + 폰 가로 회전 전체화면 ----------
+   같은 #yt iframe 을 CSS 레이아웃으로만 키운다(재생 끊김·다시 로딩 없음). */
+function isBig(){ var p = $('player'); return !!(p && p.classList.contains('big')); }
+function isPhonePortrait(){
+  var w = window.innerWidth || 0, h = window.innerHeight || 0;
+  return w > 0 && w < 700 && h > w;
+}
+function syncBigBar(){
+  var e = $('fsBtn'), b = isBig();
+  if (e) {
+    e.classList.toggle('on', b);
+    var sp = e.querySelector('span');
+    if (sp) sp.textContent = b ? '작게 보기' : '크게 보기';
+    e.setAttribute('aria-label', b ? '작게 보기' : '크게 보기');
+    e.setAttribute('aria-pressed', b ? 'true' : 'false');
+  }
+  var bp = $('bigPrev'), bn = $('bigNext');
+  if (bp) bp.disabled = !(PL.idx > 0);
+  if (bn) bn.disabled = !(PL.idx >= 0 && PL.idx < PL.list.length - 1);
+}
+function syncBigLayout(){
+  var p = $('player'); if (!p || !isBig()) return;
+  p.classList.toggle('rot-land', isPhonePortrait());
+}
+function enterBig(){
+  var p = $('player'); if (!p || p.hidden) return;
+  p.classList.add('big');
+  syncBigLayout(); syncBigBar();
+  try { if (p.requestFullscreen) { var pr = p.requestFullscreen(); if (pr && pr.catch) pr.catch(function(){}); } else if (p.webkitRequestFullscreen) p.webkitRequestFullscreen(); } catch(e){}
+  try { if (isPhonePortrait() && window.screen && window.screen.orientation && window.screen.orientation.lock) { var lk = window.screen.orientation.lock('landscape'); if (lk && lk.catch) lk.catch(function(){}); } } catch(e){}
+}
+function exitBig(){
+  var p = $('player'); if (!p) return;
+  p.classList.remove('big'); p.classList.remove('rot-land');
+  try { if (document.fullscreenElement && document.exitFullscreen) { var ex = document.exitFullscreen(); if (ex && ex.catch) ex.catch(function(){}); } } catch(e){}
+  try { if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen(); } catch(e){}
+  try { if (window.screen && window.screen.orientation && window.screen.orientation.unlock) window.screen.orientation.unlock(); } catch(e){}
+  syncBigBar();
+}
+function toggleBig(){ if (isBig()) exitBig(); else enterBig(); }
 /* numble-card.pages.dev 와 같은 방식으로 재생한다(광고 문제 해결):
    https://www.youtube.com/iframe_api 를 불러 YT.Player 를 직접 만들고,
    host 는 'https://www.youtube-nocookie.com' (개인정보 보호 임베드).
@@ -1204,6 +1285,7 @@ function openPlayer(yt){
     try { window.history.pushState({ view:'play', yt:yt }, ''); PL.pushed = true; }
     catch(e){ PL.pushed = false; }
   }
+  $('player').classList.remove('big'); $('player').classList.remove('rot-land');
   $('player').hidden = false;
   document.body.style.overflow = 'hidden';
   try { $('player').scrollTop = 0; } catch(e){}
@@ -1226,6 +1308,7 @@ function showPlayerAt(idx){
   $('plNext').disabled = idx >= PL.list.length - 1;
   mountVideo(x.yt, 0);
   recordWatch(yt);
+  syncBigBar();
 }
 function destroyPlayer(){
   if (ytPlayer) {
@@ -1321,6 +1404,7 @@ function replayPlayer(){
    화면의 '목록' 버튼으로 닫을 때는 남겨 둔 기록을 되돌려 목록 자리로 돌아간다. */
 function closePlayer(fromPop){
   if ($('player').hidden) return;
+  exitBig();
   mountSeq++;
   destroyPlayer();
   $('player').hidden = true;
@@ -1386,6 +1470,14 @@ function init(){
   $('plPrev').addEventListener('click', function(){ stepPlayer(-1); });
   $('plNext').addEventListener('click', function(){ stepPlayer(1); });
   $('plAgain').addEventListener('click', replayPlayer);
+  $('fsBtn').addEventListener('click', toggleBig);
+  $('bigExit').addEventListener('click', exitBig);
+  $('bigPrev').addEventListener('click', function(){ stepPlayer(-1); });
+  $('bigNext').addEventListener('click', function(){ stepPlayer(1); });
+  window.addEventListener('resize', function(){ if (isBig()) syncBigLayout(); });
+  window.addEventListener('orientationchange', function(){ if (isBig()) syncBigLayout(); });
+  document.addEventListener('fullscreenchange', function(){ if (isBig() && !document.fullscreenElement) exitBig(); });
+  document.addEventListener('webkitfullscreenchange', function(){ if (isBig() && !document.webkitFullscreenElement) exitBig(); });
 
   $('nameInput').addEventListener('input', function(){
     if (D) D.name = this.value.replace(/^\s+/, '').slice(0, 12);
@@ -1425,7 +1517,7 @@ function init(){
   document.addEventListener('click', delegateClick);
   document.addEventListener('keydown', function(e){
     if (e.key !== 'Escape') return;
-    if (!$('player').hidden) closePlayer();
+    if (!$('player').hidden) { if (isBig()) exitBig(); else closePlayer(); }
     else if (!$('gate').hidden) closeGate();
     else if (!$('settings').hidden) {
       if (D && D.view !== 'settings') closePicker();
