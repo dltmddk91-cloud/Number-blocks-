@@ -260,6 +260,20 @@ h1{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(21p
 .unheard:active{transform:translateY(1px)}
 .unheard.none{cursor:default;border-style:dashed}
 .unheard.none b{color:var(--unheard-ink);font-size:16px}
+/* 쿠팡 파트너스 추천템 (설정 화면 안, 넘버블록스와 같은 톤 · 가로 스크롤) */
+.rec-sec{padding:14px 0 16px;border-top:1.5px dashed var(--line)}
+.rec-note{margin:0 0 10px;padding:9px 12px;border-radius:14px;background:var(--limit-bg);border:1.5px solid var(--limit-line);color:var(--limit-ink);font-size:12.5px;font-weight:700;line-height:1.45;word-break:keep-all}
+.rec-title{font-family:'Jua',sans-serif;font-weight:400;font-size:18.5px;line-height:1.25;margin:0 0 8px}
+.rec-grid{display:flex;gap:9px;overflow-x:auto;overflow-y:hidden;margin:0 -3px;padding:0 3px 7px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.rec-grid::-webkit-scrollbar{display:none}
+.rec-card{display:flex;flex-direction:column;flex:0 0 150px;min-width:0;border:1.5px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden;text-decoration:none;color:var(--ink);transition:transform .12s;scroll-snap-align:start}
+.rec-card:active{transform:translateY(1px)}
+.rec-pic{display:block;aspect-ratio:4/3;background:#fff;overflow:hidden}
+.rec-pic img{display:block;width:100%;height:100%;object-fit:contain}
+.rec-body{display:block;padding:9px 10px 10px}
+.rec-body b{display:block;font-size:14px;font-weight:700;line-height:1.25;word-break:keep-all}
+.rec-body span{display:block;margin-top:3px;font-size:11.5px;font-weight:600;line-height:1.35;color:var(--muted);word-break:keep-all}
+@media (max-width:760px){.rec-grid{gap:8px}.rec-card{flex:0 0 140px}.rec-body b{font-size:13px}.rec-body span{font-size:11px}}
 .opt-list{display:flex;flex-direction:column;gap:10px}
 .opt{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px 14px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;min-height:64px}
 .opt b{font-size:16.5px;font-weight:700;line-height:1.25}
@@ -482,6 +496,20 @@ h1{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(21p
           </div>
         </div>
       </section>
+
+      <section class="rec-sec" aria-label="슈퍼파닉스 한글 추천템">
+        <p class="rec-note">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+        <h3 class="rec-title">슈퍼파닉스 한글 추천템 · <small class="h3sub">이 카드랑 같이 쓰기 좋은 것</small></h3>
+        <div class="rec-grid">
+          <a class="rec-card" href="https://link.coupang.com/a/jG61t58ijI" target="_blank" rel="noopener noreferrer"><span class="rec-pic" aria-hidden="true"><img src="assets/products/1.jpg" alt="" width="640" height="640" loading="lazy" decoding="async"></span><span class="rec-body"><b>쏠앤샘 한글 매칭 낱말카드</b><span>자음·모음 세이펜 호환 + 자석스티커</span></span></a>
+          <a class="rec-card" href="https://link.coupang.com/a/jG64v8F7O8" target="_blank" rel="noopener noreferrer"><span class="rec-pic" aria-hidden="true"><img src="assets/products/3.jpg" alt="" width="640" height="640" loading="lazy" decoding="async"></span><span class="rec-body"><b>뽀로로 한글·숫자 동요 사운드 카드</b><span>NEW 한글 동요 + 숫자 동요 전2종</span></span></a>
+          <a class="rec-card" href="https://link.coupang.com/a/jG650fkPNQ" target="_blank" rel="noopener noreferrer"><span class="rec-pic" aria-hidden="true"><img src="assets/products/4.jpg" alt="" width="640" height="640" loading="lazy" decoding="async"></span><span class="rec-body"><b>세계유통 세종 한글 자석 교구</b><span>자석 자음·모음으로 글자 놀이</span></span></a>
+          <a class="rec-card" href="https://link.coupang.com/a/jG67tq0zp6" target="_blank" rel="noopener noreferrer"><span class="rec-pic" aria-hidden="true"><img src="assets/products/5.jpg" alt="" width="640" height="640" loading="lazy" decoding="async"></span><span class="rec-body"><b>승승노리 한글자석 58피스</b><span>자음·모음 글자 놀이 교구</span></span></a>
+          <a class="rec-card" href="https://link.coupang.com/a/jG7bO1oyC4" target="_blank" rel="noopener noreferrer"><span class="rec-pic" aria-hidden="true"><img src="assets/products/8.jpg" alt="" width="640" height="640" loading="lazy" decoding="async"></span><span class="rec-body"><b>슈퍼 파닉스 한글 4권 세트</b><span>4권 + 쓰기 1권 + 브로마이드 2종</span></span></a>
+          <a class="rec-card" href="https://link.coupang.com/a/jG7djIhj5g" target="_blank" rel="noopener noreferrer"><span class="rec-pic" aria-hidden="true"><img src="assets/products/9.jpg" alt="" width="640" height="640" loading="lazy" decoding="async"></span><span class="rec-body"><b>슈퍼 파닉스 한글 1 모음</b><span>모음부터 시작하는 첫 권</span></span></a>
+        </div>
+      </section>
+
 
       <section class="sec">
         <h3>아이 이름</h3>
