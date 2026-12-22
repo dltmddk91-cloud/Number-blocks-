@@ -263,10 +263,11 @@
 .rec-sec{padding:.85rem 0 .95rem;border-top:2px dashed var(--line)}
 .rec-note{margin:0 0 .7rem;padding:.6rem .75rem;border-radius:.9rem;background:#F6EED0;border:2px solid #D9C27E;color:#6E5A22;font-size:.78rem;font-weight:700;line-height:1.45;word-break:keep-all}
 .rec-title{font-size:1.12rem;font-weight:400;line-height:1.3;margin:0 0 .5rem}
-.rec-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem}
-.rec-card{display:flex;flex-direction:column;min-width:0;border:2px solid var(--line);border-radius:1rem;background:var(--card);overflow:hidden;text-decoration:none;color:var(--ink);transition:transform .12s}
+.rec-grid{display:flex;gap:.55rem;overflow-x:auto;overflow-y:hidden;margin:0 -.2rem;padding:0 .2rem .4rem;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.rec-grid::-webkit-scrollbar{display:none}
+.rec-card{display:flex;flex-direction:column;flex:0 0 9.9rem;min-width:0;border:2px solid var(--line);border-radius:1rem;background:var(--card);overflow:hidden;text-decoration:none;color:var(--ink);transition:transform .12s;scroll-snap-align:start}
 .rec-card:active{transform:translateY(1px)}
-.rec-pic{display:block;aspect-ratio:1/1;background:#F4EEE2;overflow:hidden}
+.rec-pic{display:block;aspect-ratio:4/3;background:#F4EEE2;overflow:hidden}
 .rec-pic svg{display:block;width:100%;height:100%}
 .rec-body{display:block;padding:.55rem .6rem .65rem}
 .rec-body b{display:block;font-size:.9rem;font-weight:700;line-height:1.25;word-break:keep-all}
@@ -356,10 +357,8 @@
   .gate .slots i{width:2.45rem;height:2.7rem;font-size:1.45rem}
   .gate .keys button{min-height:2.6rem;font-size:1.2rem}
   .set-head h2{font-size:1.4rem}
-  .rec-grid{display:flex;overflow-x:auto;gap:.5rem;margin:0 -.25rem;padding:0 .25rem .25rem;scrollbar-width:none}
-  .rec-grid::-webkit-scrollbar{display:none}
-  .rec-card{flex:0 0 10.2rem}
-  .rec-pic{aspect-ratio:4/3}
+  .rec-grid{gap:.5rem}
+  .rec-card{flex:0 0 9.2rem}
   .rec-body b{font-size:.84rem}
   .rec-body span{font-size:.68rem}
   .sec h3{font-size:1.12rem}
@@ -507,17 +506,33 @@
         <p class="rec-note">📢 이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
         <h3 class="rec-title">🧺 넘버블록스 추천템 · <small class="h3sub">이 카드랑 같이 쓰기 좋은 것</small></h3>
         <div class="rec-grid">
+          <a class="rec-card" href="https://link.coupang.com/a/jF4ZjLd3jE" target="_blank" rel="noopener noreferrer">
+            <span class="rec-pic" aria-hidden="true"><svg viewBox="0 0 120 96" width="100%" height="100%"><rect width="120" height="96" fill="#F4EEE2"/><g><circle cx="18" cy="32" r="8" fill="#B5806F"/><circle cx="36" cy="32" r="8" fill="#C3936B"/><circle cx="54" cy="32" r="8" fill="#BBA26E"/><circle cx="72" cy="32" r="8" fill="#8A9D82"/><circle cx="90" cy="32" r="8" fill="#8AA5B4"/><circle cx="104" cy="46" r="6" fill="#8E94B4"/><circle cx="18" cy="58" r="8" fill="#8E94B4"/><circle cx="36" cy="58" r="8" fill="#A291B6"/><circle cx="54" cy="58" r="8" fill="#BE97A6"/><circle cx="72" cy="58" r="8" fill="#B5806F"/><circle cx="90" cy="58" r="8" fill="#C3936B"/><circle cx="104" cy="30" r="6" fill="#BBA26E"/></g><g fill="#FFFDF8" opacity=".75"><circle cx="15" cy="29" r="2.2"/><circle cx="33" cy="29" r="2.2"/><circle cx="51" cy="29" r="2.2"/><circle cx="69" cy="29" r="2.2"/><circle cx="87" cy="29" r="2.2"/></g><rect x="26" y="72" width="68" height="12" rx="6" fill="#E6D6C8"/><text x="60" y="81" text-anchor="middle" font-family="Nunito,Arial,sans-serif" font-weight="900" font-size="8" fill="#6E5A22">12종 × 10P</text></svg></span>
+            <span class="rec-body"><b>넘버블랍 수세기 12종×10P</b><span>손으로 집으며 세기 놀이</span></span>
+          </a>
+          <a class="rec-card" href="https://link.coupang.com/a/jF41O3Nov6" target="_blank" rel="noopener noreferrer">
+            <span class="rec-pic" aria-hidden="true"><svg viewBox="0 0 120 96" width="100%" height="100%"><rect width="120" height="96" fill="#F4EEE2"/><rect x="16" y="44" width="28" height="34" rx="6" fill="#8AA5B4"/><text x="30" y="66" text-anchor="middle" font-family="Nunito,Arial,sans-serif" font-weight="900" font-size="13" fill="#FFFDF8">11</text><rect x="46" y="36" width="28" height="42" rx="6" fill="#B5806F"/><text x="60" y="63" text-anchor="middle" font-family="Nunito,Arial,sans-serif" font-weight="900" font-size="13" fill="#FFFDF8">12</text><rect x="76" y="28" width="28" height="50" rx="6" fill="#8A9D82"/><text x="90" y="58" text-anchor="middle" font-family="Nunito,Arial,sans-serif" font-weight="900" font-size="13" fill="#FFFDF8">15</text><rect x="34" y="14" width="28" height="24" rx="6" fill="#BBA26E"/><text x="48" y="31" text-anchor="middle" font-family="Nunito,Arial,sans-serif" font-weight="900" font-size="13" fill="#3B342B">20</text><rect x="66" y="12" width="28" height="16" rx="5" fill="#BE97A6"/><text x="80" y="24" text-anchor="middle" font-family="Nunito,Arial,sans-serif" font-weight="900" font-size="9" fill="#3B342B">+1</text></svg></span>
+            <span class="rec-body"><b>넘버블록스 11-20</b><span>매스링크 큐브 확장 세트</span></span>
+          </a>
+          <a class="rec-card" href="https://link.coupang.com/a/jF44rTe5cq" target="_blank" rel="noopener noreferrer">
+            <span class="rec-pic" aria-hidden="true"><svg viewBox="0 0 120 96" width="100%" height="100%"><rect width="120" height="96" fill="#F4EEE2"/><path d="M48 30 C48 16 72 16 72 30" fill="none" stroke="#8E94B4" stroke-width="5" stroke-linecap="round"/><rect x="28" y="28" width="64" height="54" rx="12" fill="#8AA5B4"/><rect x="34" y="42" width="52" height="28" rx="8" fill="#FFFDF8"/><circle cx="48" cy="56" r="6" fill="#B5806F"/><path d="M70 52 l3.5 7 7.5 1 -5.5 5 1.5 7.5 -7-3.5 -7 3.5 1.5-7.5 -5.5-5 7.5-1z" fill="#BBA26E"/><rect x="28" y="70" width="64" height="6" rx="3" fill="#E6D6C8" opacity=".7"/><circle cx="42" cy="36" r="2.5" fill="#FFFDF8"/><circle cx="78" cy="36" r="2.5" fill="#FFFDF8"/></svg></span>
+            <span class="rec-body"><b>가방 스티커북</b><span>들고 다니며 붙이는 스티커</span></span>
+          </a>
+          <a class="rec-card" href="https://link.coupang.com/a/jF462mH6xo" target="_blank" rel="noopener noreferrer">
+            <span class="rec-pic" aria-hidden="true"><svg viewBox="0 0 120 96" width="100%" height="100%"><rect width="120" height="96" fill="#F4EEE2"/><rect x="26" y="18" width="64" height="60" rx="8" fill="#FFFDF8" stroke="#DDD4C3" stroke-width="2"/><g fill="#D9C27E"><circle cx="34" cy="24" r="2.2"/><circle cx="34" cy="32" r="2.2"/><circle cx="34" cy="40" r="2.2"/><circle cx="34" cy="48" r="2.2"/><circle cx="34" cy="56" r="2.2"/><circle cx="34" cy="64" r="2.2"/></g><text x="46" y="38" font-family="Nunito,Arial,sans-serif" font-weight="900" font-size="16" fill="#8AA5B4">1</text><text x="62" y="38" font-family="Nunito,Arial,sans-serif" font-weight="900" font-size="16" fill="#B5806F">2</text><text x="78" y="38" font-family="Nunito,Arial,sans-serif" font-weight="900" font-size="16" fill="#8A9D82">3</text><rect x="44" y="46" width="38" height="4" rx="2" fill="#E6D6C8"/><rect x="44" y="55" width="28" height="4" rx="2" fill="#E6D6C8"/><rect x="74" y="62" width="34" height="8" rx="4" transform="rotate(-35 74 62)" fill="#B5806F"/><path d="M98 44 l8-8 5 5 -8 8z" fill="#8AA5B4"/><path d="M104 34 l4 4 3-3 -4-4z" fill="#3B342B"/></svg></span>
+            <span class="rec-body"><b>넘버블록스 Wipe-Clean</b><span>썼다 지웠다 반복 학습북</span></span>
+          </a>
+          <a class="rec-card" href="https://link.coupang.com/a/jF49rJvUk0" target="_blank" rel="noopener noreferrer">
+            <span class="rec-pic" aria-hidden="true"><svg viewBox="0 0 120 96" width="100%" height="100%"><rect width="120" height="96" fill="#F4EEE2"/><rect x="24" y="20" width="72" height="60" rx="12" fill="#FFFDF8" stroke="#DDD4C3" stroke-width="2"/><rect x="34" y="30" width="22" height="24" rx="6" fill="#B5806F"/><text x="45" y="47" text-anchor="middle" font-family="Nunito,Arial,sans-serif" font-weight="900" font-size="14" fill="#FFFDF8">1</text><rect x="64" y="30" width="22" height="24" rx="6" fill="#BBA26E"/><text x="75" y="47" text-anchor="middle" font-family="Nunito,Arial,sans-serif" font-weight="900" font-size="14" fill="#3B342B">2</text><rect x="34" y="58" width="22" height="14" rx="5" fill="#8AA5B4"/><rect x="64" y="58" width="22" height="14" rx="5" fill="#8A9D82"/><path d="M98 38 q7 10 0 20 M104 32 q11 16 0 32" fill="none" stroke="#8E94B4" stroke-width="3" stroke-linecap="round"/><text x="104" y="22" text-anchor="middle" font-family="Nunito,Arial,sans-serif" font-weight="900" font-size="12" fill="#8E94B4">♪</text></svg></span>
+            <span class="rec-body"><b>사운드 패드 세트</b><span>누르면 소리 나는 숫자놀이</span></span>
+          </a>
           <a class="rec-card" href="https://link.coupang.com/a/jF4k1ppSuG" target="_blank" rel="noopener noreferrer">
             <span class="rec-pic" aria-hidden="true"><svg viewBox="0 0 120 96" width="100%" height="100%"><rect width="120" height="96" fill="#F4EEE2"/><rect x="20" y="48" width="28" height="28" rx="6" fill="#8AA5B4"/><text x="34" y="67" text-anchor="middle" font-family="Nunito,Arial,sans-serif" font-weight="900" font-size="15" fill="#FFFDF8">1</text><rect x="46" y="42" width="28" height="34" rx="6" fill="#B5806F"/><text x="60" y="64" text-anchor="middle" font-family="Nunito,Arial,sans-serif" font-weight="900" font-size="15" fill="#FFFDF8">2</text><rect x="72" y="34" width="28" height="42" rx="6" fill="#8A9D82"/><text x="86" y="61" text-anchor="middle" font-family="Nunito,Arial,sans-serif" font-weight="900" font-size="15" fill="#FFFDF8">3</text><rect x="30" y="20" width="28" height="28" rx="6" fill="#BBA26E"/><text x="44" y="39" text-anchor="middle" font-family="Nunito,Arial,sans-serif" font-weight="900" font-size="15" fill="#3B342B">4</text><rect x="58" y="14" width="28" height="28" rx="6" fill="#BE97A6"/><text x="72" y="33" text-anchor="middle" font-family="Nunito,Arial,sans-serif" font-weight="900" font-size="15" fill="#3B342B">5</text></svg></span>
-            <span class="rec-body"><b>넘버블록스 1-10 수학완구</b><span>매스링크 큐브 · 수세기·연산 놀이</span></span>
+            <span class="rec-body"><b>넘버블록스 1-10 수학완구</b><span>매스링크 큐브 기본 세트</span></span>
           </a>
-          <a class="rec-card" href="https://link.coupang.com/a/jF4nw3La2K" target="_blank" rel="noopener noreferrer">
-            <span class="rec-pic" aria-hidden="true"><svg viewBox="0 0 120 96" width="100%" height="100%"><rect width="120" height="96" fill="#F4EEE2"/><rect x="12" y="20" width="96" height="56" rx="16" fill="#E6D6C8"/><g font-family="Nunito,Arial,sans-serif" font-weight="900" font-size="9" text-anchor="middle"><circle cx="27" cy="36" r="9" fill="#B5806F"/><text x="27" y="39.5" fill="#FFFDF8">1</text><circle cx="49" cy="36" r="9" fill="#C3936B"/><text x="49" y="39.5" fill="#FFFDF8">2</text><circle cx="71" cy="36" r="9" fill="#BBA26E"/><text x="71" y="39.5" fill="#3B342B">3</text><circle cx="93" cy="36" r="9" fill="#8A9D82"/><text x="93" y="39.5" fill="#FFFDF8">4</text><circle cx="27" cy="59" r="9" fill="#8AA5B4"/><text x="27" y="62.5" fill="#FFFDF8">5</text><circle cx="49" cy="59" r="9" fill="#8E94B4"/><text x="49" y="62.5" fill="#FFFDF8">6</text><circle cx="71" cy="59" r="9" fill="#A291B6"/><text x="71" y="62.5" fill="#FFFDF8">7</text><circle cx="93" cy="59" r="9" fill="#BE97A6"/><text x="93" y="62.5" fill="#FFFDF8">8</text></g><circle cx="60" cy="14" r="4" fill="#8AA5B4"/></svg></span>
-            <span class="rec-body"><b>넘버블록스 센서리 버블 포퍼</b><span>눌러서 배우는 1~10 감각 교구</span></span>
-          </a>
-          <a class="rec-card" href="https://link.coupang.com/a/jF4pfWuBq0" target="_blank" rel="noopener noreferrer">
-            <span class="rec-pic" aria-hidden="true"><svg viewBox="0 0 120 96" width="100%" height="100%"><rect width="120" height="96" fill="#F4EEE2"/><rect x="16" y="26" width="26" height="34" rx="7" fill="#B5806F"/><circle cx="24" cy="39" r="4.5" fill="#FFFDF8"/><circle cx="33" cy="39" r="4.5" fill="#FFFDF8"/><circle cx="24" cy="40" r="2" fill="#3B342B"/><circle cx="33" cy="40" r="2" fill="#3B342B"/><rect x="20" y="60" width="6" height="12" rx="3" fill="#8E5746"/><rect x="32" y="60" width="6" height="12" rx="3" fill="#8E5746"/><rect x="47" y="18" width="28" height="40" rx="7" fill="#BBA26E"/><circle cx="56" cy="34" r="4.5" fill="#FFFDF8"/><circle cx="66" cy="34" r="4.5" fill="#FFFDF8"/><circle cx="56" cy="35" r="2" fill="#3B342B"/><circle cx="66" cy="35" r="2" fill="#3B342B"/><rect x="52" y="58" width="6" height="13" rx="3" fill="#6E5A22"/><rect x="64" y="58" width="6" height="13" rx="3" fill="#6E5A22"/><rect x="79" y="30" width="25" height="30" rx="7" fill="#8AA5B4"/><circle cx="87" cy="42" r="4" fill="#FFFDF8"/><circle cx="96" cy="42" r="4" fill="#FFFDF8"/><circle cx="87" cy="43" r="1.8" fill="#3B342B"/><circle cx="96" cy="43" r="1.8" fill="#3B342B"/><rect x="83" y="60" width="5" height="11" rx="2.5" fill="#4E6E80"/><rect x="95" y="60" width="5" height="11" rx="2.5" fill="#4E6E80"/></svg></span>
-            <span class="rec-body"><b>넘버블록스 미니 피규어팩</b><span>좋아하는 숫자 캐릭터 피규어</span></span>
+          <a class="rec-card" href="https://link.coupang.com/a/jF5bGr0bds" target="_blank" rel="noopener noreferrer">
+            <span class="rec-pic" aria-hidden="true"><svg viewBox="0 0 120 96" width="100%" height="100%"><rect width="120" height="96" fill="#F4EEE2"/><path d="M60 26 C48 19 34 19 22 24 v48 c12-5 26-5 38 2z" fill="#FFFDF8" stroke="#DDD4C3" stroke-width="2"/><path d="M60 26 C72 19 86 19 98 24 v48 c-12-5-26-5-38 2z" fill="#FFFDF8" stroke="#DDD4C3" stroke-width="2"/><path d="M60 26 v48" stroke="#DDD4C3" stroke-width="2"/><text x="32" y="44" font-family="Nunito,Arial,sans-serif" font-weight="900" font-size="14" fill="#B5806F">+</text><text x="44" y="44" font-family="Nunito,Arial,sans-serif" font-weight="900" font-size="14" fill="#8AA5B4">−</text><text x="32" y="60" font-family="Nunito,Arial,sans-serif" font-weight="900" font-size="13" fill="#8A9D82">×</text><text x="44" y="60" font-family="Nunito,Arial,sans-serif" font-weight="900" font-size="13" fill="#BBA26E">=</text><circle cx="75" cy="42" r="8" fill="#BE97A6"/><rect x="68" y="56" width="14" height="10" rx="4" fill="#8AA5B4"/><rect x="88" y="36" width="10" height="26" rx="3" fill="#BBA26E"/></svg></span>
+            <span class="rec-body"><b>대백과 수학 놀이북</b><span>재미있게 보는 수학 놀이책</span></span>
           </a>
         </div>
       </section>
@@ -590,7 +605,7 @@
           <button id="clearNo" class="btn sm ghost" type="button">취소</button>
         </div>
       </div>
-      <p class="foot-note">영상은 YouTube에서 재생돼요. 아이 이름과 기록은 이 기기에만 저장돼요.<br>각 채널의 공식 서비스가 아닌, 개인이 만든 무료 도구예요. 광고 없음.</p>
+      <p class="foot-note">영상은 YouTube에서 재생돼요. 아이 이름과 기록은 이 기기에만 저장돼요.<br>각 채널의 공식 서비스가 아닌, 개인이 만든 무료 도구예요.</p>
     </div>
 
     <div id="pickView" hidden>
@@ -628,7 +643,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="https://www.youtube.com/iframe_api"></script>
+<script async src="https://www.youtube.com/iframe_api"></script>
 <script>
 var SEASONS = [
   { key: "S1", name: "시즌 1", color: "#B5806F", emoji: "1️⃣" },
