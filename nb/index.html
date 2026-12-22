@@ -1046,7 +1046,7 @@ var epById = {}; EPISODES.forEach(function(e){ epById[e.id] = e; });
 var seasonByKey = {}; SEASONS.forEach(function(s){ seasonByKey[s.key] = s; });
 var settings = { main:'both', mode:'man', autoNext:true, dailyLimit:0, name:'', access:'open' };
 var room = 'S1', query = '', shuffle = false, selMode = false;
-var selected = {}, favs = {}, watchedToday = {}, picked = {}, seen = {}, history = [], toastTimer = null;
+var selected = {}, favs = {}, watchedToday = {}, picked = {}, seen = {}, histLog = [], toastTimer = null;
 /* 이 기기에만 저장한다. 키는 모두 nbmuse.* — 루트 넘버블록스 페이지의 nb.* 와 겹치지 않는다. */
 var LS='nbmuse.';
 function lsGet(k,d){ try{ var v=window.localStorage.getItem(LS+k); return v==null?d:JSON.parse(v); }catch(err){ return d; } }
@@ -1062,7 +1062,7 @@ function todayStr(){ var d=new Date(), p=function(n){ return (n<10?'0':'')+n; };
   var f=lsGet('favs',null); if(f && typeof f==='object') favs=f;
   var pk=lsGet('pick',null); if(pk && typeof pk==='object') picked=pk;
   var sn=lsGet('seen',null); if(sn && typeof sn==='object') seen=sn;
-  var hist=lsGet('history',null); if(hist && hist.length) history=hist;
+  var hist=lsGet('history',null); if(hist && hist.length) histLog=hist;
   var w=lsGet('watched',null);
   if(w && w.date===todayStr() && w.ids && typeof w.ids==='object') watchedToday=w.ids;
   if(!Object.keys(seen).length && w && w.ids && typeof w.ids==='object'){
@@ -1320,9 +1320,9 @@ function loadCurrent(){
   lsSet('watched', { date: todayStr(), ids: watchedToday });
   seen[e.id]=(seen[e.id]||0)+1;
   lsSet('seen', seen);
-  history.push({ d: todayStr(), id: e.id, lang: curLang });
-  if(history.length>500) history=history.slice(-500);
-  lsSet('history', history);
+  histLog.push({ d: todayStr(), id: e.id, lang: curLang });
+  if(histLog.length>500) histLog=histLog.slice(-500);
+  lsSet('history', histLog);
   stopCountdown(); $('pend').classList.remove('open');
   renderPlayerInfo(e);
   mountVideo(videoIdFor(e,curLang));
@@ -1586,7 +1586,7 @@ function weekHasHistory(){
     var cut=new Date(); cut.setDate(cut.getDate()-6);
     var p=function(n){ return (n<10?'0':'')+n; };
     var cutS=cut.getFullYear()+'-'+p(cut.getMonth()+1)+'-'+p(cut.getDate());
-    for(var i=0;i<history.length;i++){ if(history[i] && history[i].d>=cutS) return true; }
+    for(var i=0;i<histLog.length;i++){ if(histLog[i] && histLog[i].d>=cutS) return true; }
   }catch(err){}
   return false;
 }
@@ -1827,7 +1827,7 @@ function saveSettings(){
   render(); toast('설정을 저장했어요');
 }
 function clearHistory(){
-  seen={}; watchedToday={}; history=[];
+  seen={}; watchedToday={}; histLog=[];
   lsSet('seen',{}); lsSet('watched',{date:todayStr(),ids:{}}); lsSet('history',[]);
   $('clearConfirm').hidden=true;
   if(D) renderSettings();
