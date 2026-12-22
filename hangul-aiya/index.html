@@ -1489,6 +1489,10 @@ function showPlayerFail(vid){
     '<button type="button" id="pfailRetry">↺ 다시 시도</button></div></div>';
   $('pfailRetry').addEventListener('click', function(){ mountVideo(vid); });
 }
+/* numble-card 처럼 자막은 기본으로 꺼 둔다(cc_load_policy 3 + captions 모듈 내림) */
+function ccOff(p){
+  try { p.unloadModule('captions'); p.unloadModule('cc'); } catch(e){}
+}
 /* 최소 폴백: YT.Player API 로딩이 실패했을 때만 nocookie embed iframe (sandbox 없음) */
 function fallbackFrame(vid, seq){
   if (seq !== mountSeq) return;
@@ -1522,10 +1526,9 @@ function mountVideo(vid){
           onReady: function(){
             if (ytPlayer !== pl) return;
             usingApi = true;
-            /* numble-card 처럼 자막은 기본으로 꺼 둔다(cc_load_policy 3) */
-            try { pl.unloadModule('captions'); pl.unloadModule('cc'); } catch(e){}
+            ccOff(pl);
           },
-          onStateChange: function(){},
+          onStateChange: function(ev){ if (ev && ev.data === 1) ccOff(pl); },
           onError: function(){
             if (ytPlayer !== pl) return;
             setTimeout(function(){ if (ytPlayer === pl) showPlayerFail(pl.__vid); }, 300);

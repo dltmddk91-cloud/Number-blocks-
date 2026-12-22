@@ -1620,6 +1620,13 @@ function fallbackFrame(vid,seq){
     'allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" '+
     'allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
 }
+function applyCCto(p){
+  try{
+    if(ccOn){ p.loadModule('captions');
+      p.setOption('captions','track',{languageCode:curLang==='ko'?'ko':'en'}); }
+    else { p.unloadModule('captions'); p.unloadModule('cc'); }
+  }catch(err){}
+}
 
 function loadCurrent(){
   var e=curEp(); if(!e) return;
@@ -1679,13 +1686,13 @@ function mountVideo(vid){
             if(ytPlayer!==pl) return;
             usingApi=true;
             try{ ev.target.setPlaybackRate(speeds[speedIdx]); }catch(err){}
-            try{
-              if(ccOn){ ev.target.loadModule('captions');
-                ev.target.setOption('captions','track',{languageCode:curLang==='ko'?'ko':'en'}); }
-              else { ev.target.unloadModule('captions'); ev.target.unloadModule('cc'); }
-            }catch(err){}
+            applyCCto(ev.target);
           },
-          onStateChange:function(ev){ if(ytPlayer===pl&&ev.data===0) onEnded(); },
+          onStateChange:function(ev){
+            if(ytPlayer!==pl) return;
+            if(ev.data===1) applyCCto(ev.target);
+            if(ev.data===0) onEnded();
+          },
           onError:function(ev){
             if(ytPlayer!==pl) return;
             setTimeout(function(){ if(ytPlayer===pl) showPlayFail(pl.__vid); },300);
