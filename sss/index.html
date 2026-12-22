@@ -1502,7 +1502,12 @@ function mountVideo(vid){
         videoId: vid,
         playerVars: ytPlayerVars(),
         events: {
-          onReady: function(){ if (ytPlayer === pl) usingApi = true; },
+          onReady: function(){
+            if (ytPlayer !== pl) return;
+            usingApi = true;
+            /* numble-card 처럼 자막은 기본으로 꺼 둔다(cc_load_policy 3) */
+            try { pl.unloadModule('captions'); pl.unloadModule('cc'); } catch(e){}
+          },
           onStateChange: function(){},
           onError: function(){
             if (ytPlayer !== pl) return;
