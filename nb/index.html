@@ -675,10 +675,6 @@ img.av{display:block;object-fit:cover;background:none;border:0;box-shadow:none}
         <b>넘버블록스</b>
         <span id="nowPos" class="p-pos" aria-live="polite"></span>
       </div>
-      <div class="tbtns">
-        <button class="ccbtn" id="speedBtn" type="button" aria-label="재생 속도">1×</button>
-        <button class="ccbtn" id="ccBtn" type="button" aria-pressed="false"><i>CC</i><span class="lbl">자막</span></button>
-      </div>
     </header>
     <div class="pwrap">
       <div class="pbox" id="pbox"></div>
@@ -1548,7 +1544,7 @@ $('shuffleBtn').addEventListener('click',function(){ shuffle=!shuffle; render();
 
 var queue=[], qIndex=0, curLang='ko';
 var ytPlayer=null, usingApi=false;
-var speedIdx=0, speeds=[1,0.85,1.15], ccOn=false, countdownTimer=null;
+var countdownTimer=null;
 var ytReadyCbs=[], mountSeq=0;
 window.onYouTubeIframeAPIReady=function(){
   var cbs=ytReadyCbs; ytReadyCbs=[];
@@ -1621,11 +1617,8 @@ function fallbackFrame(vid,seq){
     'allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
 }
 function applyCCto(p){
-  try{
-    if(ccOn){ p.loadModule('captions');
-      p.setOption('captions','track',{languageCode:curLang==='ko'?'ko':'en'}); }
-    else { p.unloadModule('captions'); p.unloadModule('cc'); }
-  }catch(err){}
+  /* 자막은 늘 꺼 둠 — CC 버튼은 없앴고, cc_load_policy:3 과 함께 기본 꺼짐을 유지한다 */
+  try{ p.unloadModule('captions'); p.unloadModule('cc'); }catch(err){}
 }
 
 function loadCurrent(){
@@ -1685,7 +1678,7 @@ function mountVideo(vid){
           onReady:function(ev){
             if(ytPlayer!==pl) return;
             usingApi=true;
-            try{ ev.target.setPlaybackRate(speeds[speedIdx]); }catch(err){}
+            try{ ev.target.playVideo(); }catch(err){}
             applyCCto(ev.target);
           },
           onStateChange:function(ev){
@@ -1751,26 +1744,6 @@ $('pendStop').addEventListener('click',function(){
 });
 $('pendNext').addEventListener('click',function(){ stopCountdown(); goTo(qIndex+1); });
 $('pendAgain').addEventListener('click',function(){ $('againBtn').click(); });
-
-$('speedBtn').addEventListener('click',function(){
-  speedIdx=(speedIdx+1)%speeds.length;
-  $('speedBtn').textContent=speeds[speedIdx]+'×';
-  if(usingApi&&ytPlayer&&ytPlayer.setPlaybackRate){
-    try{ ytPlayer.setPlaybackRate(speeds[speedIdx]); }catch(err){}
-  }
-});
-$('ccBtn').addEventListener('click',function(){
-  ccOn=!ccOn;
-  $('ccBtn').classList.toggle('on',ccOn);
-  $('ccBtn').setAttribute('aria-pressed',ccOn?'true':'false');
-  if(usingApi&&ytPlayer){
-    try{
-      if(ccOn){ ytPlayer.loadModule('captions');
-        ytPlayer.setOption('captions','track',{languageCode:curLang==='ko'?'ko':'en'}); }
-      else ytPlayer.unloadModule('captions');
-    }catch(err){}
-  }
-});
 
 function closeSearch(){
   $('sbox').classList.remove('open');
