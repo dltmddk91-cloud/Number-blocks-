@@ -1,0 +1,5 @@
+# 대소문자 변형 경로를 정확한 경로로 301 리다이렉트
+/number-blocks /Number-blocks/ 301
+/number-blocks/* /Number-blocks/:splat 301
+/super-phonics-hangul /Super-phonics-hangul/ 301
+/super-phonics-hangul/* /Super-phonics-hangul/:splat 301
