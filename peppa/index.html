@@ -375,6 +375,35 @@ h1{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(21p
   .play.big.rot-land .bigbar.top{top:6px}
   .play.big.rot-land .bigbar.bot{bottom:6px}
 }
+
+/* ---------- 2026-12-28 오늘 도트 알약 · 오늘은 여기까지 화면 · 엄마가 더 열어 주기 ---------- */
+.list-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:0 2px 8px;min-height:28px}
+.list-row .list-meta{margin:0;min-height:0}
+.daypill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:100px;background:var(--card);border:1.5px solid var(--line);font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap;line-height:1}
+.daypill span{font-size:12px;font-weight:700;color:var(--muted)}
+.daypill i{width:8px;height:8px;border-radius:50%;background:#E2DACA;display:inline-block;flex:none}
+.daypill i.on{background:var(--accent)}
+.daypill em{font-style:normal;color:var(--ink);font-variant-numeric:tabular-nums}
+.daylock{grid-column:1/-1;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;min-height:300px;padding:36px 18px 34px;border-radius:26px;background:linear-gradient(180deg,#25315A 0%,#3B4C85 100%);color:#fff;margin:2px 0 0}
+.daylock .dayart{width:136px;height:88px;display:block;margin-bottom:2px}
+.daylock .daymoon{animation:dayfloat 3.6s ease-in-out infinite}
+@keyframes dayfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.daylock-t{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(26px,4.6vw,34px);line-height:1.15;color:#fff}
+.daylock-s{font-size:15px;font-weight:600;color:#CFD7F3}
+.daylock-btn{margin-top:18px;display:inline-flex;align-items:center;gap:7px;border:0;border-radius:100px;padding:12px 22px;background:rgba(255,255,255,.16);color:#fff;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
+.daylock-btn svg{width:16px;height:16px;flex:none}
+.daylock-btn:active{transform:translateY(1px)}
+#more{align-items:center;padding:20px}
+.more-sheet{width:100%;max-width:360px;background:var(--sheet);border-radius:24px;padding:26px 20px 20px;box-shadow:0 12px 36px rgba(50,40,25,.20);text-align:center}
+.more-sheet h2{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:23px;line-height:1.25;margin:0 0 18px;color:var(--ink)}
+.more-row{display:flex;align-items:center;justify-content:center;gap:10px}
+.more-row input{width:88px;height:56px;border-radius:16px;border:1.5px solid var(--line);background:var(--input);color:var(--ink);font:inherit;font-family:'Jua','Pretendard',sans-serif;font-size:26px;text-align:center;padding:0;-webkit-appearance:none;appearance:none}
+.more-row input:focus{outline:0;border-color:var(--accent)}
+.more-row span{font-size:16px;font-weight:700;color:var(--ink)}
+.more-acts{display:flex;gap:10px;margin-top:22px}
+.more-acts .btn{flex:1;min-height:50px;font-size:16px;border-radius:16px}
+@media (prefers-color-scheme: dark){.daypill i{background:#4A4438}}
+@media (prefers-reduced-motion: reduce){.daylock .daymoon{animation:none}}
 </style>
 </head>
 <body>
@@ -396,17 +425,22 @@ h1{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(21p
         <input id="q" type="search" autocomplete="off" placeholder="영상 찾기" aria-label="영상 찾기 (제목·설명)">
         <button id="qClear" class="q-clear" type="button" aria-label="검색 닫기">✕</button>
       </div>
-      <div id="todayChip" class="today" aria-live="polite">오늘 0/5편</div>
       <button id="setBtn" class="setbtn" type="button" aria-label="어른 설정 열기"><span class="setbtn-t">설정</span></button>
     </div>
   </header>
 
   <nav id="tabs" class="tabs" aria-label="묶음 고르기"></nav>
-  <div id="listMeta" class="list-meta" aria-live="polite"></div>
-
-  <div id="limitBanner" class="limit" role="status" hidden>
-    <div><b>오늘은 여기까지!</b><span id="limitText"></span></div>
+  <div id="listRow" class="list-row">
+    <span id="listMeta" class="list-meta" aria-live="polite"></span>
+    <div id="todayChip" class="daypill" aria-live="polite" hidden></div>
   </div>
+
+  <section id="dayLock" class="daylock" role="status" hidden>
+    <svg class="dayart" viewBox="0 0 160 104" aria-hidden="true"><g class="daymoon"><path fill="#F3E4B8" fill-rule="evenodd" d="M84 18a24 24 0 1 0 0 48 24 24 0 1 0 0-48Zm9 5a19 19 0 1 1 0 38 19 19 0 1 1 0-38Z"/></g><g fill="#EDE0BC"><circle cx="30" cy="24" r="2" opacity=".55"/><circle cx="52" cy="14" r="1.2" opacity=".4"/><circle cx="128" cy="20" r="1.8" opacity=".5"/><circle cx="142" cy="46" r="1.2" opacity=".35"/><circle cx="20" cy="50" r="1.4" opacity=".4"/></g><path fill="#4A5C96" opacity=".9" d="M0 104V84c14-9 30-11 46-6 14-8 32-9 46-2 15-7 34-6 48 4 8-4 15-5 20-4v28Z"/><path fill="#3F4F86" d="M0 104V94c18-7 36-7 54 0 18-6 38-6 56 0 18-5 36-4 50 2v8Z"/></svg>
+    <b class="daylock-t">오늘은 여기까지!</b>
+    <span id="dayLockSub" class="daylock-s"></span>
+    <button id="moreBtn" class="daylock-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>엄마가 더 열어 주기</button>
+  </section>
 
   <main id="grid" class="grid" aria-label="영상 카드">
 <article class="card" data-ep="UgA0wI1hjOk" data-g="A" style="--sc:#C58AA0;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=UgA0wI1hjOk" target="_blank" rel="noopener noreferrer" data-ep="UgA0wI1hjOk" aria-label="Muddy Puddles — 여기서 재생"><img src="https://i.ytimg.com/vi/UgA0wI1hjOk/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">우리 집 하루</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=UgA0wI1hjOk" target="_blank" rel="noopener noreferrer" data-ep="UgA0wI1hjOk" aria-label="Muddy Puddles — 여기서 재생"><span class="ttl">Muddy Puddles</span><span class="desc">비가 그치자 페파와 조지가 진흙 웅덩이에서 신나게 뛰어요</span></a></div></article>
@@ -572,6 +606,21 @@ h1{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(21p
   </div>
 </div>
 
+<!-- 오늘 더 열어 주기 -->
+<div id="more" class="overlay" hidden>
+  <div class="more-sheet" role="dialog" aria-modal="true" aria-labelledby="moreTitle">
+    <h2 id="moreTitle">오늘 몇 편 더 열어 줄까요?</h2>
+    <div class="more-row">
+      <input id="moreN" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="1" autocomplete="off" aria-label="오늘 더 열어 줄 편 수">
+      <span>편 더</span>
+    </div>
+    <div class="more-acts">
+      <button id="moreNo" class="btn ghost" type="button">닫기</button>
+      <button id="moreYes" class="btn primary" type="button">열어 주기</button>
+    </div>
+  </div>
+</div>
+
 <!-- 어른 설정 -->
 <div id="settings" class="overlay" hidden>
   <div class="set-sheet" role="dialog" aria-modal="true" aria-label="영상 카드 설정">
@@ -713,7 +762,7 @@ var LS = {
   del: function(k){ try { window.localStorage.removeItem(k); } catch(e){} },
   keys: function(){ var a = []; try { for (var i=0;i<window.localStorage.length;i++) a.push(window.localStorage.key(i)); } catch(e){} return a; }
 };
-var KEY = { name:'peppa.name', mode:'peppa.mode', limit:'peppa.limit', pick:'peppa.pick.', seen:'peppa.seen.', watch:'peppa.watch.' };
+var KEY = { name:'peppa.name', mode:'peppa.mode', limit:'peppa.limit', pick:'peppa.pick.', seen:'peppa.seen.', watch:'peppa.watch.', extra:'peppa.extra.' };
 
 function ymd(d){
   var y = d.getFullYear(), m = d.getMonth()+1, dd = d.getDate();
@@ -729,7 +778,7 @@ function normLimit(v){
 function cloneSet(o){ var r = {}; for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) r[k] = 1; return r; }
 function setLen(o){ var n = 0; for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) n++; return n; }
 
-var S = { name:'', mode:'open', limit:5, pick:{}, seen:{}, today:[], group:'ALL', q:'' };
+var S = { name:'', mode:'open', limit:5, extra:0, pick:{}, seen:{}, today:[], group:'ALL', q:'' };
 var D = null;
 var TODAY = todayStr();
 
@@ -741,6 +790,9 @@ function loadToday(){
     var a = raw ? JSON.parse(raw) : [];
     if (Array.isArray(a)) S.today = a.filter(function(x){ return typeof x === 'string' && x; });
   } catch(e){}
+  /* 오늘 엄마가 더 열어 준 편수 (자정이 지나면 날짜 키가 바뀌어 저절로 0) */
+  S.extra = parseInt(LS.get(KEY.extra + TODAY), 10);
+  if (!(S.extra > 0)) S.extra = 0;
 }
 function loadAll(){
   var n = LS.get(KEY.name);
@@ -778,7 +830,8 @@ function durText(d){
 function poolFor(mode, pick){
   return EP.filter(function(x){ return mode !== 'locked' || !!pick[x.yt]; });
 }
-function isLimitReached(){ return S.limit > 0 && S.today.length >= S.limit; }
+function dayTotal(){ return S.limit + S.extra; }
+function isLimitReached(){ return S.limit > 0 && S.today.length >= dayTotal(); }
 
 /* ---------- 썸네일 (유튜브 공식 썸네일 URL) ---------- */
 function thumbUrl(vid){
@@ -823,17 +876,37 @@ function renderChrome(){
   var g = $('greet');
   if (S.name) g.innerHTML = '<b>' + esc(S.name) + '</b>의 영상 카드';
   else g.textContent = '영상 카드';
-  var n = S.today.length, lim = S.limit, chip = $('todayChip');
-  chip.textContent = lim > 0 ? ('오늘 ' + n + '/' + lim + '편') : ('오늘 ' + n + '편');
-  var reached = lim > 0 && n >= lim;
-  chip.classList.toggle('done', reached);
-  var lb = $('limitBanner');
-  lb.hidden = !reached;
-  if (reached) $('limitText').textContent = '오늘 ' + lim + '편 다 봤어요(' + n + '/' + lim + '). 내일 또 만나요!';
+  /* 오늘 몇 편 봤는지 도트 알약 (오늘 ●●●○) — 제한 없음이면 숨긴다 */
+  var chip = $('todayChip');
+  if (S.limit <= 0) { chip.hidden = true; chip.innerHTML = ''; return; }
+  var tot = dayTotal(), done = Math.min(S.today.length, tot), h = '';
+  if (tot <= 5) {
+    for (var i = 0; i < tot; i++) h += '<i' + (i < done ? ' class="on"' : '') + '></i>';
+  } else {
+    h = '<em>' + done + ' / ' + tot + '편</em>';
+  }
+  chip.innerHTML = '<span>오늘</span>' + h;
+  chip.classList.toggle('done', done >= tot);
+  chip.hidden = false;
 }
 
 function renderGrid(){
   syncDay();
+  /* 오늘 몫을 다 봤으면 카드 목록 대신 '오늘은 여기까지' 화면 */
+  if (isLimitReached()) {
+    $('tabs').hidden = true;
+    $('listRow').hidden = true;
+    $('grid').hidden = true;
+    $('empty').hidden = true;
+    $('dayLockSub').textContent = dayTotal() + '편 다 봤어요 · 내일 또 만나요';
+    $('dayLock').hidden = false;
+    renderChrome();
+    return;
+  }
+  $('tabs').hidden = false;
+  $('listRow').hidden = false;
+  $('grid').hidden = false;
+  $('dayLock').hidden = true;
   var q = S.q.trim().toLowerCase();
   var refs = cardRefs();
   var count = 0;
@@ -896,18 +969,17 @@ function showToast(msg){
   clearTimeout(toastTimer);
   toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2200);
 }
-function pulseLimit(){
-  var lb = $('limitBanner');
-  if (lb.hidden) return;
-  lb.classList.remove('pulse'); void lb.offsetWidth; lb.classList.add('pulse');
-}
 function cleanupOldWatch(){
   try {
     var cut = ymd(new Date(Date.now() - 30*86400000));
     LS.keys().forEach(function(k){
-      if (k && k.indexOf(KEY.watch) === 0) {
+      if (!k) return;
+      if (k.indexOf(KEY.watch) === 0) {
         var d = k.slice(KEY.watch.length);
         if (/^\d{4}-\d{2}-\d{2}$/.test(d) && d < cut) LS.del(k);
+      } else if (k.indexOf(KEY.extra) === 0) {
+        var d2 = k.slice(KEY.extra.length);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(d2) && d2 < cut) LS.del(k);
       }
     });
   } catch(e){}
@@ -956,7 +1028,9 @@ function buildGateKeys(){
     return '<button type="button" data-gk="' + k + '"' + (k === '⌫' ? ' aria-label="지우기"' : '') + '>' + k + '</button>';
   }).join('');
 }
-function openGate(){
+var gateNext = null;
+function openGate(next){
+  gateNext = (next === 'more') ? 'more' : null;
   clearGateTimer();
   gAns = 21 + Math.floor(Math.random()*78);
   gIn = ''; gWrong = 0; gLockUntil = 0;
@@ -970,6 +1044,7 @@ function closeGate(){
   clearGateTimer();
   $('gate').hidden = true;
   gIn = '';
+  gateNext = null;
 }
 function gateDraw(){
   var cells = $('gateSlots').children;
@@ -987,7 +1062,9 @@ function gKey(k){
   gateDraw();
   if (gIn.length < 2) return;
   if (parseInt(gIn, 10) === gAns) {
-    gWrong = 0; closeGate(); openSettings(); return;
+    gWrong = 0; var nx = gateNext; closeGate();
+    if (nx === 'more') openMore(); else openSettings();
+    return;
   }
   gWrong++;
   var wait = gWrong >= 3 ? 30 : 2;
@@ -1031,7 +1108,8 @@ function bestGroup(){
   return best;
 }
 function limHintText(){
-  return (D.limit > 0 ? ('하루 ' + D.limit + '편까지 · ') : '비워 두면 제한 없어요 · ') + '오늘 ' + S.today.length + '편 봤어요';
+  return (D.limit > 0 ? ('하루 ' + D.limit + '편까지 · ') : '비워 두면 제한 없어요 · ') + '오늘 ' + S.today.length + '편 봤어요'
+    + (S.extra > 0 ? ' · 더 열어 준 ' + S.extra + '편' : '');
 }
 function renderReport(){
   $('repSeen').textContent = setLen(S.seen) + '편';
@@ -1200,6 +1278,29 @@ function closeSettings(){
   D = null;
   $('settings').hidden = true;
 }
+
+/* ---------- 오늘 몇 편 더 열어 줄까요? (엄마 문을 지나는 길) ---------- */
+function openMore(){
+  $('moreN').value = '1';
+  $('more').hidden = false;
+  try { $('moreN').focus(); if ($('moreN').select) $('moreN').select(); } catch(e){}
+}
+function closeMore(){
+  $('more').hidden = true;
+}
+function doMore(){
+  var raw = String($('moreN').value || '').replace(/[^0-9]/g, '');
+  var n = parseInt(raw, 10);
+  if (!(n > 0)) n = 1;
+  if (n > 99) n = 99;
+  syncDay();
+  S.extra = (S.extra || 0) + n;
+  LS.set(KEY.extra + TODAY, String(S.extra));
+  $('more').hidden = true;
+  renderTabs();
+  renderGrid();
+  showToast(n + '편을 더 열어 주었어요');
+}
 function applySetDiff(cur, draft, prefix){
   var curKeys = Object.keys(cur), draftKeys = Object.keys(draft), i, id;
   for (i = 0; i < draftKeys.length; i++) {
@@ -1226,11 +1327,11 @@ function saveSettings(){
   showToast('저장했어요');
 }
 function clearHistory(){
-  var ks = LS.keys().filter(function(k){ return k && (k.indexOf(KEY.watch) === 0 || k.indexOf(KEY.seen) === 0); });
+  var ks = LS.keys().filter(function(k){ return k && (k.indexOf(KEY.watch) === 0 || k.indexOf(KEY.seen) === 0 || k.indexOf(KEY.extra) === 0); });
   ks.forEach(function(k){ LS.del(k); });
-  S.seen = {}; S.today = [];
+  S.seen = {}; S.today = []; S.extra = 0;
   $('clearConfirm').hidden = true;
-  renderChrome();
+  renderGrid();
   if (D) renderSettings();
   showToast('들은 기록을 지웠어요');
 }
@@ -1327,7 +1428,7 @@ function openPlayer(yt){
   syncDay();
   if (isLimitReached()) {
     showToast('오늘은 여기까지! 내일 또 만나요');
-    pulseLimit();
+    renderGrid();
     return;
   }
   var list = visibleYtList();
@@ -1441,7 +1542,7 @@ function stepPlayer(d){
   syncDay();
   if (isLimitReached()) {
     showToast('오늘은 여기까지! 내일 또 만나요');
-    pulseLimit();
+    renderGrid();
     return;
   }
   showPlayerAt(ni);
@@ -1470,6 +1571,7 @@ function closePlayer(fromPop){
   document.body.style.overflow = '';
   var y = PL.scrollY, pushed = PL.pushed;
   PL.yt = ''; PL.vid = ''; PL.list = []; PL.idx = -1; PL.pushed = false; PL.scrollY = 0;
+  renderGrid();
   if (y > 0) { try { if (window.scrollTo) window.scrollTo(0, y); } catch(e){} }
   if (!fromPop && pushed && histOk) { try { window.history.back(); } catch(e){} }
 }
@@ -1503,6 +1605,14 @@ function init(){
   $('luckyBtn').addEventListener('click', luckyPick);
   $('gateClose').addEventListener('click', closeGate);
   $('gate').addEventListener('click', function(e){ if (e.target === $('gate')) closeGate(); });
+  $('moreBtn').addEventListener('click', function(){ openGate('more'); });
+  $('moreNo').addEventListener('click', closeMore);
+  $('moreYes').addEventListener('click', doMore);
+  $('more').addEventListener('click', function(e){ if (e.target === $('more')) closeMore(); });
+  $('moreN').addEventListener('input', function(){
+    var v = this.value.replace(/[^0-9]/g, '').slice(0, 2);
+    if (this.value !== v) this.value = v;
+  });
   $('settings').addEventListener('click', function(e){ if (e.target === $('settings')) closeSettings(); });
   $('setClose').addEventListener('click', closeSettings);
   $('closeBtn').addEventListener('click', closeSettings);
@@ -1575,6 +1685,7 @@ function init(){
   document.addEventListener('keydown', function(e){
     if (e.key !== 'Escape') return;
     if (!$('player').hidden) { if (isBig()) exitBig(); else closePlayer(); }
+    else if (!$('more').hidden) closeMore();
     else if (!$('gate').hidden) closeGate();
     else if (!$('settings').hidden) {
       if (D && D.view !== 'settings') closePicker();

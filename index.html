@@ -656,6 +656,40 @@ img.av{display:block;object-fit:cover;background:none;border:0;box-shadow:none}
   .play.big.rot-land .bigbar.top{top:6px}
   .play.big.rot-land .bigbar.bot{bottom:6px}
 }
+
+/* ---------- 2026-12-28 오늘 도트 알약 · 오늘은 여기까지 화면 · 엄마가 더 열어 주기 ---------- */
+.wkhd .roomrow{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-top:2px}
+.wkhd .roomrow .s{margin-top:0}
+.daypill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:100px;background:var(--card);border:1.5px solid var(--line);font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap;line-height:1}
+.daypill span{font-size:12px;font-weight:700;color:var(--muted)}
+.daypill i{width:8px;height:8px;border-radius:50%;background:#E2DACA;display:inline-block;flex:none}
+.daypill i.on{background:var(--accent)}
+.daypill em{font-style:normal;color:var(--ink);font-variant-numeric:tabular-nums}
+.daylock{grid-column:1/-1;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;min-height:300px;padding:36px 18px 34px;border-radius:26px;background:linear-gradient(180deg,#25315A 0%,#3B4C85 100%);color:#fff}
+.daylock .dayart{width:136px;height:88px;display:block;margin-bottom:2px}
+.daylock .daymoon{animation:dayfloat 3.6s ease-in-out infinite}
+@keyframes dayfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.daylock-t{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(26px,4.6vw,34px);line-height:1.15;color:#fff}
+.daylock-s{font-size:15px;font-weight:600;color:#CFD7F3}
+.daylock-btn{margin-top:18px;display:inline-flex;align-items:center;gap:7px;border:0;border-radius:100px;padding:12px 22px;background:rgba(255,255,255,.16);color:#fff;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
+.daylock-btn svg{width:16px;height:16px;flex:none}
+.daylock-btn:active{transform:translateY(1px)}
+.sheet.gate.more{padding-bottom:1.4rem}
+.sheet.gate.more h3{font-size:1.55rem}
+.gate.more .dset{display:flex;align-items:center;justify-content:center;gap:.6rem;margin-top:1.3rem}
+.gate.more .dset input{width:5.5rem;height:3.2rem;border-radius:1rem;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-family:'Jua',sans-serif;font-size:1.7rem;text-align:center;padding:0;-webkit-appearance:none;appearance:none}
+.gate.more .dset input:focus{outline:0;border-color:var(--accent)}
+.gate.more .dset span{font-size:1.1rem;font-weight:700;color:var(--muted)}
+.gate.more .mbtns{display:flex;gap:.7rem;margin-top:1.5rem}
+.gate.more .mbtns button{flex:1;min-height:3.1rem;padding:.7rem 1rem;border-radius:1.1rem;font:inherit;font-size:1.1rem;font-weight:700;cursor:pointer;border:0}
+.gate.more .mbtns .go{background:var(--sel-line);color:#FFFDF8}
+.gate.more .mbtns .gh{background:var(--soft);color:var(--ink);border:1.5px solid var(--line)}
+@media (prefers-color-scheme: dark){
+  .daypill i{background:#4A4438}
+  .gate.more .mbtns .go{color:#2A1D17}
+  .gate.more .dset input{background:var(--card);border-color:var(--line);color:var(--ink)}
+}
+@media (prefers-reduced-motion: reduce){.daylock .daymoon{animation:none}}
 </style>
 </head>
 <body>
@@ -679,7 +713,7 @@ img.av{display:block;object-fit:cover;background:none;border:0;box-shadow:none}
   <section class="wkhd">
     <div>
       <b id="roomTitle">시즌 1</b>
-      <span class="s">카드를 꾹 누르면 골라서 볼 수 있어요</span>
+      <div class="roomrow"><span class="s">카드를 꾹 누르면 골라서 볼 수 있어요</span><div id="wDay" class="daypill" aria-live="polite" hidden></div></div>
     </div>
     <div class="r">
       <button class="shufbtn" id="shuffleBtn" aria-pressed="false" aria-label="섞기">
@@ -924,11 +958,11 @@ img.av{display:block;object-fit:cover;background:none;border:0;box-shadow:none}
   </div>
 </div>
 
-<div class="dim" id="moonDim">
-  <div class="sheet moon" role="dialog" aria-label="오늘은 여기까지">
-    <h3>오늘은 여기까지</h3>
-    <p class="sub">오늘 볼 영상을 다 봤어요. 내일 또 만나요!</p>
-    <div class="sbtns"><button class="go" id="moonOk">알겠어요</button></div>
+<div class="dim" id="moreDim">
+  <div class="sheet gate more" role="dialog" aria-modal="true" aria-labelledby="moreTitle">
+    <h3 id="moreTitle">오늘 몇 편 더 열어 줄까요?</h3>
+    <div class="dset"><input type="text" id="moreN" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="1" autocomplete="off" aria-label="오늘 더 열어 줄 편 수"><span>편 더</span></div>
+    <div class="mbtns"><button type="button" class="gh" id="moreNo">닫기</button><button type="button" class="go" id="moreYes">열어 주기</button></div>
   </div>
 </div>
 
@@ -1335,10 +1369,12 @@ var THUMBS={
 var $ = function(id){ return document.getElementById(id); };
 var epById = {}; EPISODES.forEach(function(e){ epById[e.id] = e; });
 var seasonByKey = {}; SEASONS.forEach(function(s){ seasonByKey[s.key] = s; });
-var settings = { main:'both', mode:'man', autoNext:true, dailyLimit:0, name:'', access:'open' };
+var settings = { main:'both', mode:'man', autoNext:true, dailyLimit:5, name:'', access:'open' };
 /* 첫 화면은 언제나 '전체' — 설정에서 열어 둔 시즌이 한 화면에 차례로 펼쳐진다. */
 var room = 'ALL', query = '', shuffle = false, selMode = false;
 var selected = {}, favs = {}, watchedToday = {}, picked = {}, seen = {}, histLog = [], toastTimer = null;
+/* 오늘 엄마가 더 열어 준 편수와 오늘 날짜 — 자정이 지나면 저절로 비운다 */
+var extraToday = 0, watchedDay = '';
 /* 이 기기에만 저장한다. 키는 모두 nbmuse.* — 루트 넘버블록스 페이지의 nb.* 와 겹치지 않는다. */
 var LS='nbmuse.';
 function lsGet(k,d){ try{ var v=window.localStorage.getItem(LS+k); return v==null?d:JSON.parse(v); }catch(err){ return d; } }
@@ -1357,6 +1393,9 @@ function todayStr(){ var d=new Date(), p=function(n){ return (n<10?'0':'')+n; };
   var hist=lsGet('history',null); if(hist && hist.length) histLog=hist;
   var w=lsGet('watched',null);
   if(w && w.date===todayStr() && w.ids && typeof w.ids==='object') watchedToday=w.ids;
+  watchedDay=todayStr();
+  var ex=lsGet('extra',null);
+  if(ex && ex.date===todayStr() && ex.n>0) extraToday=parseInt(ex.n,10)||0;
   if(!Object.keys(seen).length && w && w.ids && typeof w.ids==='object'){
     Object.keys(w.ids).forEach(function(id){ if(w.ids[id]) seen[id]=1; });
   }
@@ -1468,7 +1507,37 @@ function cardHtml(e){
   return h+'</article>';
 }
 
+var DAY_ART='<svg class="dayart" viewBox="0 0 160 104" aria-hidden="true"><g class="daymoon"><path fill="#F3E4B8" fill-rule="evenodd" d="M84 18a24 24 0 1 0 0 48 24 24 0 1 0 0-48Zm9 5a19 19 0 1 1 0 38 19 19 0 1 1 0-38Z"/></g><g fill="#EDE0BC"><circle cx="30" cy="24" r="2" opacity=".55"/><circle cx="52" cy="14" r="1.2" opacity=".4"/><circle cx="128" cy="20" r="1.8" opacity=".5"/><circle cx="142" cy="46" r="1.2" opacity=".35"/><circle cx="20" cy="50" r="1.4" opacity=".4"/></g><path fill="#4A5C96" opacity=".9" d="M0 104V84c14-9 30-11 46-6 14-8 32-9 46-2 15-7 34-6 48 4 8-4 15-5 20-4v28Z"/><path fill="#3F4F86" d="M0 104V94c18-7 36-7 54 0 18-6 38-6 56 0 18-5 36-4 50 2v8Z"/></svg>';
+var LOCK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>';
+function syncDay(){
+  var t=todayStr();
+  if(watchedDay!==t){ watchedDay=t; watchedToday={}; extraToday=0; }
+}
+function dayTotal(){ return Math.max(0,parseInt(settings.dailyLimit,10)||0)+extraToday; }
+function dayOver(){ return (parseInt(settings.dailyLimit,10)||0)>0 && todayCount()>=dayTotal(); }
+function renderDayPill(){
+  var b=$('wDay'); if(!b) return;
+  var lim=parseInt(settings.dailyLimit,10)||0;
+  if(lim<=0){ b.hidden=true; b.innerHTML=''; return; }
+  var tot=dayTotal(), n=Math.min(todayCount(),tot), h='';
+  if(tot<=5){ for(var i=0;i<tot;i++) h+='<i'+(i<n?' class="on"':'')+'></i>'; }
+  else h='<em>'+n+' / '+tot+'편</em>';
+  b.innerHTML='<span>오늘</span>'+h; b.hidden=false; b.classList.toggle('done',n>=tot);
+}
+function renderDayLock(){
+  $('chips').hidden=true;
+  var hd=document.querySelector('.wkhd'); if(hd) hd.hidden=true;
+  var tiles=$('tiles'); tiles.classList.remove('selmode');
+  tiles.innerHTML='<div class="daylock" role="status">'+DAY_ART+'<b class="daylock-t">오늘은 여기까지!</b><span class="daylock-s">'+dayTotal()+'편 다 봤어요 · 내일 또 만나요</span><button id="moreBtn" type="button" class="daylock-btn">'+LOCK_SVG+'엄마가 더 열어 주기</button></div>';
+  var mb=$('moreBtn'); if(mb) mb.addEventListener('click',function(){ openGate('more'); });
+  $('selbar').classList.remove('open');
+}
 function render(){
+  syncDay();
+  if(dayOver()){ renderDayLock(); return; }
+  $('chips').hidden=false;
+  var hd=document.querySelector('.wkhd'); if(hd) hd.hidden=false;
+  renderDayPill();
   var counts=seasonCounts();
   var favCount=openPool().filter(function(e){ return favs[e.id]; }).length;
   if(room!=='ALL' && room!=='FAV' && !counts[room]) room='ALL';
@@ -1617,6 +1686,7 @@ function closePlayer(){
   $('pbox').innerHTML='';
   $('player').classList.remove('open');
   document.body.style.overflow='';
+  render();
 }
 $('closePlayer').addEventListener('click',closePlayer);
 
@@ -1720,12 +1790,14 @@ function applyCCto(p){
 function loadCurrent(){
   var e=curEp(); if(!e) return;
   curLang=queue[qIndex].lang;
+  syncDay();
   if(settings.dailyLimit>0 && !watchedToday[e.id] &&
-     Object.keys(watchedToday).length>=settings.dailyLimit){
-    closePlayer(); $('moonDim').classList.add('open'); return;
+     Object.keys(watchedToday).length>=dayTotal()){
+    closePlayer(); render(); return;
   }
   watchedToday[e.id]=true;
   lsSet('watched', { date: todayStr(), ids: watchedToday });
+  renderDayPill();
   seen[e.id]=(seen[e.id]||0)+1;
   lsSet('seen', seen);
   histLog.push({ d: todayStr(), id: e.id, lang: curLang });
@@ -1868,7 +1940,9 @@ function buildGateKeys(){
     return '<button type="button" data-gk="'+k+'"'+(k==='⌫'?' aria-label="지우기"':'')+'>'+k+'</button>';
   }).join('');
 }
-function openGate(){
+var gateNext=null;
+function openGate(next){
+  gateNext=(next==='more')?'more':null;
   clearGateTimer();
   gAns=21+Math.floor(Math.random()*78);
   gIn=''; gWrong=0; gLockUntil=0;
@@ -1877,7 +1951,7 @@ function openGate(){
   gateDraw();
   $('gateDim').classList.add('open');
 }
-function closeGate(){ clearGateTimer(); $('gateDim').classList.remove('open'); gIn=''; }
+function closeGate(){ clearGateTimer(); $('gateDim').classList.remove('open'); gIn=''; gateNext=null; }
 function gateDraw(){
   var cells=$('gateSlots').children;
   if(cells.length<2){ $('gateSlots').innerHTML='<i></i><i></i>'; cells=$('gateSlots').children; }
@@ -1893,7 +1967,7 @@ function gKey(k){
   if(gIn.length>=2) gIn='';
   gIn+=k; gateDraw();
   if(gIn.length<2) return;
-  if(parseInt(gIn,10)===gAns){ gWrong=0; closeGate(); openSettings(); return; }
+  if(parseInt(gIn,10)===gAns){ gWrong=0; var nx=gateNext; closeGate(); if(nx==='more') openMore(); else openSettings(); return; }
   gWrong++;
   var wait=gWrong>=3?30:2;
   if(gWrong>=3) gWrong=0;
@@ -1938,7 +2012,8 @@ function weekHasHistory(){
   return false;
 }
 function limHintText(){
-  return (D.dailyLimit>0 ? ('하루 '+D.dailyLimit+'편까지 · ') : '비워 두면 제한 없어요 · ')+'오늘 '+todayCount()+'편 봤어요';
+  return (D.dailyLimit>0 ? ('하루 '+D.dailyLimit+'편까지 · ') : '비워 두면 제한 없어요 · ')+'오늘 '+todayCount()+'편 봤어요'
+    +(extraToday>0 ? ' · 더 열어 준 '+extraToday+'편' : '');
 }
 function cloneDraft(){
   return {
@@ -2176,9 +2251,10 @@ function saveSettings(){
   render(); toast('설정을 저장했어요');
 }
 function clearHistory(){
-  seen={}; watchedToday={}; histLog=[];
-  lsSet('seen',{}); lsSet('watched',{date:todayStr(),ids:{}}); lsSet('history',[]);
+  seen={}; watchedToday={}; histLog=[]; extraToday=0;
+  lsSet('seen',{}); lsSet('watched',{date:todayStr(),ids:{}}); lsSet('history',[]); lsSet('extra',{date:todayStr(),n:0});
   $('clearConfirm').hidden=true;
+  render();
   if(D) renderSettings();
   toast('들은 기록을 지웠어요');
 }
@@ -2238,7 +2314,34 @@ $('dailyLimit').addEventListener('input',function(){
   D.dailyLimit=n;
   $('limHint').textContent=limHintText();
 });
-$('moonOk').addEventListener('click',function(){ $('moonDim').classList.remove('open'); });
+/* ---------- 오늘 몇 편 더 열어 줄까요? (엄마 문을 지나야 열린다) ---------- */
+function openMore(){
+  if(!$('moreDim')) return;
+  $('moreN').value='1';
+  $('moreDim').classList.add('open');
+  try{ $('moreN').focus(); if($('moreN').select) $('moreN').select(); }catch(err){}
+}
+function closeMore(){ if($('moreDim')) $('moreDim').classList.remove('open'); }
+function doMore(){
+  var raw=String($('moreN').value||'').replace(/[^0-9]/g,'');
+  var n=parseInt(raw,10);
+  if(!(n>0)) n=1;
+  if(n>99) n=99;
+  syncDay();
+  extraToday=(extraToday||0)+n;
+  lsSet('extra',{date:todayStr(), n:extraToday});
+  closeMore();
+  render();
+  toast(n+'편을 더 열어 주었어요');
+}
+$('moreNo').addEventListener('click',closeMore);
+$('moreYes').addEventListener('click',doMore);
+$('moreDim').addEventListener('click',function(ev){ var tg=ev.target; if(tg && tg.id==='moreDim') closeMore(); });
+$('moreN').addEventListener('input',function(){
+  var v=String(this.value||'').replace(/[^0-9]/g,'').slice(0,2);
+  if(this.value!==v) this.value=v;
+});
+$('moreN').addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); doMore(); } });
 buildGateKeys();
 render();
 </script>
