@@ -398,18 +398,24 @@ h1{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(21p
 .daypill i{width:8px;height:8px;border-radius:50%;background:#E2DACA;display:inline-block;flex:none}
 .daypill i.on{background:var(--accent)}
 .daypill em{font-style:normal;color:var(--ink);font-variant-numeric:tabular-nums}
-.daylock{grid-column:1/-1;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;min-height:300px;padding:36px 18px 34px;border-radius:26px;background:linear-gradient(180deg,#587463 0%,#435B4C 100%);color:#FFFDF5;margin:2px 0 0}
-.daylock .dayart{width:136px;height:88px;display:block;margin-bottom:2px}
-.daylock .daycloud{animation:daysway 9s ease-in-out infinite}
-.daylock .daysprout{animation:daybob 4.8s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
-.daylock .daysprout-b{animation-duration:5.8s;animation-delay:-1.4s}
-@keyframes daysway{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}
-@keyframes daybob{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-1.5px) rotate(2deg)}}
-.daylock-t{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(26px,4.6vw,34px);line-height:1.15;color:#FFFDF5}
-.daylock-s{font-size:15px;font-weight:600;color:#EEF4EC}
-.daylock-btn{margin-top:18px;display:inline-flex;align-items:center;gap:7px;border:0;border-radius:100px;padding:12px 22px;background:#F4F1E6;color:#3C5346;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
+.daylock{grid-column:1/-1;position:relative;overflow:hidden;display:flex;align-items:stretch;min-height:360px;aspect-ratio:1400/689;border-radius:26px;background:#1B2440;color:#FBF6E9;margin:2px 0 0}
+.daylock-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;pointer-events:none;-webkit-user-select:none;user-select:none}
+.daylock-in{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:0;min-width:0;padding:22px 20% 22px 40%}
+.daylock .dayart{width:clamp(66px,8.8vw,112px);height:auto;display:block;margin-bottom:6px;filter:drop-shadow(0 2px 6px rgba(8,14,34,.30))}
+.daylock-t{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(26px,4.3vw,44px);line-height:1.15;color:#FBF6E9;text-shadow:0 1px 10px rgba(6,12,32,.40);letter-spacing:-.01em;white-space:nowrap}
+.daylock-s{font-size:clamp(13px,1.55vw,18px);font-weight:600;color:#EFE8D8;text-shadow:0 1px 8px rgba(6,12,32,.35);margin-top:6px}
+.daylock-btn{margin-top:clamp(14px,2.2vw,26px);display:inline-flex;align-items:center;gap:7px;border:0;border-radius:100px;padding:14px 26px;background:#F6EFE0;color:#1F273B;font:inherit;font-size:clamp(14px,1.25vw,16px);font-weight:700;cursor:pointer;box-shadow:0 3px 12px rgba(6,12,32,.25)}
 .daylock-btn svg{width:16px;height:16px;flex:none}
 .daylock-btn:active{transform:translateY(1px)}
+@media (max-width:720px){
+  .daylock{aspect-ratio:auto;min-height:0;display:block;background:#1A2442}
+  .daylock-bg{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:1400/689;object-fit:cover;object-position:22% center;-webkit-mask-image:linear-gradient(180deg,#000 70%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(180deg,#000 70%,rgba(0,0,0,0) 100%)}
+  .daylock-in{padding:4px 18px 26px}
+  .daylock .dayart{width:64px;margin-bottom:4px}
+  .daylock-t{font-size:clamp(24px,7vw,32px)}
+  .daylock-s{font-size:14px;margin-top:5px}
+  .daylock-btn{margin-top:16px;padding:12px 22px;font-size:14.5px}
+}
 #more{align-items:center;padding:20px}
 .more-sheet{width:100%;max-width:360px;background:var(--sheet);border-radius:24px;padding:26px 20px 20px;box-shadow:0 12px 36px rgba(50,40,25,.20);text-align:center}
 .more-sheet h2{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:23px;line-height:1.25;margin:0 0 18px;color:var(--ink)}
@@ -420,8 +426,6 @@ h1{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(21p
 .more-acts{display:flex;gap:10px;margin-top:22px}
 .more-acts .btn{flex:1;min-height:50px;font-size:16px;border-radius:16px}
 @media (prefers-color-scheme: dark){.daypill i{background:#4A4438}}
-@media (prefers-reduced-motion: reduce){.daylock .daycloud,.daylock .daysprout{animation:none}}
-@media (prefers-color-scheme: dark){.daylock{background:linear-gradient(180deg,#3A5043 0%,#293A30 100%)}}
 </style>
 </head>
 <body>
@@ -453,11 +457,14 @@ h1{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(21p
     <div id="todayChip" class="daypill" aria-live="polite" hidden></div>
   </div>
 
-  <section id="dayLock" class="daylock" role="status" hidden>
-    <svg class="dayart" viewBox="0 0 160 104" aria-hidden="true"><g class="daycloud" fill="#B9CEBB" opacity=".42"><circle cx="101" cy="25" r="7"/><circle cx="113" cy="20" r="9"/><circle cx="126" cy="25" r="6"/><rect x="101" y="24" width="25" height="7" rx="3.5"/></g><g class="daysil" fill="#A9C2AC" opacity=".5"><circle cx="30" cy="46" r="10"/><circle cx="22" cy="51" r="6.5"/><circle cx="38" cy="51" r="6.5"/><rect x="28.4" y="56" width="3.2" height="14" rx="1.6"/></g><path fill="#8AA791" d="M0 104V70c18-10 40-12 60-5 20-8 44-8 64 1 14-5 26-4 36 1v37Z"/><path fill="#74927D" d="M0 104V82c16-7 36-8 54-2 20-7 44-7 64 0 16-4 30-4 42 0v24Z"/><path fill="#62806B" d="M0 104V93c15-5 34-5 50 0 18-4 40-4 58 1 19-4 38-3 52 1v9Z"/><g class="daysprout"><path d="M112 96V78" stroke="#DCE9DC" stroke-width="1.7" stroke-linecap="round" fill="none"/><path fill="#D3E3D4" d="M112 82c-7-1-11-5-11-11 7 0 11 4 11 11Z"/><path fill="#C0D7C3" d="M112 86c7-1 11-5 11-11-7 0-11 4-11 11Z"/></g><g class="daysprout daysprout-b"><path d="M48 99V90" stroke="#CFE0D0" stroke-width="1.4" stroke-linecap="round" fill="none"/><path fill="#C6DAC8" d="M48 93c-4-.6-6.5-3-6.5-6.5 4 0 6.5 2.4 6.5 6.5Z"/><path fill="#B5CEB8" d="M48 95.5c4-.6 6.5-3 6.5-6.5-4 0-6.5 2.4-6.5 6.5Z"/></g></svg>
-    <b class="daylock-t">오늘은 여기까지!</b>
-    <span id="dayLockSub" class="daylock-s"></span>
-    <button id="moreBtn" class="daylock-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>엄마가 더 열어 주기</button>
+    <section id="dayLock" class="daylock" role="status" hidden>
+    <img class="daylock-bg" src="../limit-bear.jpg" alt="" aria-hidden="true">
+    <div class="daylock-in">
+      <svg class="dayart" viewBox="0 0 120 68" aria-hidden="true"><g fill="#F8F1E1"><path d="M20 9l1.6 4.9 4.9 1.6-4.9 1.6L20 22l-1.6-4.9L13.5 15.5l4.9-1.6z"/><path d="M98 11l1.2 3.8 3.8 1.2-3.8 1.2L98 21l-1.2-3.8-3.8-1.2 3.8-1.2z" opacity=".9"/><circle cx="76" cy="10" r="1.2" opacity=".8"/></g><g class="daycloud" fill="#F6EFE0"><circle cx="20" cy="49" r="9"/><circle cx="32" cy="45" r="12"/><circle cx="45" cy="50" r="8.5"/><rect x="11" y="49" width="42" height="12" rx="6"/></g><g class="daycloud daycloud-b" fill="#E8DDCE"><circle cx="87" cy="52" r="7"/><circle cx="96" cy="48" r="9"/><circle cx="105" cy="53" r="6"/><rect x="80" y="51" width="31" height="9" rx="4.5"/></g><path class="daycrescent" fill="#F5E4BC" d="M58.1 14.1A18 18 0 1 0 77.9 33.9A14 14 0 0 1 58.1 14.1Z"/></svg>
+      <b class="daylock-t">오늘은 여기까지!</b>
+      <span id="dayLockSub" class="daylock-s"></span>
+      <button id="moreBtn" class="daylock-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>엄마가 더 열어 주기</button>
+    </div>
   </section>
 
   <main id="grid" class="grid" aria-label="영상 카드">
