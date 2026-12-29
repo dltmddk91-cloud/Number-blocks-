@@ -1,0 +1,1757 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F1E7">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3">
+<link rel="icon" type="image/png" href="apple-touch-icon.png?v=3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="알파블록스">
+<title>알파블록스 영상 카드</title>
+<style>
+/* 이 화면의 결: 차분한 아이보리 바탕 위에 놓인 둥근 흰 카드
+   - 바탕: 따뜻한 아이보리 #F6F1E7 (다크 모드는 #1B1915), 무늬 없이 고르게.
+   - 카드: 연한 테두리(#E4DCCD)와 부드러운 그림자를 두른 흰 카드(반지름 22px).
+     썸네일은 카드 위쪽에 여백 없이 꽉 차게(풀블리드) 담고, 색은 살짝 눌러(saturate .84) 눈이 편하게.
+   - 포인트 색: 묶음 색은 흙빛·세이지·더스티 블루처럼 채도를 낮춘 담백한 색으로만 쓰고,
+     큰 면에 진한 원색을 채우지 않는다. 선택된 탭·강조 글자만 부드러운 테라코타(#8E5746).
+   - 배치: 위에 로고·인사·오늘 센 편수, 묶음 탭 줄, 아래는 썸네일이 먼저 보이는 카드 그리드
+     (폰 2열 → 아이패드 3~5열). 제목·설명은 카드 아래에 붙는다. */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+:root{
+  color-scheme:light dark;
+  --bg:#F6F1E7;
+  --ink:#3B342B;
+  --muted:#6F675B;
+  --line:#E4DCCD;
+  --card:#FFFDF8;
+  --sheet:#FAF6EE;
+  --key:#FFFDF8;
+  --input:#FFFDF8;
+  --sel-bg:#5C554A;
+  --sel-ink:#FFFDF8;
+  --accent:#8E5746;
+  --sel-line:#8E5746;
+  --sel-tint:#F3E7E0;
+  --toast-bg:#4A4338;
+  --toast-ink:#F8F3E8;
+  --limit-bg:#F4EDDB;
+  --limit-line:#D3C29B;
+  --limit-ink:#584A2D;
+  --focus:#657E97;
+  --unheard-bg:#EEF1E8;
+  --unheard-line:#C8D2BE;
+  --unheard-ink:#414B3B;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#1B1915;
+    --ink:#F1EBDE;
+    --muted:#B5AC9C;
+    --line:#39342C;
+    --card:#24211C;
+    --sheet:#211E19;
+    --key:#2A261F;
+    --input:#1F1C18;
+    --sel-bg:#C9BFAE;
+    --sel-ink:#2A251E;
+    --accent:#D3A18E;
+    --sel-line:#D3A18E;
+    --sel-tint:#3A2A23;
+    --toast-bg:#E8DFCE;
+    --toast-ink:#2A251E;
+    --limit-bg:#332C1D;
+    --limit-line:#7A6A44;
+    --limit-ink:#EAD9A8;
+    --focus:#9DB6CC;
+    --unheard-bg:#2A3327;
+    --unheard-line:#4A5A43;
+    --unheard-ink:#D9E4D2;
+  }
+}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;
+  color:var(--ink);
+  background-color:var(--bg);
+  -webkit-tap-highlight-color:transparent;
+  font-size:16px;
+  line-height:1.4;
+  min-height:100vh;
+}
+[hidden]{display:none !important}
+a,button,input,select{touch-action:manipulation}
+button{font-family:inherit;color:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1400px;margin:0 auto;padding:18px 16px calc(44px + env(safe-area-inset-bottom))}
+
+/* ---------- 머리 ---------- */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:8px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{flex:0 0 auto;display:block;object-fit:cover}
+.brand .logo{width:46px;height:46px;border-radius:12px}
+@media (max-width:760px){.brand .logo{width:40px;height:40px;border-radius:11px}}
+.brand-txt{min-width:0}
+h1{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(21px,5.4vw,28px);line-height:1.1;margin:0;letter-spacing:-.01em}
+.greet{margin:2px 0 0;font-size:13.5px;color:var(--muted);font-weight:600}
+.greet b{color:var(--ink);font-weight:700}
+.controls{display:flex;align-items:center;gap:8px;flex:1 1 100%;min-width:0;justify-content:flex-end}
+@media (min-width:760px){
+  .controls{flex:1 1 auto;justify-content:flex-end}
+  .search{max-width:420px}
+}
+.search{position:relative;display:flex;align-items:center;flex:1 1 auto;min-width:0}
+.search input{
+  width:100%;height:46px;border-radius:15px;border:1.5px solid var(--line);
+  background:var(--input);color:var(--ink);font:inherit;font-size:16px;padding:0 48px 0 38px;
+  -webkit-appearance:none;appearance:none;
+}
+.search input::placeholder{color:var(--muted)}
+.search input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.searchbtn{flex:0 0 auto;width:46px;height:46px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1.5px solid var(--line);background:var(--card);padding:0;cursor:pointer}
+.searchbtn svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:2.2;stroke-linecap:round;pointer-events:none}
+.searchbtn:active{transform:translateY(1px)}
+.s-ico{position:absolute;left:12px;width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:2.2;stroke-linecap:round;pointer-events:none}
+.q-clear{position:absolute;right:1px;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;padding:0}
+.today{flex:0 0 auto;height:46px;display:inline-flex;align-items:center;padding:0 12px;border-radius:15px;background:var(--card);border:1.5px solid var(--line);font-weight:700;font-size:13.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.today.done{background:var(--limit-bg);border-color:var(--limit-line);color:var(--limit-ink)}
+.setbtn{flex:0 0 auto;height:46px;min-width:46px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 12px;border-radius:15px;border:1.5px solid var(--line);background:var(--card);font-size:16px;font-weight:700;cursor:pointer}
+.setbtn .setbtn-t{font-size:13.5px}
+@media (max-width:365px){.setbtn .setbtn-t{display:none}}
+.setbtn:active{transform:translateY(1px)}
+
+/* ---------- 시즌 탭 ---------- */
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;min-width:0}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.tab small{font-size:11.5px;font-weight:700;opacity:.75}
+.tab[aria-pressed="true"]{background:var(--sel-tint);background:color-mix(in srgb, var(--sc, var(--accent)) 20%, var(--card));color:var(--ink);border-color:color-mix(in srgb, var(--sc, var(--accent)) 45%, var(--line));font-weight:700}
+.tab:active{transform:translateY(1px)}
+.list-meta{font-size:13px;color:var(--muted);font-weight:600;margin:0 2px 8px;min-height:18px}
+
+/* ---------- 오늘은 여기까지 ---------- */
+.limit{display:flex;align-items:center;gap:12px;background:var(--limit-bg);border:1.5px dashed var(--limit-line);color:var(--limit-ink);border-radius:20px;padding:12px 14px;margin:0 0 12px}
+.limit-emoji{font-size:30px;line-height:1}
+.limit b{font-family:'Jua',sans-serif;font-weight:400;font-size:21px;display:block;line-height:1.15}
+.limit span{font-size:13.5px;font-weight:600}
+.limit.pulse{animation:pulse .5s ease}
+@keyframes pulse{0%,100%{transform:scale(1)}40%{transform:scale(1.03)}}
+
+/* ---------- 카드 그리드 ---------- */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+@media (max-width:339px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+@media (min-width:1000px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}}
+@media (min-width:1500px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.card{
+  position:relative;display:flex;flex-direction:column;min-width:0;
+  background:var(--card);border:1.5px solid var(--line);border-radius:22px;overflow:hidden;
+  box-shadow:0 1px 2px rgba(70,58,40,.04), 0 8px 20px rgba(70,58,40,.05);
+  transition:transform .1s ease, box-shadow .1s ease;
+}
+@media (prefers-color-scheme: dark){
+  .card{box-shadow:0 1px 2px rgba(0,0,0,.22), 0 8px 22px rgba(0,0,0,.26)}
+}
+.card:active{transform:translateY(2px)}
+.tw{position:relative;padding:0}
+.thumb{
+  position:relative;display:block;aspect-ratio:16/9;border-radius:0;overflow:hidden;
+  background-color:#E3DCCE;cursor:pointer;
+  filter:saturate(.84) contrast(.97);
+}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+@media (prefers-color-scheme: dark){.thumb{background-color:#2E2A24}}
+.badge{position:absolute;display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:600;line-height:1.25;letter-spacing:.01em;background:rgba(253,250,243,.82);color:#4A4237;box-shadow:0 1px 2px rgba(40,30,15,.10);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);pointer-events:none}
+.badge.len{left:.6rem;bottom:.6rem;background:rgba(38,34,28,.8);color:#fff;font-family:'Nunito','Pretendard','Apple SD Gothic Neo',sans-serif;font-weight:800;font-size:.8rem;letter-spacing:0;padding:.2rem .6rem;border-radius:100px;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.badge.cat{left:8px;top:8px}
+@media (prefers-color-scheme: dark){.badge{background:rgba(31,28,24,.78);color:#EDE6D8}}
+@media (max-width:760px){.badge.len{font-size:.68rem;padding:.12rem .45rem;left:.45rem;bottom:.45rem}}
+.body{display:flex;flex-direction:column;padding:12px 14px 14px;flex:1;min-width:0}
+.cardlink{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;color:inherit;text-decoration:none}
+.ttl{display:block;font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(16px,4.1vw,19px);line-height:1.24;color:var(--ink);overflow-wrap:anywhere}
+.sub{display:block;font-size:12px;font-weight:600;color:var(--muted);line-height:1.25;overflow-wrap:anywhere}
+.desc{display:block;margin:1px 0 0;font-size:12.5px;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:10px}
+.act{flex:1 1 auto;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 8px;border-radius:12px;background:var(--sel-bg);color:var(--sel-ink);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
+.act.outline{background:transparent;color:var(--ink);border:1.5px solid var(--line);border-color:color-mix(in srgb, var(--sc, #C9BFAE) 48%, var(--line))}
+.act:active{transform:translateY(1px);filter:brightness(.96)}
+
+/* ---------- 빈 화면 ---------- */
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:36px 20px 28px;background:var(--card);border:1.5px dashed var(--line);border-radius:22px;margin:6px 0 0}
+.empty-emoji{font-size:42px;line-height:1}
+.empty b{font-family:'Jua',sans-serif;font-weight:400;font-size:21px}
+.empty p{margin:0;color:var(--muted);font-size:14px;font-weight:600}
+.empty .btn{margin-top:8px}
+
+/* ---------- 단추 ---------- */
+.btn{min-height:46px;padding:0 16px;border-radius:14px;border:1.5px solid transparent;background:var(--sel-bg);color:var(--sel-ink);font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
+.btn.sm{min-height:44px;font-size:13.5px;padding:0 12px}
+.btn.ghost{background:var(--card);color:var(--ink);border-color:var(--line)}
+.btn.danger{background:#9C5347;color:#FFFFFF}
+@media (prefers-color-scheme: dark){.btn.danger{background:#E0ACA1;color:#2A1714}}
+.btn.primary{background:var(--sel-line);color:#FFFDF8}
+@media (prefers-color-scheme: dark){.btn.primary{background:var(--sel-line);color:#2A1D17}}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:active{transform:translateY(1px)}
+.foot{margin:26px 0 4px;text-align:center;font-size:12px;color:var(--muted);font-weight:500}
+
+/* ---------- 알림 ---------- */
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,10px);max-width:calc(100vw - 32px);background:var(--toast-bg);color:var(--toast-ink);padding:12px 18px;border-radius:999px;font-size:14.5px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:95;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- 겹침 창 ---------- */
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(40,32,22,.36);display:flex;align-items:flex-end;justify-content:center;padding:0}
+@media (min-width:700px){.overlay{align-items:center;padding:20px}}
+.set-sheet{width:100%;max-width:600px;max-height:92vh;overflow-y:auto;background:var(--sheet);border-radius:24px 24px 0 0;padding:14px 16px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -8px 32px rgba(50,40,25,.18);-webkit-overflow-scrolling:touch}
+@media (min-width:700px){.set-sheet{border-radius:24px;padding-bottom:24px;max-height:88vh}}
+.xbtn{width:44px;height:44px;flex:0 0 auto;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:18px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.xbtn:active{transform:translateY(1px)}
+
+/* 어른 문 */
+#gate{align-items:center;padding:16px}
+.gate-sheet{position:relative;width:100%;max-width:380px;max-height:92vh;overflow-y:auto;background:var(--sheet);border-radius:24px;padding:20px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:0 12px 36px rgba(50,40,25,.20);text-align:center}
+.gate-sheet .xbtn{position:absolute;top:10px;right:10px}
+.gate-sheet h2{font-family:'Jua',sans-serif;font-weight:400;font-size:23px;margin:0 0 4px}
+.gate-sub{margin:0;font-size:13.5px;color:var(--muted);font-weight:600}
+.gate-q{font-family:'Jua',sans-serif;font-size:40px;line-height:1.2;margin:12px 0 6px;letter-spacing:.02em}
+.gate-slots{display:flex;justify-content:center;gap:10px;margin:4px 0 6px}
+.gate-slots i{width:52px;height:56px;border-radius:14px;border:1.5px solid var(--line);background:var(--input);font-style:normal;font-family:'Jua',sans-serif;font-size:30px;display:flex;align-items:center;justify-content:center}
+.gate-msg{min-height:20px;margin:0 0 6px;font-size:13.5px;font-weight:700;color:#9C5347}
+@media (prefers-color-scheme: dark){.gate-msg{color:#E6B3A9}}
+.gate-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gate-keys button{min-height:54px;border-radius:14px;border:1.5px solid var(--line);background:var(--key);font-family:'Jua',sans-serif;font-size:23px;cursor:pointer;padding:0}
+.gate-keys button:disabled{opacity:.4}
+.gate-keys button:active{transform:translateY(1px)}
+.shake{animation:shake .28s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+
+/* 어른 설정 */
+.set-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.set-head h2{font-family:'Jua',sans-serif;font-weight:400;font-size:24px;line-height:1.15;margin:0}
+#pickTitle{font-size:21px}
+.set-sub{margin:2px 0 0;font-size:13px;font-weight:600;color:var(--muted)}
+.sec{padding:14px 0 16px;border-top:1.5px dashed var(--line)}
+.sec.nb{border-top:0;padding-top:2px}
+.sec h3{font-family:'Jua',sans-serif;font-weight:400;font-size:18.5px;margin:0 0 8px;line-height:1.25}
+.h3sub{font-family:'Pretendard',sans-serif;font-weight:600;font-size:12.5px;color:var(--muted)}
+.input{width:100%;height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--input);color:var(--ink);font:inherit;font-size:16px;padding:0 12px;-webkit-appearance:none;appearance:none}
+.input::placeholder{color:var(--muted)}
+.hint{margin:8px 0 0;font-size:12.5px;line-height:1.45;color:var(--muted);font-weight:600}
+.rep-card{border-radius:20px;border:1.5px solid var(--line);background:var(--card);overflow:hidden}
+.rep-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--sel-tint);color:var(--ink)}
+.rep-head .em{font-size:24px;line-height:1}
+.rep-head b{display:block;font-family:'Jua',sans-serif;font-weight:400;font-size:19px;line-height:1.2}
+.rep-head span{display:block;font-size:12px;font-weight:600;opacity:.92}
+.rep-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 12px 0}
+.rep-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;min-height:84px;padding:10px 6px;border-radius:14px;background:var(--bg);border:1.5px solid var(--line)}
+.rep-tile b{font-family:'Jua',sans-serif;font-weight:400;font-size:24px;line-height:1.15;color:var(--sel-line);font-variant-numeric:tabular-nums}
+#repBest{font-size:18px;line-height:1.2;word-break:keep-all}
+.rep-tile span{font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.25}
+.rep-pad{padding:10px 12px 12px}
+.unheard{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0;padding:11px 12px 11px 14px;border-radius:14px;border:1.5px solid var(--unheard-line);background:var(--unheard-bg);color:var(--unheard-ink);text-decoration:none;min-height:60px;cursor:pointer;font:inherit;text-align:left}
+.card.lucky-pick{order:-1;outline:4px solid var(--focus);outline-offset:3px;animation:luckyPulse 1.1s ease 2}
+@keyframes luckyPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+.unheard small{display:block;font-size:12.5px;font-weight:700;line-height:1.3}
+.unheard b{display:block;font-family:'Jua',sans-serif;font-weight:400;font-size:19px;line-height:1.25;color:var(--sel-line)}
+.unheard .chev{font-size:24px;line-height:1;flex:0 0 auto}
+.unheard:active{transform:translateY(1px)}
+.unheard.none{cursor:default;border-style:dashed}
+.unheard.none b{color:var(--unheard-ink);font-size:16px}
+.opt-list{display:flex;flex-direction:column;gap:10px}
+.opt{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px 14px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;min-height:64px}
+.opt b{font-size:16.5px;font-weight:700;line-height:1.25}
+.opt small{font-size:13px;font-weight:600;line-height:1.35;color:var(--muted)}
+.opt[aria-pressed="true"]{border-color:var(--sel-line);background:var(--sel-tint);box-shadow:inset 0 0 0 1px var(--sel-line)}
+.opt:active{transform:translateY(1px)}
+.cnt{color:var(--sel-line);font-family:'Jua',sans-serif;font-size:20px}
+.ggrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.grp{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;min-height:60px;text-align:left;padding:10px 11px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.grp b{font-size:15.5px;font-weight:700;line-height:1.2;white-space:nowrap}
+.grp small{display:block;max-width:100%;font-size:12px;font-weight:600;line-height:1.3;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grp[aria-pressed="true"]{border-color:var(--sel-line);background:var(--sel-tint);box-shadow:inset 0 0 0 1px var(--sel-line)}
+.grp.part{border-color:var(--sel-line);border-style:dashed}
+.grp:active{transform:translateY(1px)}
+.limrow{display:flex;align-items:center;gap:10px}
+.lim-input{width:132px;height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--input);color:var(--ink);font:inherit;font-size:16px;font-weight:700;padding:0 12px;-webkit-appearance:none;appearance:none}
+.lim-input::placeholder{color:var(--muted);font-weight:600}
+.lim-unit{font-size:16px;font-weight:700}
+.set-acts{display:flex;gap:10px;margin-top:20px}
+.set-acts .btn{flex:1;min-height:52px;font-size:16px;border-radius:16px}
+.clear-wrap{margin-top:14px;text-align:center}
+.linkbtn{min-height:44px;padding:0 10px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:13.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.linkbtn:disabled{opacity:.45;cursor:default}
+.linkbtn:active{transform:translateY(1px)}
+.confirm{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px;padding:10px;border-radius:14px;background:var(--limit-bg);color:var(--limit-ink);font-size:13.5px;font-weight:700}
+.foot-note{margin:18px 0 0;padding-top:12px;border-top:1.5px dashed var(--line);font-size:12px;line-height:1.5;color:var(--muted);font-weight:500}
+.pick-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 8px;flex-wrap:wrap}
+.pick-count{font-size:14px;font-weight:700}
+.select{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background-color:var(--input);color:var(--ink);font:inherit;font-size:16px;font-weight:600;padding:0 30px 0 10px;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.pick-acts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.pick-list{border:1.5px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.prow{width:100%;display:flex;align-items:center;gap:10px;padding:8px 10px;border:0;border-bottom:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;text-align:left;min-height:60px;cursor:pointer}
+.prow:last-child{border-bottom:0}
+.prow:active{background:var(--bg)}
+.pthumb{flex:0 0 auto;width:72px;height:40.5px;border-radius:10px;background-color:#E3DCCE;display:block;object-fit:cover;filter:saturate(.84) contrast(.97)}
+.pinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pinfo b{font-size:13.5px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pinfo small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcheck{flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line);background:var(--key);color:transparent;font-size:17px;font-weight:800;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.prow[aria-pressed="true"] .pcheck{background:var(--sel-line);border-color:var(--sel-line);color:#FFFFFF}
+@media (prefers-color-scheme: dark){.prow[aria-pressed="true"] .pcheck{color:#2A1D17}}
+.prow-empty{padding:22px 14px;text-align:center;color:var(--muted);font-size:13.5px;font-weight:600;line-height:1.5}
+
+
+/* ---------- 전체 화면 재생 페이지 (목록 위로 한 페이지 넘어가듯 덮는다) ---------- */
+.play{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.play-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--bg)}
+.p-back{min-height:46px;display:inline-flex;align-items:center;gap:2px;padding:0 16px 0 10px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer;flex:0 0 auto}
+.p-back .chev{font-size:24px;line-height:1;margin-top:-3px}
+.p-back:active{transform:translateY(1px)}
+.p-brand{display:flex;align-items:center;gap:8px;min-width:0;margin-left:auto}
+.p-brand .logo{width:28px;height:28px;border-radius:8px;flex:0 0 auto}
+.p-brand b{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:18px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-pos{font-size:13px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.play-body{flex:1;display:flex;flex-direction:column;align-items:center;width:100%;max-width:1400px;margin:0 auto;padding:2px 16px calc(26px + env(safe-area-inset-bottom))}
+.p-box{position:relative;width:min(100%,calc((100dvh - 240px)*16/9));min-width:min(100%,300px);aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#1E1B17;flex:none;box-shadow:0 10px 30px rgba(50,40,25,.16)}
+.p-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.p-box .pfail{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:var(--sheet)}
+.p-box .pfail .in{padding:14px 18px;max-width:90%}
+.p-box .pfail b{display:block;font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:19px;color:var(--ink)}
+.p-box .pfail p{margin:4px 0 10px;color:var(--muted);font-size:13.5px;font-weight:600}
+.p-box .pfail button{min-height:44px;padding:0 16px;border-radius:14px;border:0;background:var(--sel-line);color:#FFFDF8;font:inherit;font-weight:700;cursor:pointer}
+.p-info{width:min(100%,calc((100dvh - 240px)*16/9));min-width:min(100%,300px);margin-top:14px;display:flex;flex-direction:column;gap:12px}
+.p-txt{min-width:0}
+.pl-title{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(21px,4.8vw,28px);line-height:1.2;margin:0;overflow-wrap:anywhere}
+.pl-meta{margin:4px 0 0;font-size:13px;font-weight:700;color:var(--muted)}
+.pl-topic{margin:8px 0 0;font-size:14px;font-weight:600;color:var(--muted);line-height:1.45}
+.pl-topic b{color:var(--accent);font-weight:700;margin-right:6px}
+.pl-acts{display:flex;gap:8px}
+.pl-acts .btn{flex:1;min-height:54px;border-radius:16px;font-size:15.5px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+@media (max-width:380px){.pl-acts .btn{font-size:13.5px}}
+@media (min-width:900px){
+  .p-info{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:18px}
+  .p-txt{flex:1}
+  .pl-acts{flex:0 0 auto}
+  .pl-acts .btn{flex:0 0 auto;padding:0 22px}
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important;animation:none !important}
+}
+
+/* ---------- 2026-12-23 ⛶ 크게 보기: 전체화면(아이패드·데스크톱) + 폰 가로 회전 전체화면 ---------- */
+.fsbtn{flex:0 0 auto;height:40px;margin-left:8px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;line-height:1;cursor:pointer}
+.fsbtn svg{width:17px;height:17px;flex:none;display:block}
+.fsbtn .i-less{display:none}
+.fsbtn.on .i-more{display:none}
+.fsbtn.on .i-less{display:block}
+.fsbtn:active{transform:translateY(1px)}
+@media (max-width:360px){.fsbtn{padding:0 9px;gap:4px;font-size:12px}}
+.bigbar{display:none}
+.play.big{position:fixed;inset:0;right:0;bottom:0;width:auto;height:auto;z-index:9999;background:#000;overflow:hidden;display:block}
+.play.big .play-top,.play.big .p-info,.play.big .pinfo,.play.big .pend{display:none}
+.play.big .play-body{flex:none;display:block;width:100%;height:100%;max-width:none;margin:0;padding:0}
+.play.big>.wrap{display:block;width:100%;height:100%;max-width:none;margin:0;padding:0}
+.play.big .pwrap{display:block;width:100%;height:100%;max-width:none;margin:0;padding:0}
+.play.big .p-box,.play.big .pbox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;min-width:0;flex:none;aspect-ratio:auto;border-radius:0;box-shadow:none;background:#000;width:min(100vw,calc(100vh * 16 / 9));height:min(100vh,calc(100vw * 9 / 16));width:min(100vw,calc(100dvh * 16 / 9));height:min(100dvh,calc(100vw * 9 / 16))}
+.play.big .bigbar{display:flex}
+.bigbar{position:absolute;left:0;right:0;z-index:20;justify-content:center;align-items:center;gap:8px;padding:0 10px;pointer-events:none}
+.bigbar.top{top:calc(6px + env(safe-area-inset-top))}
+.bigbar.bot{bottom:calc(8px + env(safe-area-inset-bottom))}
+.bigbar button{pointer-events:auto;height:40px;min-height:40px;padding:0 14px;border-radius:12px;border:1.5px solid rgba(255,255,255,.26);background:rgba(20,18,15,.55);color:#FFFDF8;font-family:inherit;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;line-height:1;opacity:.78;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer}
+.bigbar button svg{width:16px;height:16px;flex:none;display:block}
+.bigbar button:disabled{opacity:.28;cursor:default}
+.bigbar button:active{opacity:1;transform:translateY(1px)}
+.biglang{display:inline-flex;align-items:center;gap:2px;pointer-events:auto;height:40px;padding:0 3px;border-radius:12px;border:1.5px solid rgba(255,255,255,.26);background:rgba(20,18,15,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:.78}
+.biglang button{height:32px;min-height:32px;padding:0 10px;border:0;border-radius:9px;background:transparent;opacity:1;color:rgba(255,253,248,.78);font-size:12.5px}
+.biglang button.on{background:#FFFDF8;color:#26221C}
+.biglang button:disabled{opacity:.32}
+@media (max-width:700px) and (orientation: portrait){
+  .play.big.rot-land{top:50%;left:50%;right:auto;bottom:auto;width:100vh;height:100vw;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center center;background:#000;z-index:9999;overflow:hidden}
+  .play.big.rot-land .p-box,.play.big.rot-land .pbox{width:min(100vh,calc(100vw * 16 / 9));height:min(100vw,calc(100vh * 9 / 16));width:min(100dvh,calc(100vw * 16 / 9));height:min(100vw,calc(100dvh * 9 / 16))}
+  .play.big.rot-land .bigbar.top{top:6px}
+  .play.big.rot-land .bigbar.bot{bottom:6px}
+}
+/* 쿠팡 파트너스 추천템 (설정 화면 안, 넘버블록스와 같은 톤 · 가로 스크롤) */
+.rec-sec{padding:14px 0 16px;border-top:1.5px dashed var(--line)}
+.rec-note{margin:0 0 10px;padding:9px 12px;border-radius:14px;background:var(--limit-bg);border:1.5px solid var(--limit-line);color:var(--limit-ink);font-size:12.5px;font-weight:700;line-height:1.45;word-break:keep-all}
+.rec-title{font-family:'Jua',sans-serif;font-weight:400;font-size:18.5px;line-height:1.25;margin:0 0 8px}
+.rec-grid{display:flex;gap:9px;overflow-x:auto;overflow-y:hidden;margin:0 -3px;padding:0 3px 7px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.rec-grid::-webkit-scrollbar{display:none}
+.rec-card{display:flex;flex-direction:column;flex:0 0 150px;min-width:0;border:1.5px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden;text-decoration:none;color:var(--ink);transition:transform .12s;scroll-snap-align:start}
+.rec-card:active{transform:translateY(1px)}
+.rec-pic{display:block;aspect-ratio:4/3;background:#fff;overflow:hidden}
+.rec-pic img{display:block;width:100%;height:100%;object-fit:contain}
+.rec-body{display:block;padding:9px 10px 10px}
+.rec-body b{display:block;font-size:14px;font-weight:700;line-height:1.25;word-break:keep-all}
+.rec-body span{display:block;margin-top:3px;font-size:11.5px;font-weight:600;line-height:1.35;color:var(--muted);word-break:keep-all}
+@media (max-width:760px){.rec-grid{gap:8px}.rec-card{flex:0 0 140px}.rec-body b{font-size:13px}.rec-body span{font-size:11px}}
+
+/* ---------- 2026-12-28 오늘 도트 알약 · 오늘은 여기까지 화면 · 엄마가 더 열어 주기 ---------- */
+.list-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:0 2px 8px;min-height:28px}
+.list-row .list-meta{margin:0;min-height:0}
+.daypill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:100px;background:var(--card);border:1.5px solid var(--line);font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap;line-height:1}
+.daypill span{font-size:12px;font-weight:700;color:var(--muted)}
+.daypill i{width:8px;height:8px;border-radius:50%;background:#E2DACA;display:inline-block;flex:none}
+.daypill i.on{background:var(--accent)}
+.daypill em{font-style:normal;color:var(--ink);font-variant-numeric:tabular-nums}
+.daylock{grid-column:1/-1;position:relative;overflow:hidden;display:flex;align-items:stretch;min-height:360px;aspect-ratio:1400/689;border-radius:26px;background:#1B2440;color:#FBF6E9;margin:2px 0 0}
+.daylock-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;pointer-events:none;-webkit-user-select:none;user-select:none}
+.daylock-in{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:0;min-width:0;padding:22px 20% 22px 40%}
+.daylock .dayart{width:clamp(66px,8.8vw,112px);height:auto;display:block;margin-bottom:6px;filter:drop-shadow(0 2px 6px rgba(8,14,34,.30))}
+.daylock-t{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:clamp(26px,4.3vw,44px);line-height:1.15;color:#FBF6E9;text-shadow:0 1px 10px rgba(6,12,32,.40);letter-spacing:-.01em;white-space:nowrap}
+.daylock-s{font-size:clamp(13px,1.55vw,18px);font-weight:600;color:#EFE8D8;text-shadow:0 1px 8px rgba(6,12,32,.35);margin-top:6px}
+.daylock-btn{margin-top:clamp(14px,2.2vw,26px);display:inline-flex;align-items:center;gap:7px;border:0;border-radius:100px;padding:14px 26px;background:#F6EFE0;color:#1F273B;font:inherit;font-size:clamp(14px,1.25vw,16px);font-weight:700;cursor:pointer;box-shadow:0 3px 12px rgba(6,12,32,.25)}
+.daylock-btn svg{width:16px;height:16px;flex:none}
+.daylock-btn:active{transform:translateY(1px)}
+@media (max-width:720px){
+  .daylock{aspect-ratio:auto;min-height:0;display:block;background:#1A2442}
+  .daylock-bg{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:1400/689;object-fit:cover;object-position:22% center;-webkit-mask-image:linear-gradient(180deg,#000 70%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(180deg,#000 70%,rgba(0,0,0,0) 100%)}
+  .daylock-in{padding:4px 18px 26px}
+  .daylock .dayart{width:64px;margin-bottom:4px}
+  .daylock-t{font-size:clamp(24px,7vw,32px)}
+  .daylock-s{font-size:14px;margin-top:5px}
+  .daylock-btn{margin-top:16px;padding:12px 22px;font-size:14.5px}
+}
+#more{align-items:center;padding:20px}
+.more-sheet{width:100%;max-width:360px;background:var(--sheet);border-radius:24px;padding:26px 20px 20px;box-shadow:0 12px 36px rgba(50,40,25,.20);text-align:center}
+.more-sheet h2{font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:23px;line-height:1.25;margin:0 0 18px;color:var(--ink)}
+.more-row{display:flex;align-items:center;justify-content:center;gap:10px}
+.more-row input{width:88px;height:56px;border-radius:16px;border:1.5px solid var(--line);background:var(--input);color:var(--ink);font:inherit;font-family:'Jua','Pretendard',sans-serif;font-size:26px;text-align:center;padding:0;-webkit-appearance:none;appearance:none}
+.more-row input:focus{outline:0;border-color:var(--accent)}
+.more-row span{font-size:16px;font-weight:700;color:var(--ink)}
+.more-acts{display:flex;gap:10px;margin-top:22px}
+.more-acts .btn{flex:1;min-height:50px;font-size:16px;border-radius:16px}
+@media (prefers-color-scheme: dark){.daypill i{background:#4A4438}}
+</style>
+</head>
+<body>
+<div id="app" class="wrap">
+  <header class="top">
+    <div class="brand">
+      <img class="logo" src="apple-touch-icon.png" alt="" width="46" height="46">
+      <div class="brand-txt">
+        <h1>알파블록스</h1>
+        <p id="greet" class="greet">영상 카드</p>
+      </div>
+    </div>
+    <div class="controls">
+      <button id="searchBtn" class="searchbtn" type="button" aria-label="영상 찾기" aria-expanded="false" aria-controls="searchBox">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>
+      </button>
+      <div id="searchBox" class="search" hidden>
+        <svg class="s-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>
+        <input id="q" type="search" autocomplete="off" placeholder="영상 찾기" aria-label="영상 찾기 (제목·설명)">
+        <button id="qClear" class="q-clear" type="button" aria-label="검색 닫기">✕</button>
+      </div>
+      <button id="setBtn" class="setbtn" type="button" aria-label="어른 설정 열기"><span class="setbtn-t">설정</span></button>
+    </div>
+  </header>
+
+  <nav id="tabs" class="tabs" aria-label="묶음 고르기"></nav>
+  <div id="listRow" class="list-row">
+    <span id="listMeta" class="list-meta" aria-live="polite"></span>
+    <div id="todayChip" class="daypill" aria-live="polite" hidden></div>
+  </div>
+
+    <section id="dayLock" class="daylock" role="status" hidden>
+    <img class="daylock-bg" src="../limit-bear.jpg" alt="" aria-hidden="true">
+    <div class="daylock-in">
+      <svg class="dayart" viewBox="0 0 120 68" aria-hidden="true"><g fill="#F8F1E1"><path d="M20 9l1.6 4.9 4.9 1.6-4.9 1.6L20 22l-1.6-4.9L13.5 15.5l4.9-1.6z"/><path d="M98 11l1.2 3.8 3.8 1.2-3.8 1.2L98 21l-1.2-3.8-3.8-1.2 3.8-1.2z" opacity=".9"/><circle cx="76" cy="10" r="1.2" opacity=".8"/></g><g class="daycloud" fill="#F6EFE0"><circle cx="20" cy="49" r="9"/><circle cx="32" cy="45" r="12"/><circle cx="45" cy="50" r="8.5"/><rect x="11" y="49" width="42" height="12" rx="6"/></g><g class="daycloud daycloud-b" fill="#E8DDCE"><circle cx="87" cy="52" r="7"/><circle cx="96" cy="48" r="9"/><circle cx="105" cy="53" r="6"/><rect x="80" y="51" width="31" height="9" rx="4.5"/></g><path class="daycrescent" fill="#F5E4BC" d="M58.1 14.1A18 18 0 1 0 77.9 33.9A14 14 0 0 1 58.1 14.1Z"/></svg>
+      <b class="daylock-t">오늘은 여기까지!</b>
+      <span id="dayLockSub" class="daylock-s"></span>
+      <button id="moreBtn" class="daylock-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>엄마가 더 열어 주기</button>
+    </div>
+  </section>
+
+  <main id="grid" class="grid" aria-label="영상 카드">
+<article class="card" data-ep="BScgKbbxObk" data-g="A" style="--sc:#C0857B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=BScgKbbxObk" target="_blank" rel="noopener noreferrer" data-ep="BScgKbbxObk" aria-label="A-Z — 여기서 재생"><img src="https://i.ytimg.com/vi/BScgKbbxObk/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">시즌 1</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=BScgKbbxObk" target="_blank" rel="noopener noreferrer" data-ep="BScgKbbxObk" aria-label="A-Z — 여기서 재생"><span class="ttl">A-Z</span><span class="desc">시즌 1 · 1화</span></a></div></article>
+<article class="card" data-ep="8j2sPgWVSkY" data-g="A" style="--sc:#C0857B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=8j2sPgWVSkY" target="_blank" rel="noopener noreferrer" data-ep="8j2sPgWVSkY" aria-label="Top — 여기서 재생"><img src="https://i.ytimg.com/vi/8j2sPgWVSkY/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">시즌 1</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=8j2sPgWVSkY" target="_blank" rel="noopener noreferrer" data-ep="8j2sPgWVSkY" aria-label="Top — 여기서 재생"><span class="ttl">Top</span><span class="desc">시즌 1 · 2화</span></a></div></article>
+<article class="card" data-ep="FwIGdcywGpw" data-g="A" style="--sc:#C0857B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=FwIGdcywGpw" target="_blank" rel="noopener noreferrer" data-ep="FwIGdcywGpw" aria-label="Why? — 여기서 재생"><img src="https://i.ytimg.com/vi/FwIGdcywGpw/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">시즌 1</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=FwIGdcywGpw" target="_blank" rel="noopener noreferrer" data-ep="FwIGdcywGpw" aria-label="Why? — 여기서 재생"><span class="ttl">Why?</span><span class="desc">시즌 1 · 3화</span></a></div></article>
+<article class="card" data-ep="3lYoQ4eIOzM" data-g="A" style="--sc:#C0857B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=3lYoQ4eIOzM" target="_blank" rel="noopener noreferrer" data-ep="3lYoQ4eIOzM" aria-label="Glow — 여기서 재생"><img src="https://i.ytimg.com/vi/3lYoQ4eIOzM/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">시즌 1</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=3lYoQ4eIOzM" target="_blank" rel="noopener noreferrer" data-ep="3lYoQ4eIOzM" aria-label="Glow — 여기서 재생"><span class="ttl">Glow</span><span class="desc">시즌 1 · 4화</span></a></div></article>
+<article class="card" data-ep="ojMUUhloUjw" data-g="A" style="--sc:#C0857B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=ojMUUhloUjw" target="_blank" rel="noopener noreferrer" data-ep="ojMUUhloUjw" aria-label="Sing — 여기서 재생"><img src="https://i.ytimg.com/vi/ojMUUhloUjw/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">시즌 1</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=ojMUUhloUjw" target="_blank" rel="noopener noreferrer" data-ep="ojMUUhloUjw" aria-label="Sing — 여기서 재생"><span class="ttl">Sing</span><span class="desc">시즌 1 · 5화</span></a></div></article>
+<article class="card" data-ep="E_c03kSLbWo" data-g="A" style="--sc:#C0857B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=E_c03kSLbWo" target="_blank" rel="noopener noreferrer" data-ep="E_c03kSLbWo" aria-label="Band — 여기서 재생"><img src="https://i.ytimg.com/vi/E_c03kSLbWo/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">시즌 1</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=E_c03kSLbWo" target="_blank" rel="noopener noreferrer" data-ep="E_c03kSLbWo" aria-label="Band — 여기서 재생"><span class="ttl">Band</span><span class="desc">시즌 1 · 6화</span></a></div></article>
+<article class="card" data-ep="co4z5KN3q1k" data-g="A" style="--sc:#C0857B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=co4z5KN3q1k" target="_blank" rel="noopener noreferrer" data-ep="co4z5KN3q1k" aria-label="Party — 여기서 재생"><img src="https://i.ytimg.com/vi/co4z5KN3q1k/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">시즌 1</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=co4z5KN3q1k" target="_blank" rel="noopener noreferrer" data-ep="co4z5KN3q1k" aria-label="Party — 여기서 재생"><span class="ttl">Party</span><span class="desc">시즌 1 · 7화</span></a></div></article>
+<article class="card" data-ep="iJE5JO9vQYQ" data-g="A" style="--sc:#C0857B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=iJE5JO9vQYQ" target="_blank" rel="noopener noreferrer" data-ep="iJE5JO9vQYQ" aria-label="Race — 여기서 재생"><img src="https://i.ytimg.com/vi/iJE5JO9vQYQ/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">시즌 1</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=iJE5JO9vQYQ" target="_blank" rel="noopener noreferrer" data-ep="iJE5JO9vQYQ" aria-label="Race — 여기서 재생"><span class="ttl">Race</span><span class="desc">시즌 1 · 8화</span></a></div></article>
+<article class="card" data-ep="Di73mvoZHr8" data-g="A" style="--sc:#C0857B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=Di73mvoZHr8" target="_blank" rel="noopener noreferrer" data-ep="Di73mvoZHr8" aria-label="Moon — 여기서 재생"><img src="https://i.ytimg.com/vi/Di73mvoZHr8/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">시즌 1</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=Di73mvoZHr8" target="_blank" rel="noopener noreferrer" data-ep="Di73mvoZHr8" aria-label="Moon — 여기서 재생"><span class="ttl">Moon</span><span class="desc">시즌 1 · 9화</span></a></div></article>
+<article class="card" data-ep="KU2AdaTeVMY" data-g="A" style="--sc:#C0857B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=KU2AdaTeVMY" target="_blank" rel="noopener noreferrer" data-ep="KU2AdaTeVMY" aria-label="Sail — 여기서 재생"><img src="https://i.ytimg.com/vi/KU2AdaTeVMY/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">시즌 1</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=KU2AdaTeVMY" target="_blank" rel="noopener noreferrer" data-ep="KU2AdaTeVMY" aria-label="Sail — 여기서 재생"><span class="ttl">Sail</span><span class="desc">시즌 1 · 10화</span></a></div></article>
+<article class="card" data-ep="Htz0n4v6ONM" data-g="A" style="--sc:#C0857B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=Htz0n4v6ONM" target="_blank" rel="noopener noreferrer" data-ep="Htz0n4v6ONM" aria-label="Fox — 여기서 재생"><img src="https://i.ytimg.com/vi/Htz0n4v6ONM/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">시즌 1</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=Htz0n4v6ONM" target="_blank" rel="noopener noreferrer" data-ep="Htz0n4v6ONM" aria-label="Fox — 여기서 재생"><span class="ttl">Fox</span><span class="desc">시즌 1 · 11화</span></a></div></article>
+<article class="card" data-ep="AnZcoQE4ErY" data-g="A" style="--sc:#C0857B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=AnZcoQE4ErY" target="_blank" rel="noopener noreferrer" data-ep="AnZcoQE4ErY" aria-label="Surprise — 여기서 재생"><img src="https://i.ytimg.com/vi/AnZcoQE4ErY/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">시즌 1</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=AnZcoQE4ErY" target="_blank" rel="noopener noreferrer" data-ep="AnZcoQE4ErY" aria-label="Surprise — 여기서 재생"><span class="ttl">Surprise</span><span class="desc">시즌 1 · 12화</span></a></div></article>
+<article class="card" data-ep="ZYiJ6C-lRcE" data-g="A" style="--sc:#C0857B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=ZYiJ6C-lRcE" target="_blank" rel="noopener noreferrer" data-ep="ZYiJ6C-lRcE" aria-label="Bus — 여기서 재생"><img src="https://i.ytimg.com/vi/ZYiJ6C-lRcE/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">시즌 1</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=ZYiJ6C-lRcE" target="_blank" rel="noopener noreferrer" data-ep="ZYiJ6C-lRcE" aria-label="Bus — 여기서 재생"><span class="ttl">Bus</span><span class="desc">시즌 1 · 13화</span></a></div></article>
+<article class="card" data-ep="jq304XrOM-Q" data-g="A" style="--sc:#C0857B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=jq304XrOM-Q" target="_blank" rel="noopener noreferrer" data-ep="jq304XrOM-Q" aria-label="Space — 여기서 재생"><img src="https://i.ytimg.com/vi/jq304XrOM-Q/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">시즌 1</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=jq304XrOM-Q" target="_blank" rel="noopener noreferrer" data-ep="jq304XrOM-Q" aria-label="Space — 여기서 재생"><span class="ttl">Space</span><span class="desc">시즌 1 · 14화</span></a></div></article>
+<article class="card" data-ep="CK1rt3jDtYs" data-g="A" style="--sc:#C0857B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=CK1rt3jDtYs" target="_blank" rel="noopener noreferrer" data-ep="CK1rt3jDtYs" aria-label="Hide — 여기서 재생"><img src="https://i.ytimg.com/vi/CK1rt3jDtYs/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">시즌 1</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=CK1rt3jDtYs" target="_blank" rel="noopener noreferrer" data-ep="CK1rt3jDtYs" aria-label="Hide — 여기서 재생"><span class="ttl">Hide</span><span class="desc">시즌 1 · 15화</span></a></div></article>
+<article class="card" data-ep="LYQO5c_cpk4" data-g="A" style="--sc:#C0857B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=LYQO5c_cpk4" target="_blank" rel="noopener noreferrer" data-ep="LYQO5c_cpk4" aria-label="Jaybird — 여기서 재생"><img src="https://i.ytimg.com/vi/LYQO5c_cpk4/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">시즌 1</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=LYQO5c_cpk4" target="_blank" rel="noopener noreferrer" data-ep="LYQO5c_cpk4" aria-label="Jaybird — 여기서 재생"><span class="ttl">Jaybird</span><span class="desc">시즌 1 · 16화</span></a></div></article>
+<article class="card" data-ep="xOE4C0dztxE" data-g="A" style="--sc:#C0857B;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=xOE4C0dztxE" target="_blank" rel="noopener noreferrer" data-ep="xOE4C0dztxE" aria-label="Magic — 여기서 재생"><img src="https://i.ytimg.com/vi/xOE4C0dztxE/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">3분</span><span class="badge cat" aria-hidden="true">시즌 1</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=xOE4C0dztxE" target="_blank" rel="noopener noreferrer" data-ep="xOE4C0dztxE" aria-label="Magic — 여기서 재생"><span class="ttl">Magic</span><span class="desc">시즌 1 · 17화</span></a></div></article>
+<article class="card" data-ep="oIXIs0-6jyM" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=oIXIs0-6jyM" target="_blank" rel="noopener noreferrer" data-ep="oIXIs0-6jyM" aria-label="Taps — 여기서 재생"><img src="https://i.ytimg.com/vi/oIXIs0-6jyM/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 2</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=oIXIs0-6jyM" target="_blank" rel="noopener noreferrer" data-ep="oIXIs0-6jyM" aria-label="Taps — 여기서 재생"><span class="ttl">Taps</span><span class="desc">시즌 2 · 1화</span></a></div></article>
+<article class="card" data-ep="0MjuWvjxiLw" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=0MjuWvjxiLw" target="_blank" rel="noopener noreferrer" data-ep="0MjuWvjxiLw" aria-label="In — 여기서 재생"><img src="https://i.ytimg.com/vi/0MjuWvjxiLw/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 2</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=0MjuWvjxiLw" target="_blank" rel="noopener noreferrer" data-ep="0MjuWvjxiLw" aria-label="In — 여기서 재생"><span class="ttl">In</span><span class="desc">시즌 2 · 2화</span></a></div></article>
+<article class="card" data-ep="jbqrO5oLrY8" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=jbqrO5oLrY8" target="_blank" rel="noopener noreferrer" data-ep="jbqrO5oLrY8" aria-label="Man — 여기서 재생"><img src="https://i.ytimg.com/vi/jbqrO5oLrY8/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 2</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=jbqrO5oLrY8" target="_blank" rel="noopener noreferrer" data-ep="jbqrO5oLrY8" aria-label="Man — 여기서 재생"><span class="ttl">Man</span><span class="desc">시즌 2 · 3화</span></a></div></article>
+<article class="card" data-ep="mIGdTAYxCTE" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=mIGdTAYxCTE" target="_blank" rel="noopener noreferrer" data-ep="mIGdTAYxCTE" aria-label="Din — 여기서 재생"><img src="https://i.ytimg.com/vi/mIGdTAYxCTE/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 2</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=mIGdTAYxCTE" target="_blank" rel="noopener noreferrer" data-ep="mIGdTAYxCTE" aria-label="Din — 여기서 재생"><span class="ttl">Din</span><span class="desc">시즌 2 · 4화</span></a></div></article>
+<article class="card" data-ep="SOSo3mmUf_o" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=SOSo3mmUf_o" target="_blank" rel="noopener noreferrer" data-ep="SOSo3mmUf_o" aria-label="Dog — 여기서 재생"><img src="https://i.ytimg.com/vi/SOSo3mmUf_o/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 2</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=SOSo3mmUf_o" target="_blank" rel="noopener noreferrer" data-ep="SOSo3mmUf_o" aria-label="Dog — 여기서 재생"><span class="ttl">Dog</span><span class="desc">시즌 2 · 5화</span></a></div></article>
+<article class="card" data-ep="-FcJYS-TAZE" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=-FcJYS-TAZE" target="_blank" rel="noopener noreferrer" data-ep="-FcJYS-TAZE" aria-label="Cat — 여기서 재생"><img src="https://i.ytimg.com/vi/-FcJYS-TAZE/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 2</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=-FcJYS-TAZE" target="_blank" rel="noopener noreferrer" data-ep="-FcJYS-TAZE" aria-label="Cat — 여기서 재생"><span class="ttl">Cat</span><span class="desc">시즌 2 · 6화</span></a></div></article>
+<article class="card" data-ep="WhwK6kkU8kE" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=WhwK6kkU8kE" target="_blank" rel="noopener noreferrer" data-ep="WhwK6kkU8kE" aria-label="Pen — 여기서 재생"><img src="https://i.ytimg.com/vi/WhwK6kkU8kE/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 2</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=WhwK6kkU8kE" target="_blank" rel="noopener noreferrer" data-ep="WhwK6kkU8kE" aria-label="Pen — 여기서 재생"><span class="ttl">Pen</span><span class="desc">시즌 2 · 7화</span></a></div></article>
+<article class="card" data-ep="zC58riBLaN8" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=zC58riBLaN8" target="_blank" rel="noopener noreferrer" data-ep="zC58riBLaN8" aria-label="Up — 여기서 재생"><img src="https://i.ytimg.com/vi/zC58riBLaN8/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 2</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=zC58riBLaN8" target="_blank" rel="noopener noreferrer" data-ep="zC58riBLaN8" aria-label="Up — 여기서 재생"><span class="ttl">Up</span><span class="desc">시즌 2 · 8화</span></a></div></article>
+<article class="card" data-ep="8r6qyqOLUGM" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=8r6qyqOLUGM" target="_blank" rel="noopener noreferrer" data-ep="8r6qyqOLUGM" aria-label="Red — 여기서 재생"><img src="https://i.ytimg.com/vi/8r6qyqOLUGM/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 2</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=8r6qyqOLUGM" target="_blank" rel="noopener noreferrer" data-ep="8r6qyqOLUGM" aria-label="Red — 여기서 재생"><span class="ttl">Red</span><span class="desc">시즌 2 · 9화</span></a></div></article>
+<article class="card" data-ep="IYWiJLAPWeA" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=IYWiJLAPWeA" target="_blank" rel="noopener noreferrer" data-ep="IYWiJLAPWeA" aria-label="Hen — 여기서 재생"><img src="https://i.ytimg.com/vi/IYWiJLAPWeA/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 2</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=IYWiJLAPWeA" target="_blank" rel="noopener noreferrer" data-ep="IYWiJLAPWeA" aria-label="Hen — 여기서 재생"><span class="ttl">Hen</span><span class="desc">시즌 2 · 10화</span></a></div></article>
+<article class="card" data-ep="67-VuKlDen0" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=67-VuKlDen0" target="_blank" rel="noopener noreferrer" data-ep="67-VuKlDen0" aria-label="Bop — 여기서 재생"><img src="https://i.ytimg.com/vi/67-VuKlDen0/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 2</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=67-VuKlDen0" target="_blank" rel="noopener noreferrer" data-ep="67-VuKlDen0" aria-label="Bop — 여기서 재생"><span class="ttl">Bop</span><span class="desc">시즌 2 · 11화</span></a></div></article>
+<article class="card" data-ep="xIYTWul5YnQ" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=xIYTWul5YnQ" target="_blank" rel="noopener noreferrer" data-ep="xIYTWul5YnQ" aria-label="Fred — 여기서 재생"><img src="https://i.ytimg.com/vi/xIYTWul5YnQ/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 2</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=xIYTWul5YnQ" target="_blank" rel="noopener noreferrer" data-ep="xIYTWul5YnQ" aria-label="Fred — 여기서 재생"><span class="ttl">Fred</span><span class="desc">시즌 2 · 12화</span></a></div></article>
+<article class="card" data-ep="G6YVR8PLq1I" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=G6YVR8PLq1I" target="_blank" rel="noopener noreferrer" data-ep="G6YVR8PLq1I" aria-label="Hill — 여기서 재생"><img src="https://i.ytimg.com/vi/G6YVR8PLq1I/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 2</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=G6YVR8PLq1I" target="_blank" rel="noopener noreferrer" data-ep="G6YVR8PLq1I" aria-label="Hill — 여기서 재생"><span class="ttl">Hill</span><span class="desc">시즌 2 · 13화</span></a></div></article>
+<article class="card" data-ep="-QgtuUGGJBI" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=-QgtuUGGJBI" target="_blank" rel="noopener noreferrer" data-ep="-QgtuUGGJBI" aria-label="Van — 여기서 재생"><img src="https://i.ytimg.com/vi/-QgtuUGGJBI/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 2</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=-QgtuUGGJBI" target="_blank" rel="noopener noreferrer" data-ep="-QgtuUGGJBI" aria-label="Van — 여기서 재생"><span class="ttl">Van</span><span class="desc">시즌 2 · 14화</span></a></div></article>
+<article class="card" data-ep="gA7C_Ug8c6Q" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=gA7C_Ug8c6Q" target="_blank" rel="noopener noreferrer" data-ep="gA7C_Ug8c6Q" aria-label="Zap — 여기서 재생"><img src="https://i.ytimg.com/vi/gA7C_Ug8c6Q/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 2</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=gA7C_Ug8c6Q" target="_blank" rel="noopener noreferrer" data-ep="gA7C_Ug8c6Q" aria-label="Zap — 여기서 재생"><span class="ttl">Zap</span><span class="desc">시즌 2 · 15화</span></a></div></article>
+<article class="card" data-ep="AxtezuHwN1I" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=AxtezuHwN1I" target="_blank" rel="noopener noreferrer" data-ep="AxtezuHwN1I" aria-label="Dot — 여기서 재생"><img src="https://i.ytimg.com/vi/AxtezuHwN1I/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 2</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=AxtezuHwN1I" target="_blank" rel="noopener noreferrer" data-ep="AxtezuHwN1I" aria-label="Dot — 여기서 재생"><span class="ttl">Dot</span><span class="desc">시즌 2 · 16화</span></a></div></article>
+<article class="card" data-ep="On8s5PZTV-8" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=On8s5PZTV-8" target="_blank" rel="noopener noreferrer" data-ep="On8s5PZTV-8" aria-label="Lips — 여기서 재생"><img src="https://i.ytimg.com/vi/On8s5PZTV-8/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 2</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=On8s5PZTV-8" target="_blank" rel="noopener noreferrer" data-ep="On8s5PZTV-8" aria-label="Lips — 여기서 재생"><span class="ttl">Lips</span><span class="desc">시즌 2 · 17화</span></a></div></article>
+<article class="card" data-ep="AVvSzZTIz5o" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=AVvSzZTIz5o" target="_blank" rel="noopener noreferrer" data-ep="AVvSzZTIz5o" aria-label="Web — 여기서 재생"><img src="https://i.ytimg.com/vi/AVvSzZTIz5o/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 2</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=AVvSzZTIz5o" target="_blank" rel="noopener noreferrer" data-ep="AVvSzZTIz5o" aria-label="Web — 여기서 재생"><span class="ttl">Web</span><span class="desc">시즌 2 · 18화</span></a></div></article>
+<article class="card" data-ep="BNj9pbioqRY" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=BNj9pbioqRY" target="_blank" rel="noopener noreferrer" data-ep="BNj9pbioqRY" aria-label="Box — 여기서 재생"><img src="https://i.ytimg.com/vi/BNj9pbioqRY/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 2</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=BNj9pbioqRY" target="_blank" rel="noopener noreferrer" data-ep="BNj9pbioqRY" aria-label="Box — 여기서 재생"><span class="ttl">Box</span><span class="desc">시즌 2 · 19화</span></a></div></article>
+<article class="card" data-ep="ywXEgJ-Lw0c" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=ywXEgJ-Lw0c" target="_blank" rel="noopener noreferrer" data-ep="ywXEgJ-Lw0c" aria-label="Quick — 여기서 재생"><img src="https://i.ytimg.com/vi/ywXEgJ-Lw0c/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 2</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=ywXEgJ-Lw0c" target="_blank" rel="noopener noreferrer" data-ep="ywXEgJ-Lw0c" aria-label="Quick — 여기서 재생"><span class="ttl">Quick</span><span class="desc">시즌 2 · 20화</span></a></div></article>
+<article class="card" data-ep="GdSbVpVC04M" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=GdSbVpVC04M" target="_blank" rel="noopener noreferrer" data-ep="GdSbVpVC04M" aria-label="Kick — 여기서 재생"><img src="https://i.ytimg.com/vi/GdSbVpVC04M/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 2</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=GdSbVpVC04M" target="_blank" rel="noopener noreferrer" data-ep="GdSbVpVC04M" aria-label="Kick — 여기서 재생"><span class="ttl">Kick</span><span class="desc">시즌 2 · 21화</span></a></div></article>
+<article class="card" data-ep="QeeW-6wJK68" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=QeeW-6wJK68" target="_blank" rel="noopener noreferrer" data-ep="QeeW-6wJK68" aria-label="Wig — 여기서 재생"><img src="https://i.ytimg.com/vi/QeeW-6wJK68/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 2</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=QeeW-6wJK68" target="_blank" rel="noopener noreferrer" data-ep="QeeW-6wJK68" aria-label="Wig — 여기서 재생"><span class="ttl">Wig</span><span class="desc">시즌 2 · 22화</span></a></div></article>
+<article class="card" data-ep="tuMJF-mId4Q" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=tuMJF-mId4Q" target="_blank" rel="noopener noreferrer" data-ep="tuMJF-mId4Q" aria-label="Rainbow — 여기서 재생"><img src="https://i.ytimg.com/vi/tuMJF-mId4Q/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 2</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=tuMJF-mId4Q" target="_blank" rel="noopener noreferrer" data-ep="tuMJF-mId4Q" aria-label="Rainbow — 여기서 재생"><span class="ttl">Rainbow</span><span class="desc">시즌 2 · 23화</span></a></div></article>
+<article class="card" data-ep="2kpxZOAfOrI" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=2kpxZOAfOrI" target="_blank" rel="noopener noreferrer" data-ep="2kpxZOAfOrI" aria-label="On — 여기서 재생"><img src="https://i.ytimg.com/vi/2kpxZOAfOrI/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 2</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=2kpxZOAfOrI" target="_blank" rel="noopener noreferrer" data-ep="2kpxZOAfOrI" aria-label="On — 여기서 재생"><span class="ttl">On</span><span class="desc">시즌 2 · 24화</span></a></div></article>
+<article class="card" data-ep="IdIP3BGx11M" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=IdIP3BGx11M" target="_blank" rel="noopener noreferrer" data-ep="IdIP3BGx11M" aria-label="ABC — 여기서 재생"><img src="https://i.ytimg.com/vi/IdIP3BGx11M/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 2</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=IdIP3BGx11M" target="_blank" rel="noopener noreferrer" data-ep="IdIP3BGx11M" aria-label="ABC — 여기서 재생"><span class="ttl">ABC</span><span class="desc">시즌 2 · 25화</span></a></div></article>
+<article class="card" data-ep="uTZZyxwC0NY" data-g="B" style="--sc:#86A089;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=uTZZyxwC0NY" target="_blank" rel="noopener noreferrer" data-ep="uTZZyxwC0NY" aria-label="The Cat Sat On The Mat — 여기서 재생"><img src="https://i.ytimg.com/vi/uTZZyxwC0NY/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 2</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=uTZZyxwC0NY" target="_blank" rel="noopener noreferrer" data-ep="uTZZyxwC0NY" aria-label="The Cat Sat On The Mat — 여기서 재생"><span class="ttl">The Cat Sat On The Mat</span><span class="desc">시즌 2 · 26화</span></a></div></article>
+<article class="card" data-ep="5m4ytgaV0x4" data-g="C" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=5m4ytgaV0x4" target="_blank" rel="noopener noreferrer" data-ep="5m4ytgaV0x4" aria-label="Wish — 여기서 재생"><img src="https://i.ytimg.com/vi/5m4ytgaV0x4/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 3</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=5m4ytgaV0x4" target="_blank" rel="noopener noreferrer" data-ep="5m4ytgaV0x4" aria-label="Wish — 여기서 재생"><span class="ttl">Wish</span><span class="desc">시즌 3 · 1화</span></a></div></article>
+<article class="card" data-ep="YMbi1_nsJOk" data-g="C" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=YMbi1_nsJOk" target="_blank" rel="noopener noreferrer" data-ep="YMbi1_nsJOk" aria-label="Snowman — 여기서 재생"><img src="https://i.ytimg.com/vi/YMbi1_nsJOk/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 3</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=YMbi1_nsJOk" target="_blank" rel="noopener noreferrer" data-ep="YMbi1_nsJOk" aria-label="Snowman — 여기서 재생"><span class="ttl">Snowman</span><span class="desc">시즌 3 · 2화</span></a></div></article>
+<article class="card" data-ep="a999x1Bn5NQ" data-g="C" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=a999x1Bn5NQ" target="_blank" rel="noopener noreferrer" data-ep="a999x1Bn5NQ" aria-label="Win — 여기서 재생"><img src="https://i.ytimg.com/vi/a999x1Bn5NQ/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 3</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=a999x1Bn5NQ" target="_blank" rel="noopener noreferrer" data-ep="a999x1Bn5NQ" aria-label="Win — 여기서 재생"><span class="ttl">Win</span><span class="desc">시즌 3 · 3화</span></a></div></article>
+<article class="card" data-ep="VEUhr66aAs0" data-g="C" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=VEUhr66aAs0" target="_blank" rel="noopener noreferrer" data-ep="VEUhr66aAs0" aria-label="Hat — 여기서 재생"><img src="https://i.ytimg.com/vi/VEUhr66aAs0/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 3</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=VEUhr66aAs0" target="_blank" rel="noopener noreferrer" data-ep="VEUhr66aAs0" aria-label="Hat — 여기서 재생"><span class="ttl">Hat</span><span class="desc">시즌 3 · 4화</span></a></div></article>
+<article class="card" data-ep="iHMU2S_dbO0" data-g="C" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=iHMU2S_dbO0" target="_blank" rel="noopener noreferrer" data-ep="iHMU2S_dbO0" aria-label="Little Red N — 여기서 재생"><img src="https://i.ytimg.com/vi/iHMU2S_dbO0/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 3</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=iHMU2S_dbO0" target="_blank" rel="noopener noreferrer" data-ep="iHMU2S_dbO0" aria-label="Little Red N — 여기서 재생"><span class="ttl">Little Red N</span><span class="desc">시즌 3 · 5화</span></a></div></article>
+<article class="card" data-ep="rlwKvq4croY" data-g="C" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=rlwKvq4croY" target="_blank" rel="noopener noreferrer" data-ep="rlwKvq4croY" aria-label="Art (aka &#x27;Dots&#x27;) — 여기서 재생"><img src="https://i.ytimg.com/vi/rlwKvq4croY/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 3</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=rlwKvq4croY" target="_blank" rel="noopener noreferrer" data-ep="rlwKvq4croY" aria-label="Art (aka &#x27;Dots&#x27;) — 여기서 재생"><span class="ttl">Art (aka &#x27;Dots&#x27;)</span><span class="desc">시즌 3 · 6화</span></a></div></article>
+<article class="card" data-ep="F7jfm17RPPc" data-g="C" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=F7jfm17RPPc" target="_blank" rel="noopener noreferrer" data-ep="F7jfm17RPPc" aria-label="Frog on a Dog — 여기서 재생"><img src="https://i.ytimg.com/vi/F7jfm17RPPc/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 3</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=F7jfm17RPPc" target="_blank" rel="noopener noreferrer" data-ep="F7jfm17RPPc" aria-label="Frog on a Dog — 여기서 재생"><span class="ttl">Frog on a Dog</span><span class="desc">시즌 3 · 7화</span></a></div></article>
+<article class="card" data-ep="3t6b9kfn2z8" data-g="C" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=3t6b9kfn2z8" target="_blank" rel="noopener noreferrer" data-ep="3t6b9kfn2z8" aria-label="Best Day Ever! — 여기서 재생"><img src="https://i.ytimg.com/vi/3t6b9kfn2z8/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 3</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=3t6b9kfn2z8" target="_blank" rel="noopener noreferrer" data-ep="3t6b9kfn2z8" aria-label="Best Day Ever! — 여기서 재생"><span class="ttl">Best Day Ever!</span><span class="desc">시즌 3 · 8화</span></a></div></article>
+<article class="card" data-ep="BbqK2rSMaPA" data-g="C" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=BbqK2rSMaPA" target="_blank" rel="noopener noreferrer" data-ep="BbqK2rSMaPA" aria-label="Fit — 여기서 재생"><img src="https://i.ytimg.com/vi/BbqK2rSMaPA/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 3</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=BbqK2rSMaPA" target="_blank" rel="noopener noreferrer" data-ep="BbqK2rSMaPA" aria-label="Fit — 여기서 재생"><span class="ttl">Fit</span><span class="desc">시즌 3 · 9화</span></a></div></article>
+<article class="card" data-ep="TT-uDhMj_-M" data-g="C" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=TT-uDhMj_-M" target="_blank" rel="noopener noreferrer" data-ep="TT-uDhMj_-M" aria-label="Odd — 여기서 재생"><img src="https://i.ytimg.com/vi/TT-uDhMj_-M/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 3</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=TT-uDhMj_-M" target="_blank" rel="noopener noreferrer" data-ep="TT-uDhMj_-M" aria-label="Odd — 여기서 재생"><span class="ttl">Odd</span><span class="desc">시즌 3 · 10화</span></a></div></article>
+<article class="card" data-ep="HfO-71tBFjA" data-g="C" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=HfO-71tBFjA" target="_blank" rel="noopener noreferrer" data-ep="HfO-71tBFjA" aria-label="Champ — 여기서 재생"><img src="https://i.ytimg.com/vi/HfO-71tBFjA/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 3</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=HfO-71tBFjA" target="_blank" rel="noopener noreferrer" data-ep="HfO-71tBFjA" aria-label="Champ — 여기서 재생"><span class="ttl">Champ</span><span class="desc">시즌 3 · 11화</span></a></div></article>
+<article class="card" data-ep="tqDTpwypnck" data-g="C" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=tqDTpwypnck" target="_blank" rel="noopener noreferrer" data-ep="tqDTpwypnck" aria-label="Song — 여기서 재생"><img src="https://i.ytimg.com/vi/tqDTpwypnck/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 3</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=tqDTpwypnck" target="_blank" rel="noopener noreferrer" data-ep="tqDTpwypnck" aria-label="Song — 여기서 재생"><span class="ttl">Song</span><span class="desc">시즌 3 · 12화</span></a></div></article>
+<article class="card" data-ep="RG_7XqNM0DI" data-g="C" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=RG_7XqNM0DI" target="_blank" rel="noopener noreferrer" data-ep="RG_7XqNM0DI" aria-label="Thing — 여기서 재생"><img src="https://i.ytimg.com/vi/RG_7XqNM0DI/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 3</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=RG_7XqNM0DI" target="_blank" rel="noopener noreferrer" data-ep="RG_7XqNM0DI" aria-label="Thing — 여기서 재생"><span class="ttl">Thing</span><span class="desc">시즌 3 · 13화</span></a></div></article>
+<article class="card" data-ep="5RDJx9_7A7A" data-g="C" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=5RDJx9_7A7A" target="_blank" rel="noopener noreferrer" data-ep="5RDJx9_7A7A" aria-label="Train — 여기서 재생"><img src="https://i.ytimg.com/vi/5RDJx9_7A7A/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 3</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=5RDJx9_7A7A" target="_blank" rel="noopener noreferrer" data-ep="5RDJx9_7A7A" aria-label="Train — 여기서 재생"><span class="ttl">Train</span><span class="desc">시즌 3 · 14화</span></a></div></article>
+<article class="card" data-ep="IaJRK12WeWQ" data-g="C" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=IaJRK12WeWQ" target="_blank" rel="noopener noreferrer" data-ep="IaJRK12WeWQ" aria-label="Beep — 여기서 재생"><img src="https://i.ytimg.com/vi/IaJRK12WeWQ/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 3</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=IaJRK12WeWQ" target="_blank" rel="noopener noreferrer" data-ep="IaJRK12WeWQ" aria-label="Beep — 여기서 재생"><span class="ttl">Beep</span><span class="desc">시즌 3 · 15화</span></a></div></article>
+<article class="card" data-ep="XckB4gkaO9s" data-g="C" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=XckB4gkaO9s" target="_blank" rel="noopener noreferrer" data-ep="XckB4gkaO9s" aria-label="Tightrope — 여기서 재생"><img src="https://i.ytimg.com/vi/XckB4gkaO9s/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 3</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=XckB4gkaO9s" target="_blank" rel="noopener noreferrer" data-ep="XckB4gkaO9s" aria-label="Tightrope — 여기서 재생"><span class="ttl">Tightrope</span><span class="desc">시즌 3 · 16화</span></a></div></article>
+<article class="card" data-ep="fKPEq1C1zvY" data-g="C" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=fKPEq1C1zvY" target="_blank" rel="noopener noreferrer" data-ep="fKPEq1C1zvY" aria-label="Toad — 여기서 재생"><img src="https://i.ytimg.com/vi/fKPEq1C1zvY/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 3</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=fKPEq1C1zvY" target="_blank" rel="noopener noreferrer" data-ep="fKPEq1C1zvY" aria-label="Toad — 여기서 재생"><span class="ttl">Toad</span><span class="desc">시즌 3 · 17화</span></a></div></article>
+<article class="card" data-ep="9umSAnbbM7Q" data-g="C" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=9umSAnbbM7Q" target="_blank" rel="noopener noreferrer" data-ep="9umSAnbbM7Q" aria-label="Book — 여기서 재생"><img src="https://i.ytimg.com/vi/9umSAnbbM7Q/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 3</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=9umSAnbbM7Q" target="_blank" rel="noopener noreferrer" data-ep="9umSAnbbM7Q" aria-label="Book — 여기서 재생"><span class="ttl">Book</span><span class="desc">시즌 3 · 18화</span></a></div></article>
+<article class="card" data-ep="VQ_6I2zzpJA" data-g="C" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=VQ_6I2zzpJA" target="_blank" rel="noopener noreferrer" data-ep="VQ_6I2zzpJA" aria-label="Hey — 여기서 재생"><img src="https://i.ytimg.com/vi/VQ_6I2zzpJA/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 3</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=VQ_6I2zzpJA" target="_blank" rel="noopener noreferrer" data-ep="VQ_6I2zzpJA" aria-label="Hey — 여기서 재생"><span class="ttl">Hey</span><span class="desc">시즌 3 · 19화</span></a></div></article>
+<article class="card" data-ep="ENMXuyBT6N8" data-g="C" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=ENMXuyBT6N8" target="_blank" rel="noopener noreferrer" data-ep="ENMXuyBT6N8" aria-label="Card — 여기서 재생"><img src="https://i.ytimg.com/vi/ENMXuyBT6N8/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 3</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=ENMXuyBT6N8" target="_blank" rel="noopener noreferrer" data-ep="ENMXuyBT6N8" aria-label="Card — 여기서 재생"><span class="ttl">Card</span><span class="desc">시즌 3 · 20화</span></a></div></article>
+<article class="card" data-ep="eVDTV9r6r4I" data-g="C" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=eVDTV9r6r4I" target="_blank" rel="noopener noreferrer" data-ep="eVDTV9r6r4I" aria-label="The End — 여기서 재생"><img src="https://i.ytimg.com/vi/eVDTV9r6r4I/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 3</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=eVDTV9r6r4I" target="_blank" rel="noopener noreferrer" data-ep="eVDTV9r6r4I" aria-label="The End — 여기서 재생"><span class="ttl">The End</span><span class="desc">시즌 3 · 21화</span></a></div></article>
+<article class="card" data-ep="XsCUvRigM8A" data-g="C" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=XsCUvRigM8A" target="_blank" rel="noopener noreferrer" data-ep="XsCUvRigM8A" aria-label="How Now Brown Cow — 여기서 재생"><img src="https://i.ytimg.com/vi/XsCUvRigM8A/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 3</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=XsCUvRigM8A" target="_blank" rel="noopener noreferrer" data-ep="XsCUvRigM8A" aria-label="How Now Brown Cow — 여기서 재생"><span class="ttl">How Now Brown Cow</span><span class="desc">시즌 3 · 22화</span></a></div></article>
+<article class="card" data-ep="3aK1A0J7u6M" data-g="C" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=3aK1A0J7u6M" target="_blank" rel="noopener noreferrer" data-ep="3aK1A0J7u6M" aria-label="Fair — 여기서 재생"><img src="https://i.ytimg.com/vi/3aK1A0J7u6M/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 3</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=3aK1A0J7u6M" target="_blank" rel="noopener noreferrer" data-ep="3aK1A0J7u6M" aria-label="Fair — 여기서 재생"><span class="ttl">Fair</span><span class="desc">시즌 3 · 23화</span></a></div></article>
+<article class="card" data-ep="5uiZzIolkWM" data-g="C" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=5uiZzIolkWM" target="_blank" rel="noopener noreferrer" data-ep="5uiZzIolkWM" aria-label="Ants — 여기서 재생"><img src="https://i.ytimg.com/vi/5uiZzIolkWM/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 3</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=5uiZzIolkWM" target="_blank" rel="noopener noreferrer" data-ep="5uiZzIolkWM" aria-label="Ants — 여기서 재생"><span class="ttl">Ants</span><span class="desc">시즌 3 · 24화</span></a></div></article>
+<article class="card" data-ep="zRoUe9tMEIo" data-g="C" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=zRoUe9tMEIo" target="_blank" rel="noopener noreferrer" data-ep="zRoUe9tMEIo" aria-label="Ink — 여기서 재생"><img src="https://i.ytimg.com/vi/zRoUe9tMEIo/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 3</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=zRoUe9tMEIo" target="_blank" rel="noopener noreferrer" data-ep="zRoUe9tMEIo" aria-label="Ink — 여기서 재생"><span class="ttl">Ink</span><span class="desc">시즌 3 · 25화</span></a></div></article>
+<article class="card" data-ep="Ou6-6Dme27Y" data-g="C" style="--sc:#7D9AB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=Ou6-6Dme27Y" target="_blank" rel="noopener noreferrer" data-ep="Ou6-6Dme27Y" aria-label="Crash — 여기서 재생"><img src="https://i.ytimg.com/vi/Ou6-6Dme27Y/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 3</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=Ou6-6Dme27Y" target="_blank" rel="noopener noreferrer" data-ep="Ou6-6Dme27Y" aria-label="Crash — 여기서 재생"><span class="ttl">Crash</span><span class="desc">시즌 3 · 26화</span></a></div></article>
+<article class="card" data-ep="kVSPaNVHB-c" data-g="D" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=kVSPaNVHB-c" target="_blank" rel="noopener noreferrer" data-ep="kVSPaNVHB-c" aria-label="Four — 여기서 재생"><img src="https://i.ytimg.com/vi/kVSPaNVHB-c/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 4</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=kVSPaNVHB-c" target="_blank" rel="noopener noreferrer" data-ep="kVSPaNVHB-c" aria-label="Four — 여기서 재생"><span class="ttl">Four</span><span class="desc">시즌 4 · 1화</span></a></div></article>
+<article class="card" data-ep="oS4Rm61pJ9k" data-g="D" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=oS4Rm61pJ9k" target="_blank" rel="noopener noreferrer" data-ep="oS4Rm61pJ9k" aria-label="Clap — 여기서 재생"><img src="https://i.ytimg.com/vi/oS4Rm61pJ9k/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 4</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=oS4Rm61pJ9k" target="_blank" rel="noopener noreferrer" data-ep="oS4Rm61pJ9k" aria-label="Clap — 여기서 재생"><span class="ttl">Clap</span><span class="desc">시즌 4 · 2화</span></a></div></article>
+<article class="card" data-ep="iAXtnXRn318" data-g="D" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=iAXtnXRn318" target="_blank" rel="noopener noreferrer" data-ep="iAXtnXRn318" aria-label="Prank — 여기서 재생"><img src="https://i.ytimg.com/vi/iAXtnXRn318/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 4</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=iAXtnXRn318" target="_blank" rel="noopener noreferrer" data-ep="iAXtnXRn318" aria-label="Prank — 여기서 재생"><span class="ttl">Prank</span><span class="desc">시즌 4 · 3화</span></a></div></article>
+<article class="card" data-ep="Vm-FzUKBAtQ" data-g="D" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=Vm-FzUKBAtQ" target="_blank" rel="noopener noreferrer" data-ep="Vm-FzUKBAtQ" aria-label="Plusman — 여기서 재생"><img src="https://i.ytimg.com/vi/Vm-FzUKBAtQ/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 4</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=Vm-FzUKBAtQ" target="_blank" rel="noopener noreferrer" data-ep="Vm-FzUKBAtQ" aria-label="Plusman — 여기서 재생"><span class="ttl">Plusman</span><span class="desc">시즌 4 · 4화</span></a></div></article>
+<article class="card" data-ep="WYW3mwJ4KXE" data-g="D" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=WYW3mwJ4KXE" target="_blank" rel="noopener noreferrer" data-ep="WYW3mwJ4KXE" aria-label="Alphabet — 여기서 재생"><img src="https://i.ytimg.com/vi/WYW3mwJ4KXE/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 4</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=WYW3mwJ4KXE" target="_blank" rel="noopener noreferrer" data-ep="WYW3mwJ4KXE" aria-label="Alphabet — 여기서 재생"><span class="ttl">Alphabet</span><span class="desc">시즌 4 · 5화</span></a></div></article>
+<article class="card" data-ep="xdrJbCtkx08" data-g="D" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=xdrJbCtkx08" target="_blank" rel="noopener noreferrer" data-ep="xdrJbCtkx08" aria-label="Name — 여기서 재생"><img src="https://i.ytimg.com/vi/xdrJbCtkx08/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 4</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=xdrJbCtkx08" target="_blank" rel="noopener noreferrer" data-ep="xdrJbCtkx08" aria-label="Name — 여기서 재생"><span class="ttl">Name</span><span class="desc">시즌 4 · 6화</span></a></div></article>
+<article class="card" data-ep="opDa6Fzwmmo" data-g="D" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=opDa6Fzwmmo" target="_blank" rel="noopener noreferrer" data-ep="opDa6Fzwmmo" aria-label="Sleep — 여기서 재생"><img src="https://i.ytimg.com/vi/opDa6Fzwmmo/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 4</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=opDa6Fzwmmo" target="_blank" rel="noopener noreferrer" data-ep="opDa6Fzwmmo" aria-label="Sleep — 여기서 재생"><span class="ttl">Sleep</span><span class="desc">시즌 4 · 7화</span></a></div></article>
+<article class="card" data-ep="-tNREA4Zktw" data-g="D" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=-tNREA4Zktw" target="_blank" rel="noopener noreferrer" data-ep="-tNREA4Zktw" aria-label="Mine — 여기서 재생"><img src="https://i.ytimg.com/vi/-tNREA4Zktw/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 4</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=-tNREA4Zktw" target="_blank" rel="noopener noreferrer" data-ep="-tNREA4Zktw" aria-label="Mine — 여기서 재생"><span class="ttl">Mine</span><span class="desc">시즌 4 · 8화</span></a></div></article>
+<article class="card" data-ep="AihT81UvKxk" data-g="D" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=AihT81UvKxk" target="_blank" rel="noopener noreferrer" data-ep="AihT81UvKxk" aria-label="Home — 여기서 재생"><img src="https://i.ytimg.com/vi/AihT81UvKxk/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 4</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=AihT81UvKxk" target="_blank" rel="noopener noreferrer" data-ep="AihT81UvKxk" aria-label="Home — 여기서 재생"><span class="ttl">Home</span><span class="desc">시즌 4 · 9화</span></a></div></article>
+<article class="card" data-ep="OzVTFDWEzfQ" data-g="D" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=OzVTFDWEzfQ" target="_blank" rel="noopener noreferrer" data-ep="OzVTFDWEzfQ" aria-label="Blue — 여기서 재생"><img src="https://i.ytimg.com/vi/OzVTFDWEzfQ/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 4</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=OzVTFDWEzfQ" target="_blank" rel="noopener noreferrer" data-ep="OzVTFDWEzfQ" aria-label="Blue — 여기서 재생"><span class="ttl">Blue</span><span class="desc">시즌 4 · 10화</span></a></div></article>
+<article class="card" data-ep="ordLOAVoqmY" data-g="D" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=ordLOAVoqmY" target="_blank" rel="noopener noreferrer" data-ep="ordLOAVoqmY" aria-label="Outlaw — 여기서 재생"><img src="https://i.ytimg.com/vi/ordLOAVoqmY/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 4</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=ordLOAVoqmY" target="_blank" rel="noopener noreferrer" data-ep="ordLOAVoqmY" aria-label="Outlaw — 여기서 재생"><span class="ttl">Outlaw</span><span class="desc">시즌 4 · 11화</span></a></div></article>
+<article class="card" data-ep="iNW1keX1ENM" data-g="D" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=iNW1keX1ENM" target="_blank" rel="noopener noreferrer" data-ep="iNW1keX1ENM" aria-label="Birthday Girl — 여기서 재생"><img src="https://i.ytimg.com/vi/iNW1keX1ENM/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 4</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=iNW1keX1ENM" target="_blank" rel="noopener noreferrer" data-ep="iNW1keX1ENM" aria-label="Birthday Girl — 여기서 재생"><span class="ttl">Birthday Girl</span><span class="desc">시즌 4 · 12화</span></a></div></article>
+<article class="card" data-ep="8EdbqHiezqE" data-g="D" style="--sc:#C48E62;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=8EdbqHiezqE" target="_blank" rel="noopener noreferrer" data-ep="8EdbqHiezqE" aria-label="Cowboy — 여기서 재생"><img src="https://i.ytimg.com/vi/8EdbqHiezqE/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 4</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=8EdbqHiezqE" target="_blank" rel="noopener noreferrer" data-ep="8EdbqHiezqE" aria-label="Cowboy — 여기서 재생"><span class="ttl">Cowboy</span><span class="desc">시즌 4 · 13화</span></a></div></article>
+<article class="card" data-ep="XTcdaRqRYzQ" data-g="E" style="--sc:#9C8EB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=XTcdaRqRYzQ" target="_blank" rel="noopener noreferrer" data-ep="XTcdaRqRYzQ" aria-label="An Alphablock Adventure — 여기서 재생"><img src="https://i.ytimg.com/vi/XTcdaRqRYzQ/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 5</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=XTcdaRqRYzQ" target="_blank" rel="noopener noreferrer" data-ep="XTcdaRqRYzQ" aria-label="An Alphablock Adventure — 여기서 재생"><span class="ttl">An Alphablock Adventure</span><span class="desc">시즌 5 · 1화</span></a></div></article>
+<article class="card" data-ep="FHnKF8zUJTQ" data-g="E" style="--sc:#9C8EB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=FHnKF8zUJTQ" target="_blank" rel="noopener noreferrer" data-ep="FHnKF8zUJTQ" aria-label="Pip — 여기서 재생"><img src="https://i.ytimg.com/vi/FHnKF8zUJTQ/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 5</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=FHnKF8zUJTQ" target="_blank" rel="noopener noreferrer" data-ep="FHnKF8zUJTQ" aria-label="Pip — 여기서 재생"><span class="ttl">Pip</span><span class="desc">시즌 5 · 2화</span></a></div></article>
+<article class="card" data-ep="rCxxy1bAAbY" data-g="E" style="--sc:#9C8EB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=rCxxy1bAAbY" target="_blank" rel="noopener noreferrer" data-ep="rCxxy1bAAbY" aria-label="C Versus K — 여기서 재생"><img src="https://i.ytimg.com/vi/rCxxy1bAAbY/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 5</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=rCxxy1bAAbY" target="_blank" rel="noopener noreferrer" data-ep="rCxxy1bAAbY" aria-label="C Versus K — 여기서 재생"><span class="ttl">C Versus K</span><span class="desc">시즌 5 · 3화</span></a></div></article>
+<article class="card" data-ep="WRy9ai1406c" data-g="E" style="--sc:#9C8EB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=WRy9ai1406c" target="_blank" rel="noopener noreferrer" data-ep="WRy9ai1406c" aria-label="Castles — 여기서 재생"><img src="https://i.ytimg.com/vi/WRy9ai1406c/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 5</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=WRy9ai1406c" target="_blank" rel="noopener noreferrer" data-ep="WRy9ai1406c" aria-label="Castles — 여기서 재생"><span class="ttl">Castles</span><span class="desc">시즌 5 · 4화</span></a></div></article>
+<article class="card" data-ep="mPynNEn37yM" data-g="E" style="--sc:#9C8EB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=mPynNEn37yM" target="_blank" rel="noopener noreferrer" data-ep="mPynNEn37yM" aria-label="R&#x27;s Really Red Rose — 여기서 재생"><img src="https://i.ytimg.com/vi/mPynNEn37yM/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 5</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=mPynNEn37yM" target="_blank" rel="noopener noreferrer" data-ep="mPynNEn37yM" aria-label="R&#x27;s Really Red Rose — 여기서 재생"><span class="ttl">R&#x27;s Really Red Rose</span><span class="desc">시즌 5 · 5화</span></a></div></article>
+<article class="card" data-ep="UOpuT_StbXY" data-g="E" style="--sc:#9C8EB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=UOpuT_StbXY" target="_blank" rel="noopener noreferrer" data-ep="UOpuT_StbXY" aria-label="An Apple A Day — 여기서 재생"><img src="https://i.ytimg.com/vi/UOpuT_StbXY/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 5</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=UOpuT_StbXY" target="_blank" rel="noopener noreferrer" data-ep="UOpuT_StbXY" aria-label="An Apple A Day — 여기서 재생"><span class="ttl">An Apple A Day</span><span class="desc">시즌 5 · 6화</span></a></div></article>
+<article class="card" data-ep="cliRS8rBNTY" data-g="E" style="--sc:#9C8EB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=cliRS8rBNTY" target="_blank" rel="noopener noreferrer" data-ep="cliRS8rBNTY" aria-label="Ned — 여기서 재생"><img src="https://i.ytimg.com/vi/cliRS8rBNTY/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 5</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=cliRS8rBNTY" target="_blank" rel="noopener noreferrer" data-ep="cliRS8rBNTY" aria-label="Ned — 여기서 재생"><span class="ttl">Ned</span><span class="desc">시즌 5 · 7화</span></a></div></article>
+<article class="card" data-ep="boUV1mzCHN4" data-g="E" style="--sc:#9C8EB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=boUV1mzCHN4" target="_blank" rel="noopener noreferrer" data-ep="boUV1mzCHN4" aria-label="Treasure — 여기서 재생"><img src="https://i.ytimg.com/vi/boUV1mzCHN4/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 5</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=boUV1mzCHN4" target="_blank" rel="noopener noreferrer" data-ep="boUV1mzCHN4" aria-label="Treasure — 여기서 재생"><span class="ttl">Treasure</span><span class="desc">시즌 5 · 8화</span></a></div></article>
+<article class="card" data-ep="rTundrE5er8" data-g="E" style="--sc:#9C8EB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=rTundrE5er8" target="_blank" rel="noopener noreferrer" data-ep="rTundrE5er8" aria-label="Pot — 여기서 재생"><img src="https://i.ytimg.com/vi/rTundrE5er8/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 5</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=rTundrE5er8" target="_blank" rel="noopener noreferrer" data-ep="rTundrE5er8" aria-label="Pot — 여기서 재생"><span class="ttl">Pot</span><span class="desc">시즌 5 · 9화</span></a></div></article>
+<article class="card" data-ep="LqvqX_MDjAA" data-g="E" style="--sc:#9C8EB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=LqvqX_MDjAA" target="_blank" rel="noopener noreferrer" data-ep="LqvqX_MDjAA" aria-label="No Fun Without U — 여기서 재생"><img src="https://i.ytimg.com/vi/LqvqX_MDjAA/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 5</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=LqvqX_MDjAA" target="_blank" rel="noopener noreferrer" data-ep="LqvqX_MDjAA" aria-label="No Fun Without U — 여기서 재생"><span class="ttl">No Fun Without U</span><span class="desc">시즌 5 · 10화</span></a></div></article>
+<article class="card" data-ep="-Nl2U1fPh5g" data-g="E" style="--sc:#9C8EB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=-Nl2U1fPh5g" target="_blank" rel="noopener noreferrer" data-ep="-Nl2U1fPh5g" aria-label="Cub — 여기서 재생"><img src="https://i.ytimg.com/vi/-Nl2U1fPh5g/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 5</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=-Nl2U1fPh5g" target="_blank" rel="noopener noreferrer" data-ep="-Nl2U1fPh5g" aria-label="Cub — 여기서 재생"><span class="ttl">Cub</span><span class="desc">시즌 5 · 11화</span></a></div></article>
+<article class="card" data-ep="KV6ach_hsI8" data-g="E" style="--sc:#9C8EB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=KV6ach_hsI8" target="_blank" rel="noopener noreferrer" data-ep="KV6ach_hsI8" aria-label="Around Alphaland in a Day — 여기서 재생"><img src="https://i.ytimg.com/vi/KV6ach_hsI8/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 5</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=KV6ach_hsI8" target="_blank" rel="noopener noreferrer" data-ep="KV6ach_hsI8" aria-label="Around Alphaland in a Day — 여기서 재생"><span class="ttl">Around Alphaland in a Day</span><span class="desc">시즌 5 · 12화</span></a></div></article>
+<article class="card" data-ep="4xT11izGwhI" data-g="E" style="--sc:#9C8EB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=4xT11izGwhI" target="_blank" rel="noopener noreferrer" data-ep="4xT11izGwhI" aria-label="Farm — 여기서 재생"><img src="https://i.ytimg.com/vi/4xT11izGwhI/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 5</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=4xT11izGwhI" target="_blank" rel="noopener noreferrer" data-ep="4xT11izGwhI" aria-label="Farm — 여기서 재생"><span class="ttl">Farm</span><span class="desc">시즌 5 · 13화</span></a></div></article>
+<article class="card" data-ep="pucr2yH2Qc8" data-g="E" style="--sc:#9C8EB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=pucr2yH2Qc8" target="_blank" rel="noopener noreferrer" data-ep="pucr2yH2Qc8" aria-label="Names — 여기서 재생"><img src="https://i.ytimg.com/vi/pucr2yH2Qc8/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 5</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=pucr2yH2Qc8" target="_blank" rel="noopener noreferrer" data-ep="pucr2yH2Qc8" aria-label="Names — 여기서 재생"><span class="ttl">Names</span><span class="desc">시즌 5 · 14화</span></a></div></article>
+<article class="card" data-ep="Jj0ips-evMc" data-g="E" style="--sc:#9C8EB8;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=Jj0ips-evMc" target="_blank" rel="noopener noreferrer" data-ep="Jj0ips-evMc" aria-label="Good Food — 여기서 재생"><img src="https://i.ytimg.com/vi/Jj0ips-evMc/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 5</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=Jj0ips-evMc" target="_blank" rel="noopener noreferrer" data-ep="Jj0ips-evMc" aria-label="Good Food — 여기서 재생"><span class="ttl">Good Food</span><span class="desc">시즌 5 · 15화</span></a></div></article>
+<article class="card" data-ep="-Jqq9ZFRUfc" data-g="F" style="--sc:#7DA9A5;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=-Jqq9ZFRUfc" target="_blank" rel="noopener noreferrer" data-ep="-Jqq9ZFRUfc" aria-label="Party Party — 여기서 재생"><img src="https://i.ytimg.com/vi/-Jqq9ZFRUfc/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 6</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=-Jqq9ZFRUfc" target="_blank" rel="noopener noreferrer" data-ep="-Jqq9ZFRUfc" aria-label="Party Party — 여기서 재생"><span class="ttl">Party Party</span><span class="desc">시즌 6 · 1화</span></a></div></article>
+<article class="card" data-ep="PH-VaGj3B2A" data-g="F" style="--sc:#7DA9A5;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=PH-VaGj3B2A" target="_blank" rel="noopener noreferrer" data-ep="PH-VaGj3B2A" aria-label="Shop — 여기서 재생"><img src="https://i.ytimg.com/vi/PH-VaGj3B2A/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 6</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=PH-VaGj3B2A" target="_blank" rel="noopener noreferrer" data-ep="PH-VaGj3B2A" aria-label="Shop — 여기서 재생"><span class="ttl">Shop</span><span class="desc">시즌 6 · 2화</span></a></div></article>
+<article class="card" data-ep="tSw0xtt0OeU" data-g="F" style="--sc:#7DA9A5;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=tSw0xtt0OeU" target="_blank" rel="noopener noreferrer" data-ep="tSw0xtt0OeU" aria-label="Think — 여기서 재생"><img src="https://i.ytimg.com/vi/tSw0xtt0OeU/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 6</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=tSw0xtt0OeU" target="_blank" rel="noopener noreferrer" data-ep="tSw0xtt0OeU" aria-label="Think — 여기서 재생"><span class="ttl">Think</span><span class="desc">시즌 6 · 3화</span></a></div></article>
+<article class="card" data-ep="IfIQbsE2BB4" data-g="F" style="--sc:#7DA9A5;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=IfIQbsE2BB4" target="_blank" rel="noopener noreferrer" data-ep="IfIQbsE2BB4" aria-label="Wow — 여기서 재생"><img src="https://i.ytimg.com/vi/IfIQbsE2BB4/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 6</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=IfIQbsE2BB4" target="_blank" rel="noopener noreferrer" data-ep="IfIQbsE2BB4" aria-label="Wow — 여기서 재생"><span class="ttl">Wow</span><span class="desc">시즌 6 · 4화</span></a></div></article>
+<article class="card" data-ep="-G4j2-NzIp4" data-g="F" style="--sc:#7DA9A5;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=-G4j2-NzIp4" target="_blank" rel="noopener noreferrer" data-ep="-G4j2-NzIp4" aria-label="Snow — 여기서 재생"><img src="https://i.ytimg.com/vi/-G4j2-NzIp4/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 6</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=-G4j2-NzIp4" target="_blank" rel="noopener noreferrer" data-ep="-G4j2-NzIp4" aria-label="Snow — 여기서 재생"><span class="ttl">Snow</span><span class="desc">시즌 6 · 5화</span></a></div></article>
+<article class="card" data-ep="pTgisnjAu1A" data-g="F" style="--sc:#7DA9A5;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=pTgisnjAu1A" target="_blank" rel="noopener noreferrer" data-ep="pTgisnjAu1A" aria-label="Stop — 여기서 재생"><img src="https://i.ytimg.com/vi/pTgisnjAu1A/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 6</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=pTgisnjAu1A" target="_blank" rel="noopener noreferrer" data-ep="pTgisnjAu1A" aria-label="Stop — 여기서 재생"><span class="ttl">Stop</span><span class="desc">시즌 6 · 6화</span></a></div></article>
+<article class="card" data-ep="tYBXWwAn7Cg" data-g="F" style="--sc:#7DA9A5;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=tYBXWwAn7Cg" target="_blank" rel="noopener noreferrer" data-ep="tYBXWwAn7Cg" aria-label="Bugs — 여기서 재생"><img src="https://i.ytimg.com/vi/tYBXWwAn7Cg/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 6</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=tYBXWwAn7Cg" target="_blank" rel="noopener noreferrer" data-ep="tYBXWwAn7Cg" aria-label="Bugs — 여기서 재생"><span class="ttl">Bugs</span><span class="desc">시즌 6 · 7화</span></a></div></article>
+<article class="card" data-ep="km85A1i0tTk" data-g="F" style="--sc:#7DA9A5;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=km85A1i0tTk" target="_blank" rel="noopener noreferrer" data-ep="km85A1i0tTk" aria-label="Stamp — 여기서 재생"><img src="https://i.ytimg.com/vi/km85A1i0tTk/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 6</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=km85A1i0tTk" target="_blank" rel="noopener noreferrer" data-ep="km85A1i0tTk" aria-label="Stamp — 여기서 재생"><span class="ttl">Stamp</span><span class="desc">시즌 6 · 8화</span></a></div></article>
+<article class="card" data-ep="eaGa0-UBLRw" data-g="F" style="--sc:#7DA9A5;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=eaGa0-UBLRw" target="_blank" rel="noopener noreferrer" data-ep="eaGa0-UBLRw" aria-label="Star — 여기서 재생"><img src="https://i.ytimg.com/vi/eaGa0-UBLRw/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 6</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=eaGa0-UBLRw" target="_blank" rel="noopener noreferrer" data-ep="eaGa0-UBLRw" aria-label="Star — 여기서 재생"><span class="ttl">Star</span><span class="desc">시즌 6 · 9화</span></a></div></article>
+<article class="card" data-ep="6JcNFkSrL8E" data-g="F" style="--sc:#7DA9A5;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=6JcNFkSrL8E" target="_blank" rel="noopener noreferrer" data-ep="6JcNFkSrL8E" aria-label="Snail — 여기서 재생"><img src="https://i.ytimg.com/vi/6JcNFkSrL8E/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 6</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=6JcNFkSrL8E" target="_blank" rel="noopener noreferrer" data-ep="6JcNFkSrL8E" aria-label="Snail — 여기서 재생"><span class="ttl">Snail</span><span class="desc">시즌 6 · 10화</span></a></div></article>
+<article class="card" data-ep="Q3OJu84aYjY" data-g="F" style="--sc:#7DA9A5;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=Q3OJu84aYjY" target="_blank" rel="noopener noreferrer" data-ep="Q3OJu84aYjY" aria-label="Signs — 여기서 재생"><img src="https://i.ytimg.com/vi/Q3OJu84aYjY/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 6</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=Q3OJu84aYjY" target="_blank" rel="noopener noreferrer" data-ep="Q3OJu84aYjY" aria-label="Signs — 여기서 재생"><span class="ttl">Signs</span><span class="desc">시즌 6 · 11화</span></a></div></article>
+<article class="card" data-ep="zNj3SiPSEcE" data-g="F" style="--sc:#7DA9A5;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=zNj3SiPSEcE" target="_blank" rel="noopener noreferrer" data-ep="zNj3SiPSEcE" aria-label="Maze — 여기서 재생"><img src="https://i.ytimg.com/vi/zNj3SiPSEcE/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 6</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=zNj3SiPSEcE" target="_blank" rel="noopener noreferrer" data-ep="zNj3SiPSEcE" aria-label="Maze — 여기서 재생"><span class="ttl">Maze</span><span class="desc">시즌 6 · 12화</span></a></div></article>
+<article class="card" data-ep="VUvjYw8IN8k" data-g="F" style="--sc:#7DA9A5;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=VUvjYw8IN8k" target="_blank" rel="noopener noreferrer" data-ep="VUvjYw8IN8k" aria-label="Who Can Help — 여기서 재생"><img src="https://i.ytimg.com/vi/VUvjYw8IN8k/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 6</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=VUvjYw8IN8k" target="_blank" rel="noopener noreferrer" data-ep="VUvjYw8IN8k" aria-label="Who Can Help — 여기서 재생"><span class="ttl">Who Can Help</span><span class="desc">시즌 6 · 13화</span></a></div></article>
+<article class="card" data-ep="fnvM4Y04sSQ" data-g="F" style="--sc:#7DA9A5;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=fnvM4Y04sSQ" target="_blank" rel="noopener noreferrer" data-ep="fnvM4Y04sSQ" aria-label="P&#x27;s Perfect Painting — 여기서 재생"><img src="https://i.ytimg.com/vi/fnvM4Y04sSQ/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 6</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=fnvM4Y04sSQ" target="_blank" rel="noopener noreferrer" data-ep="fnvM4Y04sSQ" aria-label="P&#x27;s Perfect Painting — 여기서 재생"><span class="ttl">P&#x27;s Perfect Painting</span><span class="desc">시즌 6 · 14화</span></a></div></article>
+<article class="card" data-ep="GMKo3rq9ync" data-g="F" style="--sc:#7DA9A5;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=GMKo3rq9ync" target="_blank" rel="noopener noreferrer" data-ep="GMKo3rq9ync" aria-label="I Am I — 여기서 재생"><img src="https://i.ytimg.com/vi/GMKo3rq9ync/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">5분</span><span class="badge cat" aria-hidden="true">시즌 6</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=GMKo3rq9ync" target="_blank" rel="noopener noreferrer" data-ep="GMKo3rq9ync" aria-label="I Am I — 여기서 재생"><span class="ttl">I Am I</span><span class="desc">시즌 6 · 15화</span></a></div></article>
+<article class="card" data-ep="3EcH0Qw7GE4" data-g="G" style="--sc:#C28C9E;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=3EcH0Qw7GE4" target="_blank" rel="noopener noreferrer" data-ep="3EcH0Qw7GE4" aria-label="A Very Alphablocks Christmas — 여기서 재생"><img src="https://i.ytimg.com/vi/3EcH0Qw7GE4/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">27분</span><span class="badge cat" aria-hidden="true">스페셜</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=3EcH0Qw7GE4" target="_blank" rel="noopener noreferrer" data-ep="3EcH0Qw7GE4" aria-label="A Very Alphablocks Christmas — 여기서 재생"><span class="ttl">A Very Alphablocks Christmas</span><span class="desc">크리스마스 스페셜</span></a></div></article>
+<article class="card" data-ep="hjilXE1SOt0" data-g="G" style="--sc:#C28C9E;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=hjilXE1SOt0" target="_blank" rel="noopener noreferrer" data-ep="hjilXE1SOt0" aria-label="Band Together! — 여기서 재생"><img src="https://i.ytimg.com/vi/hjilXE1SOt0/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">20분</span><span class="badge cat" aria-hidden="true">스페셜</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=hjilXE1SOt0" target="_blank" rel="noopener noreferrer" data-ep="hjilXE1SOt0" aria-label="Band Together! — 여기서 재생"><span class="ttl">Band Together!</span><span class="desc">밴드 스페셜</span></a></div></article>
+<article class="card" data-ep="0rm9UIGyjJU" data-g="G" style="--sc:#C28C9E;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=0rm9UIGyjJU" target="_blank" rel="noopener noreferrer" data-ep="0rm9UIGyjJU" aria-label="Boo - An Alphablocks Halloween Special — 여기서 재생"><img src="https://i.ytimg.com/vi/0rm9UIGyjJU/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">10분</span><span class="badge cat" aria-hidden="true">스페셜</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=0rm9UIGyjJU" target="_blank" rel="noopener noreferrer" data-ep="0rm9UIGyjJU" aria-label="Boo - An Alphablocks Halloween Special — 여기서 재생"><span class="ttl">Boo - An Alphablocks Halloween Special</span><span class="desc">할로윈 스페셜</span></a></div></article>
+<article class="card" data-ep="3bepWxmLSKg" data-g="G" style="--sc:#C28C9E;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=3bepWxmLSKg" target="_blank" rel="noopener noreferrer" data-ep="3bepWxmLSKg" aria-label="The Wonderful Wizard of Az — 여기서 재생"><img src="https://i.ytimg.com/vi/3bepWxmLSKg/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">10분</span><span class="badge cat" aria-hidden="true">스페셜</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=3bepWxmLSKg" target="_blank" rel="noopener noreferrer" data-ep="3bepWxmLSKg" aria-label="The Wonderful Wizard of Az — 여기서 재생"><span class="ttl">The Wonderful Wizard of Az</span><span class="desc">할로윈 변장 스페셜</span></a></div></article>
+<article class="card" data-ep="h0DIYTfUEGc" data-g="G" style="--sc:#C28C9E;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=h0DIYTfUEGc" target="_blank" rel="noopener noreferrer" data-ep="h0DIYTfUEGc" aria-label="Sunday Funday Special — 여기서 재생"><img src="https://i.ytimg.com/vi/h0DIYTfUEGc/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">27분</span><span class="badge cat" aria-hidden="true">스페셜</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=h0DIYTfUEGc" target="_blank" rel="noopener noreferrer" data-ep="h0DIYTfUEGc" aria-label="Sunday Funday Special — 여기서 재생"><span class="ttl">Sunday Funday Special</span><span class="desc">일요일 스페셜</span></a></div></article>
+<article class="card" data-ep="FKd0pt91nME" data-g="G" style="--sc:#C28C9E;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=FKd0pt91nME" target="_blank" rel="noopener noreferrer" data-ep="FKd0pt91nME" aria-label="Letters to Santa — 여기서 재생"><img src="https://i.ytimg.com/vi/FKd0pt91nME/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">10분</span><span class="badge cat" aria-hidden="true">스페셜</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=FKd0pt91nME" target="_blank" rel="noopener noreferrer" data-ep="FKd0pt91nME" aria-label="Letters to Santa — 여기서 재생"><span class="ttl">Letters to Santa</span><span class="desc">크리스마스 스페셜</span></a></div></article>
+<article class="card" data-ep="4IY_hVxw2nU" data-g="G" style="--sc:#C28C9E;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=4IY_hVxw2nU" target="_blank" rel="noopener noreferrer" data-ep="4IY_hVxw2nU" aria-label="Happy Christmas from the Alphablocks! — 여기서 재생"><img src="https://i.ytimg.com/vi/4IY_hVxw2nU/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">13분</span><span class="badge cat" aria-hidden="true">스페셜</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=4IY_hVxw2nU" target="_blank" rel="noopener noreferrer" data-ep="4IY_hVxw2nU" aria-label="Happy Christmas from the Alphablocks! — 여기서 재생"><span class="ttl">Happy Christmas from the Alphablocks!</span><span class="desc">크리스마스 스페셜</span></a></div></article>
+<article class="card" data-ep="IXHviDKsccI" data-g="G" style="--sc:#C28C9E;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=IXHviDKsccI" target="_blank" rel="noopener noreferrer" data-ep="IXHviDKsccI" aria-label="Super Summer Phonics Special! — 여기서 재생"><img src="https://i.ytimg.com/vi/IXHviDKsccI/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">21분</span><span class="badge cat" aria-hidden="true">스페셜</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=IXHviDKsccI" target="_blank" rel="noopener noreferrer" data-ep="IXHviDKsccI" aria-label="Super Summer Phonics Special! — 여기서 재생"><span class="ttl">Super Summer Phonics Special!</span><span class="desc">여름 파닉스 스페셜</span></a></div></article>
+<article class="card" data-ep="7yqxbgB5A64" data-g="G" style="--sc:#C28C9E;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=7yqxbgB5A64" target="_blank" rel="noopener noreferrer" data-ep="7yqxbgB5A64" aria-label="Full Moon - SpaceWeek Special — 여기서 재생"><img src="https://i.ytimg.com/vi/7yqxbgB5A64/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">11분</span><span class="badge cat" aria-hidden="true">스페셜</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=7yqxbgB5A64" target="_blank" rel="noopener noreferrer" data-ep="7yqxbgB5A64" aria-label="Full Moon - SpaceWeek Special — 여기서 재생"><span class="ttl">Full Moon - SpaceWeek Special</span><span class="desc">우주 주간 스페셜</span></a></div></article>
+<article class="card" data-ep="ekAu1RL4zuI" data-g="G" style="--sc:#C28C9E;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=ekAu1RL4zuI" target="_blank" rel="noopener noreferrer" data-ep="ekAu1RL4zuI" aria-label="Kicking with K — 여기서 재생"><img src="https://i.ytimg.com/vi/ekAu1RL4zuI/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">11분</span><span class="badge cat" aria-hidden="true">스페셜</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=ekAu1RL4zuI" target="_blank" rel="noopener noreferrer" data-ep="ekAu1RL4zuI" aria-label="Kicking with K — 여기서 재생"><span class="ttl">Kicking with K</span><span class="desc">월드컵 스페셜</span></a></div></article>
+<article class="card" data-ep="8_8FAEUlL1I" data-g="G" style="--sc:#C28C9E;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=8_8FAEUlL1I" target="_blank" rel="noopener noreferrer" data-ep="8_8FAEUlL1I" aria-label="Earth Day Special — 여기서 재생"><img src="https://i.ytimg.com/vi/8_8FAEUlL1I/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">20분</span><span class="badge cat" aria-hidden="true">스페셜</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=8_8FAEUlL1I" target="_blank" rel="noopener noreferrer" data-ep="8_8FAEUlL1I" aria-label="Earth Day Special — 여기서 재생"><span class="ttl">Earth Day Special</span><span class="desc">지구의 날 스페셜</span></a></div></article>
+<article class="card" data-ep="R5lGX_Ibixk" data-g="G" style="--sc:#C28C9E;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=R5lGX_Ibixk" target="_blank" rel="noopener noreferrer" data-ep="R5lGX_Ibixk" aria-label="Easter Special! — 여기서 재생"><img src="https://i.ytimg.com/vi/R5lGX_Ibixk/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">23분</span><span class="badge cat" aria-hidden="true">스페셜</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=R5lGX_Ibixk" target="_blank" rel="noopener noreferrer" data-ep="R5lGX_Ibixk" aria-label="Easter Special! — 여기서 재생"><span class="ttl">Easter Special!</span><span class="desc">부활절 스페셜</span></a></div></article>
+<article class="card" data-ep="DXDtAEv3Jjw" data-g="G" style="--sc:#C28C9E;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=DXDtAEv3Jjw" target="_blank" rel="noopener noreferrer" data-ep="DXDtAEv3Jjw" aria-label="Musical Christmas Special — 여기서 재생"><img src="https://i.ytimg.com/vi/DXDtAEv3Jjw/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">13분</span><span class="badge cat" aria-hidden="true">스페셜</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=DXDtAEv3Jjw" target="_blank" rel="noopener noreferrer" data-ep="DXDtAEv3Jjw" aria-label="Musical Christmas Special — 여기서 재생"><span class="ttl">Musical Christmas Special</span><span class="desc">크리스마스 음악 스페셜</span></a></div></article>
+<article class="card" data-ep="KEYldLt_2UY" data-g="G" style="--sc:#C28C9E;--on-sc:#3B342B"><div class="tw"><a class="thumb ep-link" href="https://www.youtube.com/watch?v=KEYldLt_2UY" target="_blank" rel="noopener noreferrer" data-ep="KEYldLt_2UY" aria-label="Halloween Pumpkin Special Make — 여기서 재생"><img src="https://i.ytimg.com/vi/KEYldLt_2UY/hqdefault.jpg" loading="lazy" decoding="async" alt=""><span class="badge len" aria-hidden="true">17분</span><span class="badge cat" aria-hidden="true">스페셜</span></a></div><div class="body"><a class="cardlink ep-link" href="https://www.youtube.com/watch?v=KEYldLt_2UY" target="_blank" rel="noopener noreferrer" data-ep="KEYldLt_2UY" aria-label="Halloween Pumpkin Special Make — 여기서 재생"><span class="ttl">Halloween Pumpkin Special Make</span><span class="desc">할로윈 호박 스페셜</span></a></div></article>
+</main>
+
+  <div id="empty" class="empty" hidden>
+    <b id="emptyTitle"></b>
+    <p id="emptyText"></p>
+    <button id="emptyBtn" class="btn" type="button" hidden></button>
+  </div>
+
+  <footer class="foot">영상을 누르면 여기서 바로 재생돼요 · 광고 없음 · 기록은 이 기기에만 저장돼요</footer>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- 영상 재생 화면 (목록 위로 전체 화면이 넘어가듯 덮는다) -->
+<div id="player" class="play" hidden aria-label="영상 재생">
+  <header class="play-top">
+    <button id="plClose" class="p-back" type="button" aria-label="목록으로 돌아가기"><span class="chev" aria-hidden="true">‹</span>목록</button>
+    <div class="p-brand">
+      <img class="logo" src="apple-touch-icon.png" alt="" width="28" height="28">
+      <b>알파블록스</b>
+      <span id="nowPos" class="p-pos" aria-live="polite"></span>
+    </div>
+    <button id="fsBtn" class="fsbtn" type="button" aria-label="크게 보기" aria-pressed="false"><svg class="i-more" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="i-less" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span>크게 보기</span></button>
+  </header>
+  <div class="play-body">
+    <div class="p-box" id="pbox"></div>
+    <div class="p-info">
+      <div class="p-txt">
+        <h2 id="plTitle" class="pl-title"></h2>
+        <p id="plMeta" class="pl-meta"></p>
+        <p id="plTopic" class="pl-topic" hidden></p>
+      </div>
+      <div class="pl-acts">
+        <button id="plPrev" class="btn ghost" type="button">‹ 이전 편</button>
+        <button id="plAgain" class="btn ghost" type="button">한 번 더</button>
+        <button id="plNext" class="btn primary" type="button">다음 편 ›</button>
+      </div>
+    </div>
+  </div>
+  <div class="bigbar top"><button id="bigExit" type="button" aria-label="작게 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span>작게 보기</span></button></div>
+  <div class="bigbar bot">
+    <button id="bigPrev" type="button">‹ 이전 편</button>
+    <button id="bigNext" type="button">다음 편 ›</button>
+  </div>
+</div>
+
+<!-- 어른 문 -->
+<div id="gate" class="overlay" hidden>
+  <div class="gate-sheet" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <button id="gateClose" class="xbtn" type="button" aria-label="닫기">✕</button>
+    <h2 id="gateTitle">어른만 열 수 있어요</h2>
+    <p class="gate-sub">한글로 쓴 숫자를 숫자판으로 눌러 주세요.</p>
+    <div id="gateQ" class="gate-q">이십칠</div>
+    <div id="gateSlots" class="gate-slots" aria-hidden="true"><i></i><i></i></div>
+    <p id="gateMsg" class="gate-msg" aria-live="polite"></p>
+    <div id="gateKeys" class="gate-keys"></div>
+  </div>
+</div>
+
+<!-- 오늘 더 열어 주기 -->
+<div id="more" class="overlay" hidden>
+  <div class="more-sheet" role="dialog" aria-modal="true" aria-labelledby="moreTitle">
+    <h2 id="moreTitle">오늘 몇 편 더 열어 줄까요?</h2>
+    <div class="more-row">
+      <input id="moreN" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="1" autocomplete="off" aria-label="오늘 더 열어 줄 편 수">
+      <span>편 더</span>
+    </div>
+    <div class="more-acts">
+      <button id="moreNo" class="btn ghost" type="button">닫기</button>
+      <button id="moreYes" class="btn primary" type="button">열어 주기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 어른 설정 -->
+<div id="settings" class="overlay" hidden>
+  <div class="set-sheet" role="dialog" aria-modal="true" aria-label="영상 카드 설정">
+    <div id="setMain">
+      <div class="set-head">
+        <button id="setClose" class="xbtn" type="button" aria-label="설정 닫기">✕</button>
+        <div>
+          <h2 id="setTitle">영상 카드 설정</h2>
+          <p class="set-sub">바꾼 뒤 저장을 눌러 주세요</p>
+        </div>
+      </div>
+
+      <section class="sec nb" aria-label="우리 아이의 지금까지">
+        <div class="rep-card">
+          <div class="rep-head">
+            <div>
+              <b>우리 아이의 지금까지</b>
+              <span>지금까지 본 기록을 모았어요</span>
+            </div>
+          </div>
+          <div class="rep-tiles">
+            <div class="rep-tile"><b id="repSeen">0편</b><span>본 영상</span></div>
+            <div class="rep-tile"><b id="repBest">—</b><span id="repBestL">최애 묶음</span></div>
+          </div>
+          <div class="rep-pad">
+            <button id="luckyBtn" class="unheard" type="button" hidden>
+              <div><small id="unheardN">아직 안 본 영상 0편</small><b>골고루 보기</b></div>
+              <span class="chev" aria-hidden="true">›</span>
+            </button>
+            <div id="unheardNone" class="unheard none" hidden>
+              <div><small id="unheardNoneN">아직 안 본 영상 0편</small><b id="unheardNoneT">모든 영상을 다 봤어요!</b></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec">
+        <h3>아이 이름</h3>
+        <input id="nameInput" class="input" type="text" maxlength="12" placeholder="예) 하늘이" autocomplete="off" enterkeyhint="done">
+      </section>
+
+      <section class="sec">
+        <h3>아이 화면에서</h3>
+        <div class="opt-list" id="modeSeg" role="group" aria-label="아이 화면 모드">
+          <button type="button" class="opt" data-mode="locked"><b>고른 영상만 열기</b><small>위에서 고른 영상만 보여요. 바꾸는 건 엄마가</small></button>
+          <button type="button" class="opt" data-mode="open"><b>전부 열어두기</b><small>아이가 아래 줄에서 묶음을 골라 들어요</small></button>
+        </div>
+      </section>
+
+      <section class="sec">
+        <h3>아이 화면에 열 영상 · <span id="pickCount" class="cnt">0편</span></h3>
+        <p class="hint" id="pickHint">묶음을 여러 개 눌러도 돼요</p>
+        <div id="groupGrid" class="ggrid"></div>
+        <button id="openPickBtn" class="btn ghost wide" type="button">편 하나씩 고르기 ›</button>
+      </section>
+
+      <section class="sec">
+        <h3>하루에 볼 영상 <small class="h3sub">— 다 보면 ‘오늘은 여기까지’ 화면이 떠요</small></h3>
+        <div class="limrow">
+          <input id="limInput" class="lim-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="제한 없음" autocomplete="off" aria-label="하루에 볼 영상 편수. 비워 두면 제한 없음">
+          <span class="lim-unit">편까지</span>
+        </div>
+        <p class="hint" id="limHint">비워 두면 제한 없어요 · 오늘 0편 봤어요</p>
+      </section>
+
+      <div class="set-acts">
+        <button id="closeBtn" class="btn ghost" type="button">닫기</button>
+        <button id="saveBtn" class="btn primary" type="button">저장</button>
+      </div>
+      <div class="clear-wrap">
+        <button id="clearBtn" class="linkbtn" type="button">본 기록 지우기</button>
+        <div id="clearConfirm" class="confirm" hidden>
+          <span>본 기록을 모두 지울까요?</span>
+          <button id="clearYes" class="btn sm danger" type="button">지우기</button>
+          <button id="clearNo" class="btn sm ghost" type="button">취소</button>
+        </div>
+      </div>
+      <p class="foot-note">영상은 유튜브에서 재생돼요. 아이 이름과 기록은 이 기기의 브라우저에만 저장돼요.</p>
+    </div>
+
+    <div id="pickView" hidden>
+      <div class="set-head">
+        <button id="pickBack" class="xbtn" type="button" aria-label="설정으로 돌아가기">‹</button>
+        <div>
+          <h2 id="pickTitle">아이 화면에 열 영상 고르기</h2>
+          <p id="pickSub" class="set-sub"></p>
+        </div>
+      </div>
+      <div class="pick-top">
+        <span id="pickViewCount" class="pick-count"></span>
+        <select id="pickSeason" class="select" aria-label="고를 묶음"></select>
+      </div>
+      <div class="pick-acts" id="pickBulk">
+        <button id="pickAll" class="btn sm" type="button">이 묶음 모두 열기</button>
+        <button id="pickNone" class="btn sm ghost" type="button">이 묶음 모두 닫기</button>
+      </div>
+      <div id="pickList" class="pick-list"></div>
+      <div class="set-acts">
+        <button id="pickDone" class="btn primary" type="button">고르기 끝내기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script async src="https://www.youtube.com/iframe_api"></script>
+<script>
+var GROUPS={"A":{"name":"시즌 1","sc":"#C0857B"},"B":{"name":"시즌 2","sc":"#86A089"},"C":{"name":"시즌 3","sc":"#7D9AB8"},"D":{"name":"시즌 4","sc":"#C48E62"},"E":{"name":"시즌 5","sc":"#9C8EB8"},"F":{"name":"시즌 6","sc":"#7DA9A5"},"G":{"name":"스페셜","sc":"#C28C9E"}};
+var ORDER=["A","B","C","D","E","F","G"];
+var EPS_RAW=[["A",1,"A-Z","시즌 1 · 1화",180,"BScgKbbxObk"],["A",2,"Top","시즌 1 · 2화",180,"8j2sPgWVSkY"],["A",3,"Why?","시즌 1 · 3화",181,"FwIGdcywGpw"],["A",4,"Glow","시즌 1 · 4화",181,"3lYoQ4eIOzM"],["A",5,"Sing","시즌 1 · 5화",181,"ojMUUhloUjw"],["A",6,"Band","시즌 1 · 6화",181,"E_c03kSLbWo"],["A",7,"Party","시즌 1 · 7화",180,"co4z5KN3q1k"],["A",8,"Race","시즌 1 · 8화",181,"iJE5JO9vQYQ"],["A",9,"Moon","시즌 1 · 9화",181,"Di73mvoZHr8"],["A",10,"Sail","시즌 1 · 10화",181,"KU2AdaTeVMY"],["A",11,"Fox","시즌 1 · 11화",181,"Htz0n4v6ONM"],["A",12,"Surprise","시즌 1 · 12화",181,"AnZcoQE4ErY"],["A",13,"Bus","시즌 1 · 13화",181,"ZYiJ6C-lRcE"],["A",14,"Space","시즌 1 · 14화",181,"jq304XrOM-Q"],["A",15,"Hide","시즌 1 · 15화",181,"CK1rt3jDtYs"],["A",16,"Jaybird","시즌 1 · 16화",181,"LYQO5c_cpk4"],["A",17,"Magic","시즌 1 · 17화",181,"xOE4C0dztxE"],["B",1,"Taps","시즌 2 · 1화",300,"oIXIs0-6jyM"],["B",2,"In","시즌 2 · 2화",300,"0MjuWvjxiLw"],["B",3,"Man","시즌 2 · 3화",300,"jbqrO5oLrY8"],["B",4,"Din","시즌 2 · 4화",300,"mIGdTAYxCTE"],["B",5,"Dog","시즌 2 · 5화",300,"SOSo3mmUf_o"],["B",6,"Cat","시즌 2 · 6화",300,"-FcJYS-TAZE"],["B",7,"Pen","시즌 2 · 7화",300,"WhwK6kkU8kE"],["B",8,"Up","시즌 2 · 8화",300,"zC58riBLaN8"],["B",9,"Red","시즌 2 · 9화",300,"8r6qyqOLUGM"],["B",10,"Hen","시즌 2 · 10화",300,"IYWiJLAPWeA"],["B",11,"Bop","시즌 2 · 11화",300,"67-VuKlDen0"],["B",12,"Fred","시즌 2 · 12화",300,"xIYTWul5YnQ"],["B",13,"Hill","시즌 2 · 13화",300,"G6YVR8PLq1I"],["B",14,"Van","시즌 2 · 14화",300,"-QgtuUGGJBI"],["B",15,"Zap","시즌 2 · 15화",301,"gA7C_Ug8c6Q"],["B",16,"Dot","시즌 2 · 16화",300,"AxtezuHwN1I"],["B",17,"Lips","시즌 2 · 17화",300,"On8s5PZTV-8"],["B",18,"Web","시즌 2 · 18화",301,"AVvSzZTIz5o"],["B",19,"Box","시즌 2 · 19화",300,"BNj9pbioqRY"],["B",20,"Quick","시즌 2 · 20화",300,"ywXEgJ-Lw0c"],["B",21,"Kick","시즌 2 · 21화",300,"GdSbVpVC04M"],["B",22,"Wig","시즌 2 · 22화",301,"QeeW-6wJK68"],["B",23,"Rainbow","시즌 2 · 23화",301,"tuMJF-mId4Q"],["B",24,"On","시즌 2 · 24화",300,"2kpxZOAfOrI"],["B",25,"ABC","시즌 2 · 25화",300,"IdIP3BGx11M"],["B",26,"The Cat Sat On The Mat","시즌 2 · 26화",300,"uTZZyxwC0NY"],["C",1,"Wish","시즌 3 · 1화",301,"5m4ytgaV0x4"],["C",2,"Snowman","시즌 3 · 2화",301,"YMbi1_nsJOk"],["C",3,"Win","시즌 3 · 3화",301,"a999x1Bn5NQ"],["C",4,"Hat","시즌 3 · 4화",301,"VEUhr66aAs0"],["C",5,"Little Red N","시즌 3 · 5화",301,"iHMU2S_dbO0"],["C",6,"Art (aka 'Dots')","시즌 3 · 6화",301,"rlwKvq4croY"],["C",7,"Frog on a Dog","시즌 3 · 7화",301,"F7jfm17RPPc"],["C",8,"Best Day Ever!","시즌 3 · 8화",301,"3t6b9kfn2z8"],["C",9,"Fit","시즌 3 · 9화",301,"BbqK2rSMaPA"],["C",10,"Odd","시즌 3 · 10화",301,"TT-uDhMj_-M"],["C",11,"Champ","시즌 3 · 11화",301,"HfO-71tBFjA"],["C",12,"Song","시즌 3 · 12화",301,"tqDTpwypnck"],["C",13,"Thing","시즌 3 · 13화",301,"RG_7XqNM0DI"],["C",14,"Train","시즌 3 · 14화",301,"5RDJx9_7A7A"],["C",15,"Beep","시즌 3 · 15화",301,"IaJRK12WeWQ"],["C",16,"Tightrope","시즌 3 · 16화",301,"XckB4gkaO9s"],["C",17,"Toad","시즌 3 · 17화",301,"fKPEq1C1zvY"],["C",18,"Book","시즌 3 · 18화",301,"9umSAnbbM7Q"],["C",19,"Hey","시즌 3 · 19화",301,"VQ_6I2zzpJA"],["C",20,"Card","시즌 3 · 20화",301,"ENMXuyBT6N8"],["C",21,"The End","시즌 3 · 21화",301,"eVDTV9r6r4I"],["C",22,"How Now Brown Cow","시즌 3 · 22화",301,"XsCUvRigM8A"],["C",23,"Fair","시즌 3 · 23화",301,"3aK1A0J7u6M"],["C",24,"Ants","시즌 3 · 24화",301,"5uiZzIolkWM"],["C",25,"Ink","시즌 3 · 25화",301,"zRoUe9tMEIo"],["C",26,"Crash","시즌 3 · 26화",301,"Ou6-6Dme27Y"],["D",1,"Four","시즌 4 · 1화",301,"kVSPaNVHB-c"],["D",2,"Clap","시즌 4 · 2화",301,"oS4Rm61pJ9k"],["D",3,"Prank","시즌 4 · 3화",301,"iAXtnXRn318"],["D",4,"Plusman","시즌 4 · 4화",301,"Vm-FzUKBAtQ"],["D",5,"Alphabet","시즌 4 · 5화",301,"WYW3mwJ4KXE"],["D",6,"Name","시즌 4 · 6화",301,"xdrJbCtkx08"],["D",7,"Sleep","시즌 4 · 7화",301,"opDa6Fzwmmo"],["D",8,"Mine","시즌 4 · 8화",301,"-tNREA4Zktw"],["D",9,"Home","시즌 4 · 9화",301,"AihT81UvKxk"],["D",10,"Blue","시즌 4 · 10화",301,"OzVTFDWEzfQ"],["D",11,"Outlaw","시즌 4 · 11화",301,"ordLOAVoqmY"],["D",12,"Birthday Girl","시즌 4 · 12화",301,"iNW1keX1ENM"],["D",13,"Cowboy","시즌 4 · 13화",301,"8EdbqHiezqE"],["E",1,"An Alphablock Adventure","시즌 5 · 1화",305,"XTcdaRqRYzQ"],["E",2,"Pip","시즌 5 · 2화",305,"FHnKF8zUJTQ"],["E",3,"C Versus K","시즌 5 · 3화",305,"rCxxy1bAAbY"],["E",4,"Castles","시즌 5 · 4화",305,"WRy9ai1406c"],["E",5,"R's Really Red Rose","시즌 5 · 5화",305,"mPynNEn37yM"],["E",6,"An Apple A Day","시즌 5 · 6화",305,"UOpuT_StbXY"],["E",7,"Ned","시즌 5 · 7화",305,"cliRS8rBNTY"],["E",8,"Treasure","시즌 5 · 8화",305,"boUV1mzCHN4"],["E",9,"Pot","시즌 5 · 9화",305,"rTundrE5er8"],["E",10,"No Fun Without U","시즌 5 · 10화",305,"LqvqX_MDjAA"],["E",11,"Cub","시즌 5 · 11화",305,"-Nl2U1fPh5g"],["E",12,"Around Alphaland in a Day","시즌 5 · 12화",305,"KV6ach_hsI8"],["E",13,"Farm","시즌 5 · 13화",305,"4xT11izGwhI"],["E",14,"Names","시즌 5 · 14화",305,"pucr2yH2Qc8"],["E",15,"Good Food","시즌 5 · 15화",305,"Jj0ips-evMc"],["F",1,"Party Party","시즌 6 · 1화",300,"-Jqq9ZFRUfc"],["F",2,"Shop","시즌 6 · 2화",300,"PH-VaGj3B2A"],["F",3,"Think","시즌 6 · 3화",300,"tSw0xtt0OeU"],["F",4,"Wow","시즌 6 · 4화",300,"IfIQbsE2BB4"],["F",5,"Snow","시즌 6 · 5화",300,"-G4j2-NzIp4"],["F",6,"Stop","시즌 6 · 6화",300,"pTgisnjAu1A"],["F",7,"Bugs","시즌 6 · 7화",300,"tYBXWwAn7Cg"],["F",8,"Stamp","시즌 6 · 8화",300,"km85A1i0tTk"],["F",9,"Star","시즌 6 · 9화",300,"eaGa0-UBLRw"],["F",10,"Snail","시즌 6 · 10화",300,"6JcNFkSrL8E"],["F",11,"Signs","시즌 6 · 11화",300,"Q3OJu84aYjY"],["F",12,"Maze","시즌 6 · 12화",300,"zNj3SiPSEcE"],["F",13,"Who Can Help","시즌 6 · 13화",300,"VUvjYw8IN8k"],["F",14,"P's Perfect Painting","시즌 6 · 14화",300,"fnvM4Y04sSQ"],["F",15,"I Am I","시즌 6 · 15화",300,"GMKo3rq9ync"],["G",1,"A Very Alphablocks Christmas","크리스마스 스페셜",1604,"3EcH0Qw7GE4"],["G",2,"Band Together!","밴드 스페셜",1185,"hjilXE1SOt0"],["G",3,"Boo - An Alphablocks Halloween Special","할로윈 스페셜",585,"0rm9UIGyjJU"],["G",4,"The Wonderful Wizard of Az","할로윈 변장 스페셜",585,"3bepWxmLSKg"],["G",5,"Sunday Funday Special","일요일 스페셜",1591,"h0DIYTfUEGc"],["G",6,"Letters to Santa","크리스마스 스페셜",625,"FKd0pt91nME"],["G",7,"Happy Christmas from the Alphablocks!","크리스마스 스페셜",782,"4IY_hVxw2nU"],["G",8,"Super Summer Phonics Special!","여름 파닉스 스페셜",1284,"IXHviDKsccI"],["G",9,"Full Moon - SpaceWeek Special","우주 주간 스페셜",653,"7yqxbgB5A64"],["G",10,"Kicking with K","월드컵 스페셜",651,"ekAu1RL4zuI"],["G",11,"Earth Day Special","지구의 날 스페셜",1192,"8_8FAEUlL1I"],["G",12,"Easter Special!","부활절 스페셜",1401,"R5lGX_Ibixk"],["G",13,"Musical Christmas Special","크리스마스 음악 스페셜",783,"DXDtAEv3Jjw"],["G",14,"Halloween Pumpkin Special Make","할로윈 호박 스페셜",1034,"KEYldLt_2UY"]];
+
+(function(){
+'use strict';
+
+/* ---------- 작은 도우미 ---------- */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function inkFor(hex){
+  try {
+    var c = String(hex || '').replace('#','');
+    if (c.length === 3) c = c[0]+c[0]+c[1]+c[1]+c[2]+c[2];
+    var r = parseInt(c.slice(0,2),16)/255, g = parseInt(c.slice(2,4),16)/255, b = parseInt(c.slice(4,6),16)/255;
+    function f(v){ return v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); }
+    var L = 0.2126*f(r) + 0.7152*f(g) + 0.0722*f(b);
+    return (1.05/(L+0.05)) >= ((L+0.05)/0.05) ? '#ffffff' : '#000000';
+  } catch(e){ return '#ffffff'; }
+}
+
+var EP = EPS_RAW.map(function(a){
+  var G = GROUPS[a[0]];
+  return { g:a[0], n:a[1], t:a[2], l:a[3] || '', d:a[4], yt:a[5], sc:G.sc, name:G.name, on:inkFor(G.sc) };
+});
+var EP_BY_YT = {};
+EP.forEach(function(x){ EP_BY_YT[x.yt] = x; x.hay = (x.t + ' ' + (x.l || '') + ' ' + x.name).toLowerCase(); });
+
+/* ---------- 저장소 (읽기는 로드 때, 쓰기는 사용자가 누를 때만) ---------- */
+var LS = {
+  get: function(k){ try { return window.localStorage.getItem(k); } catch(e){ return null; } },
+  set: function(k,v){ try { window.localStorage.setItem(k, v); } catch(e){} },
+  del: function(k){ try { window.localStorage.removeItem(k); } catch(e){} },
+  keys: function(){ var a = []; try { for (var i=0;i<window.localStorage.length;i++) a.push(window.localStorage.key(i)); } catch(e){} return a; }
+};
+var KEY = { name:'alphablocks.name', mode:'alphablocks.mode', limit:'alphablocks.limit', pick:'alphablocks.pick.', seen:'alphablocks.seen.', watch:'alphablocks.watch.', extra:'alphablocks.extra.' };
+
+function ymd(d){
+  var y = d.getFullYear(), m = d.getMonth()+1, dd = d.getDate();
+  return y + '-' + (m<10?'0':'') + m + '-' + (dd<10?'0':'') + dd;
+}
+function todayStr(){ return ymd(new Date()); }
+function normLimit(v){
+  if (v === null || v === undefined || v === '') return 3;
+  var n = parseInt(v, 10);
+  if (isNaN(n)) return 3;
+  return Math.max(0, Math.min(99, n));
+}
+function cloneSet(o){ var r = {}; for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) r[k] = 1; return r; }
+function setLen(o){ var n = 0; for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) n++; return n; }
+
+var S = { name:'', mode:'open', limit:3, extra:0, pick:{}, seen:{}, today:[], group:'ALL', q:'' };
+var D = null;
+var TODAY = todayStr();
+
+function loadToday(){
+  TODAY = todayStr();
+  S.today = [];
+  try {
+    var raw = LS.get(KEY.watch + TODAY);
+    var a = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(a)) S.today = a.filter(function(x){ return typeof x === 'string' && x; });
+  } catch(e){}
+  /* 오늘 엄마가 더 열어 준 편수 (자정이 지나면 날짜 키가 바뀌어 저절로 0) */
+  S.extra = parseInt(LS.get(KEY.extra + TODAY), 10);
+  if (!(S.extra > 0)) S.extra = 0;
+}
+function loadAll(){
+  var n = LS.get(KEY.name);
+  S.name = n ? String(n).slice(0,12) : '';
+  S.mode = LS.get(KEY.mode) === 'locked' ? 'locked' : 'open';
+  S.limit = normLimit(LS.get(KEY.limit));
+  S.pick = {}; S.seen = {};
+  LS.keys().forEach(function(k){
+    if (!k) return;
+    if (k.indexOf(KEY.pick) === 0) { var id = k.slice(KEY.pick.length); if (id) S.pick[id] = 1; }
+    else if (k.indexOf(KEY.seen) === 0) {
+      var id3 = k.slice(KEY.seen.length);
+      var c = parseInt(LS.get(k), 10);
+      if (id3) S.seen[id3] = (c > 0 ? c : 1);
+    } else if (k.indexOf(KEY.watch) === 0) {
+      try {
+        var wa = JSON.parse(LS.get(k) || '[]');
+        if (Array.isArray(wa)) wa.forEach(function(ep){ if (typeof ep === 'string' && ep && !S.seen[ep]) S.seen[ep] = 1; });
+      } catch(e){}
+    }
+  });
+  loadToday();
+}
+function syncDay(){ if (TODAY !== todayStr()) loadToday(); }
+
+/* ---------- 목록 고르기 ---------- */
+function durText(d){
+  d = Math.round(d || 0);
+  if (d <= 0) return '';
+  if (d < 60) return d + '초';
+  var m = Math.round(d/60);
+  if (m >= 60) return Math.floor(m/60) + '시간' + (m%60 ? ' ' + (m%60) + '분' : '');
+  return m + '분';
+}
+function poolFor(mode, pick){
+  return EP.filter(function(x){ return mode !== 'locked' || !!pick[x.yt]; });
+}
+function dayTotal(){ return S.limit + S.extra; }
+function isLimitReached(){ return S.limit > 0 && S.today.length >= dayTotal(); }
+
+/* ---------- 썸네일 (유튜브 공식 썸네일 URL) ---------- */
+function thumbUrl(vid){
+  return 'https://i.ytimg.com/vi/' + encodeURIComponent(vid) + '/hqdefault.jpg';
+}
+
+/* ---------- 그리기 (카드 104장은 HTML 파일에 정적으로 들어 있고, 보임/숨김만 바꾼다) ---------- */
+var CARD_REF = null;
+function cardRefs(){
+  if (CARD_REF) return CARD_REF;
+  var els = document.querySelectorAll('#grid .card');
+  CARD_REF = [];
+  for (var i=0;i<els.length;i++){
+    var el = els[i];
+    var yt = el.getAttribute('data-ep');
+    var x = EP_BY_YT[yt];
+    if (!x) continue;
+    CARD_REF.push({ el: el, x: x, yt: yt, g: x.g });
+  }
+  return CARD_REF;
+}
+function renderTabs(){
+  syncDay();
+  var pool = poolFor(S.mode, S.pick);
+  var counts = { ALL: pool.length };
+  ORDER.forEach(function(g){ counts[g] = 0; });
+  pool.forEach(function(x){ counts[x.g] = (counts[x.g] || 0) + 1; });
+  if (S.group !== 'ALL' && !counts[S.group]) S.group = 'ALL';
+  var html = '<button type="button" class="tab" data-tab="ALL" aria-pressed="' + (S.group === 'ALL' ? 'true' : 'false') + '" style="--sc:var(--accent);--on-sc:var(--ink)">전체 <small>' + counts.ALL + '</small></button>';
+  ORDER.forEach(function(g){
+    var G = GROUPS[g];
+    html += '<button type="button" class="tab" data-tab="' + g + '" aria-pressed="' + (S.group === g ? 'true' : 'false') + '" style="--sc:' + G.sc + ';--on-sc:' + inkFor(G.sc) + '">' + G.name + ' <small>' + counts[g] + '</small></button>';
+  });
+  var tabsEl = $('tabs');
+  var sl = tabsEl.scrollLeft || 0;
+  tabsEl.innerHTML = html;
+  tabsEl.scrollLeft = sl;
+}
+
+function renderChrome(){
+  syncDay();
+  var g = $('greet');
+  if (S.name) g.innerHTML = '<b>' + esc(S.name) + '</b>의 영상 카드';
+  else g.textContent = '영상 카드';
+  /* 오늘 몇 편 봤는지 도트 알약 (오늘 ●●●○) — 제한 없음이면 숨긴다 */
+  var chip = $('todayChip');
+  if (S.limit <= 0) { chip.hidden = true; chip.innerHTML = ''; return; }
+  var tot = dayTotal(), done = Math.min(S.today.length, tot), h = '';
+  if (tot <= 5) {
+    for (var i = 0; i < tot; i++) h += '<i' + (i < done ? ' class="on"' : '') + '></i>';
+  } else {
+    h = '<em>' + done + ' / ' + tot + '편</em>';
+  }
+  chip.innerHTML = '<span>오늘</span>' + h;
+  chip.classList.toggle('done', done >= tot);
+  chip.hidden = false;
+}
+
+function renderGrid(){
+  syncDay();
+  /* 오늘 몫을 다 봤으면 카드 목록 대신 '오늘은 여기까지' 화면 */
+  if (isLimitReached()) {
+    $('tabs').hidden = true;
+    $('listRow').hidden = true;
+    $('grid').hidden = true;
+    $('empty').hidden = true;
+    $('dayLockSub').textContent = dayTotal() + '편 다 봤어요 · 내일 또 만나요';
+    $('dayLock').hidden = false;
+    renderChrome();
+    return;
+  }
+  $('tabs').hidden = false;
+  $('listRow').hidden = false;
+  $('grid').hidden = false;
+  $('dayLock').hidden = true;
+  var q = S.q.trim().toLowerCase();
+  var refs = cardRefs();
+  var count = 0;
+  for (var i=0;i<refs.length;i++){
+    var r = refs[i], x = r.x;
+    var vis = true;
+    if (S.mode === 'locked' && !S.pick[x.yt]) vis = false;
+    else if (S.group !== 'ALL' && x.g !== S.group) vis = false;
+    if (vis && q && x.hay.indexOf(q) < 0) vis = false;
+    r.el.hidden = !vis;
+    r.el.classList.remove('lucky-pick');
+    if (r.el.style) r.el.style.order = '';
+    if (vis) count++;
+  }
+
+  var meta;
+  if (S.q.trim()) meta = '‘' + S.q.trim() + '’ 검색 결과 ' + count + '편';
+  else if (S.group === 'ALL') meta = (S.mode === 'locked' ? '고른 영상 ' : '전체 ') + count + '편';
+  else meta = GROUPS[S.group].name + ' · ' + count + '편' + (S.mode === 'locked' ? ' (고른 영상)' : '');
+  $('listMeta').textContent = meta;
+
+  var empty = $('empty');
+  if (count === 0) {
+    empty.hidden = false;
+    var eb = $('emptyBtn');
+    eb.hidden = true; eb.onclick = null;
+    var pickedCount = EP.filter(function(x){ return !!S.pick[x.yt]; }).length;
+    if (q) {
+      $('emptyTitle').textContent = '찾는 영상이 없어요';
+      $('emptyText').textContent = '다른 말로 찾아보거나 묶음을 ‘전체’로 바꿔 보세요.';
+    } else if (S.mode === 'locked' && S.group === 'ALL') {
+      if (!pickedCount) {
+        $('emptyTitle').textContent = '아직 고른 영상이 없어요';
+        $('emptyText').textContent = '어른이 설정에서 아이가 볼 영상을 골라 주세요.';
+      } else {
+        $('emptyTitle').textContent = '열어 둔 영상이 없어요';
+        $('emptyText').textContent = '어른이 설정에서 아이가 볼 영상을 골라 주세요.';
+      }
+      eb.hidden = false; eb.textContent = '어른 설정 열기'; eb.onclick = openGate;
+    } else if (S.mode === 'locked') {
+      $('emptyTitle').textContent = '이 묶음에는 고른 영상이 없어요';
+      $('emptyText').textContent = '다른 묶음을 누르거나 어른이 설정에서 영상을 골라 주세요.';
+      eb.hidden = false; eb.textContent = '어른 설정 열기'; eb.onclick = openGate;
+    } else {
+      $('emptyTitle').textContent = '영상이 없어요';
+      $('emptyText').textContent = '';
+    }
+  } else {
+    empty.hidden = true;
+  }
+  renderChrome();
+}
+
+/* ---------- 사용자가 누를 때 하는 일 ---------- */
+var toastTimer = null;
+function showToast(msg){
+  var el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2200);
+}
+function cleanupOldWatch(){
+  try {
+    var cut = ymd(new Date(Date.now() - 30*86400000));
+    LS.keys().forEach(function(k){
+      if (!k) return;
+      if (k.indexOf(KEY.watch) === 0) {
+        var d = k.slice(KEY.watch.length);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(d) && d < cut) LS.del(k);
+      } else if (k.indexOf(KEY.extra) === 0) {
+        var d2 = k.slice(KEY.extra.length);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(d2) && d2 < cut) LS.del(k);
+      }
+    });
+  } catch(e){}
+}
+function recordWatch(epKey){
+  if (!epKey) return;
+  syncDay();
+  if (S.today.indexOf(epKey) < 0) {
+    S.today.push(epKey);
+    LS.set(KEY.watch + TODAY, JSON.stringify(S.today));
+    cleanupOldWatch();
+  }
+  var c = (S.seen[epKey] || 0) + 1;
+  S.seen[epKey] = c;
+  LS.set(KEY.seen + epKey, String(c));
+  renderChrome();
+  if (!$('settings').hidden) renderSettings();
+}
+function luckyPick(){
+  var pool = poolFor(S.mode, S.pick).filter(function(x){ return !S.seen[x.yt]; });
+  if (!pool.length) return;
+  var luck = pool[Math.floor(Math.random() * pool.length)];
+  var refs = cardRefs(), target = null;
+  for (var i=0;i<refs.length;i++){ if (refs[i].yt === luck.yt) { target = refs[i]; break; } }
+  if (!target) return;
+  if (S.q.trim()) { S.q = ''; $('q').value = ''; }
+  if (S.group !== 'ALL') S.group = 'ALL';
+  closeSettings();
+  renderTabs();
+  renderGrid();
+  target.el.style.order = '-1';
+  target.el.classList.add('lucky-pick');
+  try { if (target.el.scrollIntoView) target.el.scrollIntoView({ block: 'center' }); } catch(e){}
+  showToast('골고루 보기 · 반짝이는 카드를 눌러 열어요');
+}
+
+/* ---------- 어른 문 ---------- */
+var KN = ['','일','이','삼','사','오','육','칠','팔','구'];
+function korNum(n){ var t = Math.floor(n/10), o = n%10; return (t > 1 ? KN[t] : '') + '십' + KN[o]; }
+var gAns = 0, gIn = '', gWrong = 0, gLockUntil = 0, gateTimer = null;
+function clearGateTimer(){ if (gateTimer) { clearInterval(gateTimer); gateTimer = null; } }
+function buildGateKeys(){
+  var keys = ['1','2','3','4','5','6','7','8','9','','0','⌫'];
+  $('gateKeys').innerHTML = keys.map(function(k){
+    if (k === '') return '<span></span>';
+    return '<button type="button" data-gk="' + k + '"' + (k === '⌫' ? ' aria-label="지우기"' : '') + '>' + k + '</button>';
+  }).join('');
+}
+var gateNext = null;
+function openGate(next){
+  gateNext = (next === 'more') ? 'more' : null;
+  clearGateTimer();
+  gAns = 21 + Math.floor(Math.random()*78);
+  gIn = ''; gWrong = 0; gLockUntil = 0;
+  $('gateQ').textContent = korNum(gAns);
+  $('gateMsg').textContent = '';
+  gateDraw();
+  $('gate').hidden = false;
+  setTimeout(function(){ try { $('gateClose').focus(); } catch(e){} }, 30);
+}
+function closeGate(){
+  clearGateTimer();
+  $('gate').hidden = true;
+  gIn = '';
+  gateNext = null;
+}
+function gateDraw(){
+  var cells = $('gateSlots').children;
+  cells[0].textContent = gIn[0] || '';
+  cells[1].textContent = gIn[1] || '';
+  var locked = Date.now() < gLockUntil;
+  var keys = $('gateKeys').querySelectorAll('button');
+  for (var i=0;i<keys.length;i++) keys[i].disabled = locked;
+}
+function gKey(k){
+  if (Date.now() < gLockUntil) return;
+  if (k === '⌫') { gIn = gIn.slice(0, -1); gateDraw(); return; }
+  if (gIn.length >= 2) gIn = '';
+  gIn += k;
+  gateDraw();
+  if (gIn.length < 2) return;
+  if (parseInt(gIn, 10) === gAns) {
+    gWrong = 0; var nx = gateNext; closeGate();
+    if (nx === 'more') openMore(); else openSettings();
+    return;
+  }
+  gWrong++;
+  var wait = gWrong >= 3 ? 30 : 2;
+  if (gWrong >= 3) gWrong = 0;
+  gLockUntil = Date.now() + wait*1000;
+  $('gateMsg').textContent = wait >= 30 ? '30초 뒤에 다시 할 수 있어요' : '다시 눌러 주세요';
+  gIn = '';
+  gateDraw();
+  var sheet = document.querySelector('#gate .gate-sheet');
+  if (sheet) { sheet.classList.remove('shake'); void sheet.offsetWidth; sheet.classList.add('shake'); }
+  clearGateTimer();
+  gateTimer = setInterval(function(){
+    var left = Math.ceil((gLockUntil - Date.now())/1000);
+    if (left <= 0) {
+      clearGateTimer();
+      $('gateMsg').textContent = '';
+      gLockUntil = 0;
+      gateDraw();
+    } else if (wait >= 30) {
+      $('gateMsg').textContent = left + '초 뒤에 다시 할 수 있어요';
+    }
+  }, 250);
+}
+
+/* ---------- 어른 설정 (초안 D에 모았다가 저장할 때 적용) ---------- */
+function cloneDraft(){
+  return { name:S.name, mode:S.mode, limit:S.limit,
+           pick:cloneSet(S.pick), view:'settings' };
+}
+function pickerPool(){
+  return EP;
+}
+function bestGroup(){
+  var by = {}, best = null, bc = 0;
+  for (var k in S.seen) {
+    if (!Object.prototype.hasOwnProperty.call(S.seen, k)) continue;
+    var x = EP_BY_YT[k]; if (!x) continue;
+    by[x.g] = (by[x.g] || 0) + S.seen[k];
+  }
+  ORDER.forEach(function(g){ if ((by[g] || 0) > bc) { bc = by[g]; best = g; } });
+  return best;
+}
+function limHintText(){
+  return (D.limit > 0 ? ('하루 ' + D.limit + '편까지 · ') : '비워 두면 제한 없어요 · ') + '오늘 ' + S.today.length + '편 봤어요'
+    + (S.extra > 0 ? ' · 더 열어 준 ' + S.extra + '편' : '');
+}
+function renderReport(){
+  $('repSeen').textContent = setLen(S.seen) + '편';
+  var bg = bestGroup();
+  if (bg) { $('repBest').textContent = GROUPS[bg].name; $('repBestL').textContent = '최애 묶음'; }
+  else { $('repBest').textContent = '—'; $('repBestL').textContent = '최애 묶음'; }
+
+  var pool = poolFor(D.mode, D.pick);
+  var un = pool.filter(function(x){ return !S.seen[x.yt]; });
+  $('unheardN').textContent = '아직 안 본 영상 ' + un.length + '편';
+  $('unheardNoneN').textContent = '아직 안 본 영상 ' + un.length + '편';
+  var btn = $('luckyBtn'), none = $('unheardNone');
+  if (un.length > 0) {
+    btn.hidden = false;
+    none.hidden = true;
+  } else {
+    btn.hidden = true;
+    none.hidden = false;
+    $('unheardNoneT').textContent = pool.length ? '모든 영상을 다 봤어요!' : '열어 둔 영상이 없어요';
+  }
+}
+function renderGroups(){
+  var html = '';
+  var allPool = pickerPool();
+  ORDER.forEach(function(g){
+    var list = allPool.filter(function(x){ return x.g === g; });
+    if (!list.length) return;
+    var sel = list.filter(function(x){ return !!D.pick[x.yt]; }).length;
+    var all = sel === list.length, part = sel > 0 && !all;
+    var G = GROUPS[g];
+    var cnt = part ? (sel + '/' + list.length + '편') : (list.length + '편');
+    html += '<button type="button" class="grp' + (part ? ' part' : '') + '" data-pg="' + g + '" aria-pressed="' + (all ? 'true' : (part ? 'mixed' : 'false')) + '">'
+      + '<b>' + G.name + '</b>'
+      + '<small>' + cnt + ' · ' + esc(list[0].t) + '</small>'
+      + '</button>';
+  });
+  $('groupGrid').innerHTML = html;
+  var picked = allPool.filter(function(x){ return !!D.pick[x.yt]; }).length;
+  $('pickCount').textContent = picked + '편';
+  var hint = '묶음을 여러 개 눌러도 돼요';
+  if (D.mode === 'open') hint += ' · ‘고른 영상만 열기’를 골라야 아이 화면에 적용돼요';
+  $('pickHint').textContent = hint;
+}
+function renderSettings(){
+  if (!D) return;
+  syncDay();
+  var ni = $('nameInput');
+  if (document.activeElement !== ni && ni.value !== D.name) ni.value = D.name;
+
+  var mb = $('modeSeg').querySelectorAll('button');
+  for (var j=0;j<mb.length;j++) mb[j].setAttribute('aria-pressed', mb[j].getAttribute('data-mode') === D.mode ? 'true' : 'false');
+
+  renderReport();
+  renderGroups();
+
+  var li = $('limInput');
+  if (document.activeElement !== li) {
+    var lv = D.limit > 0 ? String(D.limit) : '';
+    if (li.value !== lv) li.value = lv;
+  }
+  $('limHint').textContent = limHintText();
+
+  var hasHist = (S.today.length > 0) || setLen(S.seen) > 0;
+  $('clearBtn').disabled = !hasHist;
+  if (!hasHist) $('clearConfirm').hidden = true;
+
+  if (D.view !== 'settings') renderPicker();
+}
+function buildPickGroup(){
+  var pool = pickerPool();
+  var sel = $('pickSeason').value || 'ALL';
+  var groups = ORDER.filter(function(g){ return pool.some(function(x){ return x.g === g; }); });
+  if (sel !== 'ALL' && groups.indexOf(sel) < 0) sel = 'ALL';
+  $('pickSeason').innerHTML = '<option value="ALL">모든 묶음</option>' + groups.map(function(g){
+    return '<option value="' + g + '">' + GROUPS[g].name + '</option>';
+  }).join('');
+  $('pickSeason').value = sel;
+}
+function renderPicker(){
+  if (!D || D.view === 'settings') return;
+  var g = $('pickSeason').value || 'ALL';
+  var pool = pickerPool();
+  var list = pool.filter(function(x){ return g === 'ALL' || x.g === g; });
+  var selCount = pool.filter(function(x){ return !!D.pick[x.yt]; }).length;
+  $('pickViewCount').textContent = '열어 둔 영상 ' + selCount + '편';
+  if (!pool.length) {
+    $('pickList').innerHTML = '<div class="prow-empty">고를 수 있는 영상이 없어요.</div>';
+    return;
+  }
+  $('pickList').innerHTML = list.map(function(x){
+    var on = !!D.pick[x.yt];
+    return '<button type="button" class="prow" data-pitem="' + x.yt + '" aria-pressed="' + (on ? 'true' : 'false') + '">'
+      + '<img class="pthumb" src="' + thumbUrl(x.yt) + '" loading="lazy" decoding="async" alt="" aria-hidden="true">'
+      + '<span class="pinfo"><b>' + esc(x.t) + '</b><small>' + x.name + ' · ' + esc(x.l || durText(x.d)) + '</small></span>'
+      + '<span class="pcheck" aria-hidden="true">✓</span>'
+      + '</button>';
+  }).join('');
+}
+function openPicker(){
+  if (!D) return;
+  D.view = 'pick';
+  $('setMain').hidden = true;
+  $('pickView').hidden = false;
+  $('pickTitle').textContent = '아이 화면에 열 영상 고르기';
+  $('pickSub').textContent = '편을 누르면 하나씩 열고 닫아요';
+  $('pickAll').textContent = '이 묶음 모두 열기';
+  $('pickNone').textContent = '이 묶음 모두 닫기';
+  buildPickGroup();
+  renderPicker();
+  var sh = document.querySelector('#settings .set-sheet');
+  if (sh) sh.scrollTop = 0;
+}
+function closePicker(){
+  if (!D) return;
+  D.view = 'settings';
+  $('pickView').hidden = true;
+  $('setMain').hidden = false;
+  renderSettings();
+  var sh = document.querySelector('#settings .set-sheet');
+  if (sh) sh.scrollTop = 0;
+}
+function togglePItem(key){
+  if (!D || D.view === 'settings') return;
+  if (D.pick[key]) delete D.pick[key]; else D.pick[key] = 1;
+  var sc = $('pickList').scrollTop || 0;
+  renderPicker();
+  $('pickList').scrollTop = sc;
+}
+function pickerBulk(all){
+  if (!D || D.view === 'settings') return;
+  var g = $('pickSeason').value || 'ALL';
+  pickerPool().filter(function(x){ return g === 'ALL' || x.g === g; }).forEach(function(x){
+    if (all) D.pick[x.yt] = 1; else delete D.pick[x.yt];
+  });
+  var sc = $('pickList').scrollTop || 0;
+  renderPicker();
+  $('pickList').scrollTop = sc;
+}
+function toggleGroup(g){
+  if (!D) return;
+  var list = pickerPool().filter(function(x){ return x.g === g; });
+  if (!list.length) return;
+  var all = list.every(function(x){ return !!D.pick[x.yt]; });
+  list.forEach(function(x){ if (all) delete D.pick[x.yt]; else D.pick[x.yt] = 1; });
+  renderSettings();
+  showToast(GROUPS[g].name + (all ? ' 영상을 닫았어요' : ' · ' + list.length + '편을 열었어요'));
+}
+function setDraftMode(m){
+  if (!D || (m !== 'locked' && m !== 'open') || m === D.mode) return;
+  D.mode = m;
+  renderSettings();
+}
+function openSettings(){
+  $('gate').hidden = true;
+  D = cloneDraft();
+  $('pickView').hidden = true;
+  $('setMain').hidden = false;
+  $('settings').hidden = false;
+  $('clearConfirm').hidden = true;
+  $('pickSeason').value = 'ALL';
+  renderSettings();
+  var sh = document.querySelector('#settings .set-sheet');
+  if (sh) sh.scrollTop = 0;
+}
+function closeSettings(){
+  D = null;
+  $('settings').hidden = true;
+}
+
+/* ---------- 오늘 몇 편 더 열어 줄까요? (엄마 문을 지나는 길) ---------- */
+function openMore(){
+  $('moreN').value = '1';
+  $('more').hidden = false;
+  try { $('moreN').focus(); if ($('moreN').select) $('moreN').select(); } catch(e){}
+}
+function closeMore(){
+  $('more').hidden = true;
+}
+function doMore(){
+  var raw = String($('moreN').value || '').replace(/[^0-9]/g, '');
+  var n = parseInt(raw, 10);
+  if (!(n > 0)) n = 1;
+  if (n > 99) n = 99;
+  syncDay();
+  S.extra = (S.extra || 0) + n;
+  LS.set(KEY.extra + TODAY, String(S.extra));
+  $('more').hidden = true;
+  renderTabs();
+  renderGrid();
+  showToast(n + '편을 더 열어 주었어요');
+}
+function applySetDiff(cur, draft, prefix){
+  var curKeys = Object.keys(cur), draftKeys = Object.keys(draft), i, id;
+  for (i = 0; i < draftKeys.length; i++) {
+    id = draftKeys[i];
+    if (!cur[id]) { cur[id] = 1; LS.set(prefix + id, '1'); }
+  }
+  for (i = 0; i < curKeys.length; i++) {
+    id = curKeys[i];
+    if (!draft[id]) { delete cur[id]; LS.del(prefix + id); }
+  }
+}
+function saveSettings(){
+  if (!D) return;
+  var nm = String(D.name || '').replace(/\s+$/, '');
+  if (nm !== S.name) { S.name = nm; LS.set(KEY.name, S.name); }
+  if (D.mode !== S.mode) { S.mode = D.mode; LS.set(KEY.mode, S.mode); }
+  if (D.limit !== S.limit) { S.limit = D.limit; LS.set(KEY.limit, String(S.limit)); }
+  applySetDiff(S.pick, D.pick, KEY.pick);
+  D = null;
+  $('settings').hidden = true;
+  renderChrome();
+  renderTabs();
+  renderGrid();
+  showToast('저장했어요');
+}
+function clearHistory(){
+  var ks = LS.keys().filter(function(k){ return k && (k.indexOf(KEY.watch) === 0 || k.indexOf(KEY.seen) === 0 || k.indexOf(KEY.extra) === 0); });
+  ks.forEach(function(k){ LS.del(k); });
+  S.seen = {}; S.today = []; S.extra = 0;
+  $('clearConfirm').hidden = true;
+  renderGrid();
+  if (D) renderSettings();
+  showToast('들은 기록을 지웠어요');
+}
+
+/* ---------- 전체 화면 재생 페이지 (목록 위로 한 페이지 넘어가듯 덮는다) ---------- */
+var PL = { yt:'', vid:'', list:[], idx:-1, scrollY:0, pushed:false };
+
+/* ---------- 2026-12-23 ⛶ 크게 보기: 전체화면(아이패드) + 폰 가로 회전 전체화면 ----------
+   같은 #yt iframe 을 CSS 레이아웃으로만 키운다(재생 끊김·다시 로딩 없음). */
+function isBig(){ var p = $('player'); return !!(p && p.classList.contains('big')); }
+function isPhonePortrait(){
+  var w = window.innerWidth || 0, h = window.innerHeight || 0;
+  return w > 0 && w < 700 && h > w;
+}
+function syncBigBar(){
+  var e = $('fsBtn'), b = isBig();
+  if (e) {
+    e.classList.toggle('on', b);
+    var sp = e.querySelector('span');
+    if (sp) sp.textContent = b ? '작게 보기' : '크게 보기';
+    e.setAttribute('aria-label', b ? '작게 보기' : '크게 보기');
+    e.setAttribute('aria-pressed', b ? 'true' : 'false');
+  }
+  var bp = $('bigPrev'), bn = $('bigNext');
+  if (bp) bp.disabled = !(PL.idx > 0);
+  if (bn) bn.disabled = !(PL.idx >= 0 && PL.idx < PL.list.length - 1);
+}
+function syncBigLayout(){
+  var p = $('player'); if (!p || !isBig()) return;
+  p.classList.toggle('rot-land', isPhonePortrait());
+}
+function enterBig(){
+  var p = $('player'); if (!p || p.hidden) return;
+  p.classList.add('big');
+  syncBigLayout(); syncBigBar();
+  try { if (p.requestFullscreen) { var pr = p.requestFullscreen(); if (pr && pr.catch) pr.catch(function(){}); } else if (p.webkitRequestFullscreen) p.webkitRequestFullscreen(); } catch(e){}
+  try { if (isPhonePortrait() && window.screen && window.screen.orientation && window.screen.orientation.lock) { var lk = window.screen.orientation.lock('landscape'); if (lk && lk.catch) lk.catch(function(){}); } } catch(e){}
+}
+function exitBig(){
+  var p = $('player'); if (!p) return;
+  p.classList.remove('big'); p.classList.remove('rot-land');
+  try { if (document.fullscreenElement && document.exitFullscreen) { var ex = document.exitFullscreen(); if (ex && ex.catch) ex.catch(function(){}); } } catch(e){}
+  try { if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen(); } catch(e){}
+  try { if (window.screen && window.screen.orientation && window.screen.orientation.unlock) window.screen.orientation.unlock(); } catch(e){}
+  syncBigBar();
+}
+function toggleBig(){ if (isBig()) exitBig(); else enterBig(); }
+/* numble-card.pages.dev 와 같은 방식으로 재생한다(광고 문제 해결):
+   https://www.youtube.com/iframe_api 를 불러 YT.Player 를 직접 만들고,
+   host 는 'https://www.youtube-nocookie.com' (개인정보 보호 임베드).
+   playerVars 는 numble-card 와 동일 — autoplay 1, playsinline 1, rel 0, modestbranding 1,
+   iv_load_policy 3, fs 0, cc_load_policy 3, cc_lang_pref 'en', enablejsapi 1, origin: location.origin.
+   sandbox iframe 을 직접 넣지 않고, API 로딩이 실패했을 때만 nocookie embed iframe 을 최소 폴백으로 쓴다. */
+var YT_HOST = 'https://www.youtube-nocookie.com';
+var mountSeq = 0, ytPlayer = null, usingApi = false, ytReadyCbs = [];
+var histOk = !!(window.history && typeof window.history.pushState === 'function');
+
+window.onYouTubeIframeAPIReady = function(){
+  var cbs = ytReadyCbs; ytReadyCbs = [];
+  for (var i=0;i<cbs.length;i++) cbs[i](true);
+};
+function whenYT(cb){
+  if (window.YT && window.YT.Player) { cb(true); return; }
+  ytReadyCbs.push(cb);
+  setTimeout(function(){
+    var i = ytReadyCbs.indexOf(cb);
+    if (i >= 0) { ytReadyCbs.splice(i, 1); cb(false); }
+  }, 5000);
+}
+function ytOrigin(){
+  try { if (location.origin && location.origin !== 'null') return location.origin; } catch(e){}
+  return '';
+}
+function ytPlayerVars(){
+  return {
+    autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, fs: 0,
+    cc_load_policy: 3, cc_lang_pref: 'en', enablejsapi: 1, origin: ytOrigin()
+  };
+}
+function fallbackEmbedUrl(vid){
+  var origin = ytOrigin();
+  return YT_HOST + '/embed/' + encodeURIComponent(vid) +
+    '?autoplay=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&cc_load_policy=3&cc_lang_pref=en&fs=0&enablejsapi=1' +
+    (origin ? '&origin=' + encodeURIComponent(origin) : '');
+}
+function visibleYtList(){
+  var refs = cardRefs(), out = [];
+  for (var i=0;i<refs.length;i++) if (!refs[i].el.hidden) out.push(refs[i].yt);
+  return out;
+}
+function openPlayer(yt){
+  var x = EP_BY_YT[yt];
+  if (!x) return;
+  syncDay();
+  if (isLimitReached()) {
+    showToast('오늘은 여기까지! 내일 또 만나요');
+    renderGrid();
+    return;
+  }
+  var list = visibleYtList();
+  var idx = list.indexOf(yt);
+  if (idx < 0) { list = [yt]; idx = 0; }
+  PL.list = list;
+  PL.idx = idx;
+  /* 목록 스크롤 위치를 기억해 두었다가 재생 화면을 닫으면 그 자리로 돌아온다. */
+  PL.scrollY = (window.pageYOffset || (document.documentElement && document.documentElement.scrollTop) || 0);
+  /* 브라우저 뒤로가기(아이패드 스와이프 포함)로 재생 화면을 닫을 수 있게 기록을 하나 남긴다. */
+  if (histOk) {
+    try { window.history.pushState({ view:'play', yt:yt }, ''); PL.pushed = true; }
+    catch(e){ PL.pushed = false; }
+  }
+  $('player').classList.remove('big'); $('player').classList.remove('rot-land');
+  $('player').hidden = false;
+  document.body.style.overflow = 'hidden';
+  try { $('player').scrollTop = 0; } catch(e){}
+  showPlayerAt(idx);
+  try { $('plClose').focus(); } catch(e){}
+}
+function showPlayerAt(idx){
+  var yt = PL.list[idx];
+  var x = EP_BY_YT[yt];
+  if (!x) return;
+  PL.idx = idx; PL.yt = yt; PL.vid = x.yt;
+  $('plTitle').textContent = x.t;
+  var dt = durText(x.d);
+  $('plMeta').textContent = x.name + (dt ? ' · ' + dt : '');
+  if ($('nowPos')) $('nowPos').textContent = (idx + 1) + ' / ' + PL.list.length;
+  var tp = $('plTopic');
+  if (x.l) { tp.innerHTML = '<b>이번 편 이야기</b>' + esc(x.l); tp.hidden = false; }
+  else { tp.textContent = ''; tp.hidden = true; }
+  $('plPrev').disabled = idx <= 0;
+  $('plNext').disabled = idx >= PL.list.length - 1;
+  mountVideo(x.yt, 0);
+  recordWatch(yt);
+  syncBigBar();
+}
+function destroyPlayer(){
+  if (ytPlayer) {
+    try { if (ytPlayer.stopVideo) ytPlayer.stopVideo(); } catch(e){}
+    try { if (ytPlayer.destroy) ytPlayer.destroy(); } catch(e){}
+  }
+  ytPlayer = null; usingApi = false;
+}
+/* 유튜브가 재생을 거부했을 때(임베드 불가 등): 페이지 안 재시도 패널 */
+function showPlayerFail(vid){
+  destroyPlayer();
+  var box = $('pbox');
+  box.innerHTML = '<div class="pfail"><div class="in"><b>영상을 여기서 틀지 못했어요</b>' +
+    '<p>인터넷이 되는지 보고 다시 눌러 주세요.</p>' +
+    '<button type="button" id="pfailRetry">↺ 다시 시도</button></div></div>';
+  $('pfailRetry').addEventListener('click', function(){ mountVideo(vid); });
+}
+/* numble-card 처럼 자막은 기본으로 꺼 둔다(cc_load_policy 3 + captions 모듈 내림) */
+function ccOff(p){
+  try { p.unloadModule('captions'); p.unloadModule('cc'); } catch(e){}
+}
+/* 최소 폴백: YT.Player API 로딩이 실패했을 때만 nocookie embed iframe (sandbox 없음) */
+function fallbackFrame(vid, seq){
+  if (seq !== mountSeq) return;
+  destroyPlayer();
+  var box = $('pbox');
+  var curEp = PL.yt ? EP_BY_YT[PL.yt] : null;
+  var title = (curEp ? curEp.t : '영상') + ' 재생';
+  box.innerHTML = '<iframe id="plFrame" src="' + fallbackEmbedUrl(vid) + '" title="' + esc(title) + '" ' +
+    'allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" ' +
+    'allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+}
+/* 재생 화면 안에서만 트는 플레이어.
+   같은 플레이어 인스턴스가 살아 있으면 loadVideoById 로 영상만 바꿔 재사용한다. */
+function mountVideo(vid){
+  var seq = ++mountSeq;
+  var box = $('pbox');
+  if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+    try { ytPlayer.loadVideoById(vid); ytPlayer.__vid = vid; return; } catch(e){}
+  }
+  destroyPlayer();
+  box.innerHTML = '<div id="yt"></div>';
+  whenYT(function(ok){
+    if (seq !== mountSeq) return;
+    if (!ok) { fallbackFrame(vid, seq); return; }
+    try {
+      var pl = new window.YT.Player('yt', {
+        host: YT_HOST,
+        videoId: vid,
+        playerVars: ytPlayerVars(),
+        events: {
+          onReady: function(e){
+            if (ytPlayer !== pl) return;
+            usingApi = true;
+            ccOff(pl);
+            try { if (e && e.target && e.target.playVideo) e.target.playVideo(); } catch(err){}
+          },
+          onStateChange: function(ev){ if (ev && ev.data === 1) ccOff(pl); },
+          onError: function(){
+            if (ytPlayer !== pl) return;
+            setTimeout(function(){ if (ytPlayer === pl) showPlayerFail(pl.__vid); }, 300);
+          }
+        }
+      });
+      pl.__vid = vid;
+      ytPlayer = pl;
+    } catch(e){ ytPlayer = null; usingApi = false; fallbackFrame(vid, seq); }
+  });
+}
+function stepPlayer(d){
+  if (PL.idx < 0) return;
+  var ni = PL.idx + d;
+  if (ni < 0 || ni >= PL.list.length) return;
+  syncDay();
+  if (isLimitReached()) {
+    showToast('오늘은 여기까지! 내일 또 만나요');
+    renderGrid();
+    return;
+  }
+  showPlayerAt(ni);
+  try { $('player').scrollTop = 0; } catch(e){}
+}
+function replayPlayer(){
+  if (!PL.yt || !PL.vid) return;
+  if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+    try { ytPlayer.loadVideoById(PL.vid); return; } catch(e){}
+  }
+  var f = $('plFrame');
+  if (f) { f.src = fallbackEmbedUrl(PL.vid); return; }
+  mountVideo(PL.vid);
+}
+/* 재생 화면 닫기.
+   fromPop=true 는 브라우저 뒤로가기(스와이프 포함)로 이미 기록이 넘어간 경우라 history.back() 을 또 부르지 않는다.
+   화면의 '목록' 버튼으로 닫을 때는 남겨 둔 기록을 되돌려 목록 자리로 돌아간다. */
+function closePlayer(fromPop){
+  if ($('player').hidden) return;
+  exitBig();
+  mountSeq++;
+  destroyPlayer();
+  $('player').hidden = true;
+  var box = $('pbox');
+  if (box) box.innerHTML = '';
+  document.body.style.overflow = '';
+  var y = PL.scrollY, pushed = PL.pushed;
+  PL.yt = ''; PL.vid = ''; PL.list = []; PL.idx = -1; PL.pushed = false; PL.scrollY = 0;
+  renderGrid();
+  if (y > 0) { try { if (window.scrollTo) window.scrollTo(0, y); } catch(e){} }
+  if (!fromPop && pushed && histOk) { try { window.history.back(); } catch(e){} }
+}
+
+/* ---------- 누름 처리 ---------- */
+function delegateClick(e){
+  var t = e.target;
+  if (!t || !t.closest) return;
+  var a = t.closest('a.ep-link');
+  if (a) {
+    e.preventDefault();
+    openPlayer(a.getAttribute('data-ep'));
+    return;
+  }
+  var pitem = t.closest('[data-pitem]');
+  if (pitem) { togglePItem(pitem.getAttribute('data-pitem')); return; }
+  var grp = t.closest('[data-pg]');
+  if (grp && D) { toggleGroup(grp.getAttribute('data-pg')); return; }
+  var tab = t.closest('[data-tab]');
+  if (tab) { S.group = tab.getAttribute('data-tab'); renderTabs(); renderGrid(); return; }
+  var md = t.closest('[data-mode]');
+  if (md && D) { setDraftMode(md.getAttribute('data-mode')); return; }
+}
+
+/* ---------- 시작 ---------- */
+function init(){
+  loadAll();
+  buildGateKeys();
+
+  $('setBtn').addEventListener('click', openGate);
+  $('luckyBtn').addEventListener('click', luckyPick);
+  $('gateClose').addEventListener('click', closeGate);
+  $('gate').addEventListener('click', function(e){ if (e.target === $('gate')) closeGate(); });
+  $('moreBtn').addEventListener('click', function(){ openGate('more'); });
+  $('moreNo').addEventListener('click', closeMore);
+  $('moreYes').addEventListener('click', doMore);
+  $('more').addEventListener('click', function(e){ if (e.target === $('more')) closeMore(); });
+  $('moreN').addEventListener('input', function(){
+    var v = this.value.replace(/[^0-9]/g, '').slice(0, 2);
+    if (this.value !== v) this.value = v;
+  });
+  $('settings').addEventListener('click', function(e){ if (e.target === $('settings')) closeSettings(); });
+  $('setClose').addEventListener('click', closeSettings);
+  $('closeBtn').addEventListener('click', closeSettings);
+  $('saveBtn').addEventListener('click', saveSettings);
+  $('openPickBtn').addEventListener('click', openPicker);
+  $('pickBack').addEventListener('click', closePicker);
+  $('pickDone').addEventListener('click', closePicker);
+  $('pickSeason').addEventListener('change', renderPicker);
+  $('pickAll').addEventListener('click', function(){ pickerBulk(true); });
+  $('pickNone').addEventListener('click', function(){ pickerBulk(false); });
+  $('clearBtn').addEventListener('click', function(){ $('clearConfirm').hidden = false; });
+  $('clearNo').addEventListener('click', function(){ $('clearConfirm').hidden = true; });
+  $('clearYes').addEventListener('click', clearHistory);
+  $('gateKeys').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-gk]');
+    if (!b || b.disabled) return;
+    gKey(b.getAttribute('data-gk'));
+  });
+
+  $('plClose').addEventListener('click', function(){ closePlayer(false); });
+  window.addEventListener('popstate', function(){ if (!$('player').hidden) closePlayer(true); });
+  $('plPrev').addEventListener('click', function(){ stepPlayer(-1); });
+  $('plNext').addEventListener('click', function(){ stepPlayer(1); });
+  $('plAgain').addEventListener('click', replayPlayer);
+  $('fsBtn').addEventListener('click', toggleBig);
+  $('bigExit').addEventListener('click', exitBig);
+  $('bigPrev').addEventListener('click', function(){ stepPlayer(-1); });
+  $('bigNext').addEventListener('click', function(){ stepPlayer(1); });
+  window.addEventListener('resize', function(){ if (isBig()) syncBigLayout(); });
+  window.addEventListener('orientationchange', function(){ if (isBig()) syncBigLayout(); });
+  document.addEventListener('fullscreenchange', function(){ if (isBig() && !document.fullscreenElement) exitBig(); });
+  document.addEventListener('webkitfullscreenchange', function(){ if (isBig() && !document.webkitFullscreenElement) exitBig(); });
+
+  $('nameInput').addEventListener('input', function(){
+    if (D) D.name = this.value.replace(/^\s+/, '').slice(0, 12);
+  });
+  $('limInput').addEventListener('input', function(){
+    if (!D) return;
+    var v = this.value.replace(/[^0-9]/g, '').slice(0, 2);
+    if (this.value !== v) this.value = v;
+    var n = v === '' ? 0 : Math.max(0, Math.min(99, parseInt(v, 10)));
+    D.limit = n;
+    $('limHint').textContent = limHintText();
+  });
+
+  var qTimer = null;
+  function openSearch(){
+    $('searchBox').hidden = false;
+    $('searchBtn').hidden = true;
+    $('searchBtn').setAttribute('aria-expanded', 'true');
+    try { $('q').focus(); } catch(e){}
+  }
+  function closeSearch(){
+    clearTimeout(qTimer);
+    $('searchBox').hidden = true;
+    $('searchBtn').hidden = false;
+    $('searchBtn').setAttribute('aria-expanded', 'false');
+    $('q').value = ''; S.q = ''; renderGrid();
+    try { $('searchBtn').focus(); } catch(e){}
+  }
+  $('searchBtn').addEventListener('click', openSearch);
+  $('q').addEventListener('input', function(){
+    var v = this.value;
+    clearTimeout(qTimer);
+    qTimer = setTimeout(function(){ S.q = v; renderGrid(); }, 120);
+  });
+  $('qClear').addEventListener('click', closeSearch);
+
+  document.addEventListener('click', delegateClick);
+  document.addEventListener('keydown', function(e){
+    if (e.key !== 'Escape') return;
+    if (!$('player').hidden) { if (isBig()) exitBig(); else closePlayer(); }
+    else if (!$('more').hidden) closeMore();
+    else if (!$('gate').hidden) closeGate();
+    else if (!$('settings').hidden) {
+      if (D && D.view !== 'settings') closePicker();
+      else closeSettings();
+    }
+    else if (!$('searchBox').hidden) closeSearch();
+  });
+  document.addEventListener('visibilitychange', function(){
+    if (!document.hidden && TODAY !== todayStr()) { loadToday(); renderTabs(); renderGrid(); if (D) renderSettings(); }
+  });
+
+  renderTabs();
+  renderGrid();
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+})();
+</script>
+</body>
+</html>
